@@ -1698,13 +1698,13 @@ public class MainActivity extends Activity {
             LinearLayout statCard = new LinearLayout(this);
             statCard.setOrientation(LinearLayout.HORIZONTAL);
             statCard.setGravity(Gravity.CENTER_VERTICAL);
-            statCard.setPadding(dp(5), dp(5), dp(4), dp(5));
+            statCard.setPadding(dp(4), dp(4), dp(3), dp(4));
             GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                     isDarkAppearance()
                             ? new int[]{0x997C7487, 0x77534D61}
                             : new int[]{0xF4FFFFFF, 0xDDF8F2F5});
-            glass.setCornerRadius(dp(15));
-            glass.setStroke(dp(1), isDarkAppearance() ? 0x3AFFFFFF : 0x66FFFFFF);
+            glass.setCornerRadius(dp(13));
+            glass.setStroke(dp(1), isDarkAppearance() ? 0x2EFFFFFF : 0x55FFFFFF);
             statCard.setBackground(glass);
             statCard.setForeground(null);
             statCard.setElevation(0f);
@@ -1716,9 +1716,9 @@ public class MainActivity extends Activity {
             artSpace.setClipToPadding(true);
             HomeStatsIllustrationView illustration = new HomeStatsIllustrationView(this, statIndex);
             artSpace.addView(illustration, new FrameLayout.LayoutParams(-1, -1));
-            statCard.addView(artSpace, lp(32, 38, 0, 0, 3, 0));
+            statCard.addView(artSpace, lp(28, 32, 0, 0, 2, 0));
 
-            TextView statLabel = text(statLabels[statIndex], 9, DARK, true);
+            TextView statLabel = text(statLabels[statIndex], 8, DARK, true);
             statLabel.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
             statLabel.setMaxLines(2);
             statLabel.setIncludeFontPadding(false);
@@ -1726,18 +1726,18 @@ public class MainActivity extends Activity {
             statLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
             statCard.addView(statLabel, new LinearLayout.LayoutParams(0, -1, 1.0f));
 
-            TextView statValue = text(String.valueOf(statValues[statIndex]), 16, DARK, true);
+            TextView statValue = text(String.valueOf(statValues[statIndex]), 14, DARK, true);
             statValue.setGravity(Gravity.CENTER);
             statValue.setIncludeFontPadding(false);
             statValue.setSingleLine(true);
-            statCard.addView(statValue, lp(27, -1, 0, 0, 0, 0));
+            statCard.addView(statValue, lp(22, -1, 0, 0, 0, 0));
 
             statCard.setAlpha(0f);
             statCard.setTranslationY(dp(5));
             statCard.postDelayed(() -> statCard.animate().alpha(1f).translationY(0f).setDuration(220)
                     .setInterpolator(new android.view.animation.DecelerateInterpolator()).start(), statIndex * 45L);
-            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(88), 1f);
-            statLp.setMargins(dp(3), 0, dp(3), 0);
+            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(70), 1f);
+            statLp.setMargins(dp(2), 0, dp(2), 0);
             homeStats.addView(statCard, statLp);
         }
         root.addView(homeStats, lp(-1, -2, 0, 0, 0, 6));
