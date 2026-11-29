@@ -234,6 +234,7 @@ public final class AppUpdater {
     }
 
     private static String fetchLatestVersion() throws Exception {
+        latestReleaseApkUrl=APK_URL;
         HttpURLConnection api = null;
         try {
             String uncachedApi = RELEASE_API + "?_=" + System.currentTimeMillis();
