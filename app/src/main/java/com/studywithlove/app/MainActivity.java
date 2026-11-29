@@ -939,6 +939,12 @@ public class MainActivity extends Activity {
                 TextView h = text(title, 22, DARK, true);
                 h.setLetterSpacing(-0.02f);
                 titleRow.addView(h,new LinearLayout.LayoutParams(0,dp(40),1f));
+                if("math_quiz".equals(currentScreen)||"english_quiz".equals(currentScreen)){
+                    TextView awards=text("🏅",21,PINK,true);awards.setGravity(Gravity.CENTER);
+                    awards.setBackground(shape(themeSurfaceColor(PALE),13,0));awards.setContentDescription("Достижения");
+                    awards.setOnClickListener(v->{if("math_quiz".equals(currentScreen))showMathQuizAchievements();else showEnglishQuizAchievements();});
+                    titleRow.addView(awards,lp(40,40,0,0,0,0));
+                }
                 root.addView(titleRow,lp(-1,40,0,0,0,10));
             } else {
                 TextView h = text(title, 23, DARK, true);
@@ -2086,15 +2092,20 @@ public class MainActivity extends Activity {
     }
 
     private int englishQuestionIndex=0,englishQuizScore=0,englishQuestionCount=0,englishBestStreak=0;
+    private final List<Integer> englishQuestionOrder=new ArrayList<>();
     private final String[][][] englishWords={
-        {{"Apple","Яблоко"},{"Book","Книга"},{"Window","Окно"},{"Morning","Утро"},{"Friend","Друг"},{"Water","Вода"},{"School","Школа"},{"Happy","Счастливый"},{"Always","Всегда"},{"Garden","Сад"},{"Family","Семья"},{"Yellow","Жёлтый"},{"Small","Маленький"},{"Beautiful","Красивый"},{"Mother","Мама"},{"Quickly","Быстро"},{"Bread","Хлеб"},{"Winter","Зима"},{"Teacher","Учитель"},{"Journey","Путешествие"}},
-        {{"Although","Хотя"},{"Improve","Улучшать"},{"Knowledge","Знание"},{"Environment","Окружающая среда"},{"Careful","Осторожный"},{"Achievement","Достижение"},{"Decision","Решение"},{"Available","Доступный"},{"Describe","Описывать"},{"Experience","Опыт"},{"Opportunity","Возможность"},{"Reliable","Надёжный"},{"Suggest","Предлагать"},{"Successful","Успешный"},{"Behaviour","Поведение"},{"Discover","Открывать"},{"Consider","Рассматривать"},{"Purpose","Цель"},{"Require","Требовать"},{"Support","Поддерживать"}},
-        {{"Accomplish","Выполнять"},{"Consequently","Следовательно"},{"Nevertheless","Тем не менее"},{"Significant","Значительный"},{"Reluctant","Неохотный"},{"Determine","Определять"},{"Assumption","Предположение"},{"Circumstance","Обстоятельство"},{"Establish","Устанавливать"},{"Distinguish","Различать"},{"Comprehensive","Всесторонний"},{"Inevitable","Неизбежный"},{"Furthermore","Кроме того"},{"Approach","Подход"},{"Accurate","Точный"},{"Contribution","Вклад"},{"Emphasize","Подчёркивать"},{"Maintain","Поддерживать"},{"Evidence","Доказательство"},{"Enhance","Улучшать"}}
+        {{"Apple","Яблоко"},{"Book","Книга"},{"Window","Окно"},{"Morning","Утро"},{"Friend","Друг"},{"Water","Вода"},{"School","Школа"},{"Happy","Счастливый"},{"Always","Всегда"},{"Garden","Сад"},{"Family","Семья"},{"Yellow","Жёлтый"},{"Small","Маленький"},{"Beautiful","Красивый"},{"Mother","Мама"},{"Quickly","Быстро"},{"Bread","Хлеб"},{"Winter","Зима"},{"Teacher","Учитель"},{"Journey","Путешествие"},{"Pencil","Карандаш"},{"River","Река"},{"Cloud","Облако"},{"Breakfast","Завтрак"},{"Market","Рынок"},{"Picture","Картина"},{"Window","Окно"},{"Listen","Слушать"},{"Answer","Ответ"},{"Carefully","Осторожно"},{"Cousin","Двоюродный брат или сестра"},{"Village","Деревня"},{"Thirsty","Хотеть пить"},{"Borrow","Брать взаймы"},{"Choose","Выбирать"},{"Quiet","Тихий"},{"Useful","Полезный"},{"Laugh","Смеяться"},{"Behind","Позади"},{"Between","Между"},{"Early","Рано"},{"Strong","Сильный"},{"Healthy","Здоровый"},{"Travel","Путешествовать"},{"Weather","Погода"},{"Promise","Обещание"},{"Build","Строить"},{"Forget","Забывать"},{"Carry","Нести"},{"Different","Разный"}},
+        {{"Although","Хотя"},{"Improve","Улучшать"},{"Knowledge","Знание"},{"Environment","Окружающая среда"},{"Careful","Осторожный"},{"Achievement","Достижение"},{"Decision","Решение"},{"Available","Доступный"},{"Describe","Описывать"},{"Experience","Опыт"},{"Opportunity","Возможность"},{"Reliable","Надёжный"},{"Suggest","Предлагать"},{"Successful","Успешный"},{"Behaviour","Поведение"},{"Discover","Открывать"},{"Consider","Рассматривать"},{"Purpose","Цель"},{"Require","Требовать"},{"Support","Поддерживать"},{"Accurate","Точный"},{"Advice","Совет"},{"Avoid","Избегать"},{"Benefit","Польза"},{"Challenge","Испытание"},{"Compare","Сравнивать"},{"Confident","Уверенный"},{"Develop","Развивать"},{"Effective","Эффективный"},{"Effort","Усилие"},{"Encourage","Поощрять"},{"Essential","Необходимый"},{"Familiar","Знакомый"},{"Flexible","Гибкий"},{"Influence","Влияние"},{"Manage","Управлять"},{"Notice","Замечать"},{"Prevent","Предотвращать"},{"Provide","Предоставлять"},{"Reduce","Сокращать"},{"Require","Требовать"},{"Similar","Похожий"},{"Specific","Конкретный"},{"Through","Через"},{"Various","Различные"},{"Volunteer","Доброволец"},{"Waste","Тратить впустую"},{"Achieve","Достигать"},{"Appropriate","Подходящий"},{"Despite","Несмотря на"}},
+        {{"Accomplish","Выполнять"},{"Consequently","Следовательно"},{"Nevertheless","Тем не менее"},{"Significant","Значительный"},{"Reluctant","Неохотный"},{"Determine","Определять"},{"Assumption","Предположение"},{"Circumstance","Обстоятельство"},{"Establish","Устанавливать"},{"Distinguish","Различать"},{"Comprehensive","Всесторонний"},{"Inevitable","Неизбежный"},{"Furthermore","Кроме того"},{"Approach","Подход"},{"Accurate","Точный"},{"Contribution","Вклад"},{"Emphasize","Подчёркивать"},{"Maintain","Поддерживать"},{"Evidence","Доказательство"},{"Enhance","Улучшать"},{"Ambiguous","Неоднозначный"},{"Anticipate","Предвидеть"},{"Coherent","Связный"},{"Consecutive","Последовательный"},{"Contradict","Противоречить"},{"Convey","Передавать"},{"Credible","Заслуживающий доверия"},{"Deduce","Делать вывод"},{"Diminish","Уменьшать"},{"Elaborate","Подробный"},{"Empirical","Эмпирический"},{"Feasible","Осуществимый"},{"Fundamental","Фундаментальный"},{"Hypothesis","Гипотеза"},{"Imply","Подразумевать"},{"Indifferent","Равнодушный"},{"Justify","Обосновывать"},{"Notion","Понятие"},{"Obscure","Неясный"},{"Persist","Продолжать упорно"},{"Preliminary","Предварительный"},{"Profound","Глубокий"},{"Proportion","Пропорция"},{"Subsequent","Последующий"},{"Substantial","Значительный"},{"Tentative","Предварительный"},{"Transform","Преобразовывать"},{"Undermine","Подрывать"},{"Valid","Обоснованный"},{"Whereas","В то время как"}}
     };
+    private void shuffleEnglishQuestionOrder(){
+        englishQuestionOrder.clear();
+        for(int i=0;i<englishWords[quizDifficulty].length;i++)englishQuestionOrder.add(i);
+        java.util.Collections.shuffle(englishQuestionOrder,quizRandom);
+    }
 
     private void showEnglishQuiz(){
         stopQuizTimer();quizActive=false;currentScreen="english_quiz";base("Английский 🇬🇧","");
-        addQuizAwardsIcon(root,()->showEnglishQuizAchievements());
         addQuizRecordCard(root,"english_quiz_best","english_quiz_total_correct","английском");
         LinearLayout intro=card();intro.setPadding(dp(16),dp(14),dp(16),dp(14));intro.setBackground(shape(themeSurfaceColor(PALE),20,0));addText(intro,"ENGLISH CHALLENGE",11,PINK,true);addText(intro,"Пополняй словарный запас",19,DARK,true);addText(intro,"Переводи слова и собирай награды.",12,MUTED,false);root.addView(intro,lp(-1,-2,0,0,0,12));
         addText(root,"РЕЖИМ ИГРЫ",12,PINK,true);
@@ -2114,10 +2125,10 @@ public class MainActivity extends Activity {
         Button back=button("←  К предметам",false);back.setOnClickListener(v->showQuizHub());root.addView(back,lp(-1,42,0,0,0,4));
     }
 
-    private void startEnglishQuiz(){stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;englishBestStreak=0;quizLevel=1;englishQuestionIndex=0;englishQuestionCount=0;showEnglishQuizQuestion();}
+    private void startEnglishQuiz(){stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;englishBestStreak=0;quizLevel=1;englishQuestionIndex=0;englishQuestionCount=0;shuffleEnglishQuestionOrder();showEnglishQuizQuestion();}
 
     private void showEnglishQuizQuestion(){
-        currentScreen="english_quiz_game";String[] q=englishWords[quizDifficulty][englishQuestionIndex%englishWords[quizDifficulty].length];base("Уровень "+quizLevel+"  ·  "+(quizDifficulty==0?"Начальный":quizDifficulty==1?"Средний":"Продвинутый"),quizTimed?"Английский · с таймером":"Английский · без времени");
+        currentScreen="english_quiz_game";if(englishQuestionOrder.isEmpty()||englishQuestionIndex>=englishQuestionOrder.size()){int previous=englishQuestionOrder.isEmpty()?-1:englishQuestionOrder.get(englishQuestionOrder.size()-1);shuffleEnglishQuestionOrder();if(englishQuestionOrder.size()>1&&englishQuestionOrder.get(0)==previous)java.util.Collections.swap(englishQuestionOrder,0,1);englishQuestionIndex=0;}String[] q=englishWords[quizDifficulty][englishQuestionOrder.get(englishQuestionIndex)];base("Уровень "+quizLevel+"  ·  "+(quizDifficulty==0?"Начальный":quizDifficulty==1?"Средний":"Продвинутый"),quizTimed?"Английский · с таймером":"Английский · без времени");
         LinearLayout top=card();top.setPadding(dp(15),dp(12),dp(15),dp(12));LinearLayout line=new LinearLayout(this);line.setGravity(Gravity.CENTER_VERTICAL);quizScoreLabel=text("⭐ "+quizScore+" очков",14,DARK,true);line.addView(quizScoreLabel,new LinearLayout.LayoutParams(0,-2,1f));quizLevelLabel=text("ВОПРОС "+(englishQuestionCount+1),12,PINK,true);line.addView(quizLevelLabel);top.addView(line);root.addView(top,lp(-1,-2,0,0,0,10));
         quizTimerLabel=null;quizTimerBar=null;if(quizTimed){quizSeconds=quizTimeForDifficulty();quizDeadline=SystemClock.elapsedRealtime()+quizSeconds*1000L;quizTimerLabel=text(quizSeconds+" сек",25,PINK,true);quizTimerLabel.setGravity(Gravity.CENTER);root.addView(quizTimerLabel,lp(-1,36,0,0,0,3));quizTimerBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);quizTimerBar.setMax(1000);quizTimerBar.setProgress(1000);if(Build.VERSION.SDK_INT>=21){quizTimerBar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));quizTimerBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE,BG,0.25f)));}root.addView(quizTimerBar,lp(-1,6,0,0,0,12));}else{
             LinearLayout relaxedRow=new LinearLayout(this);relaxedRow.setGravity(Gravity.CENTER_VERTICAL);relaxedRow.setPadding(dp(10),0,dp(7),0);relaxedRow.setBackground(shape(blendColors(PALE,BG,0.22f),16,0));
@@ -2193,7 +2204,6 @@ public class MainActivity extends Activity {
         quizActive = false;
         currentScreen = "math_quiz";
         base("Математика 🧮", "");
-        addQuizAwardsIcon(root,()->showMathQuizAchievements());
         addQuizRecordCard(root,"quiz_best_score","quiz_total_correct","математике");
         LinearLayout intro = card();
         intro.setPadding(dp(18),dp(18),dp(18),dp(18));
