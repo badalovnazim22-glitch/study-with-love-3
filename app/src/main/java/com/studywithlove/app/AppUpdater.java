@@ -36,6 +36,7 @@ public final class AppUpdater {
     private static final String LAST_AUTO_CHECK = "last_auto_check";
     private static final String LAST_OFFERED_VERSION = "last_offered_version";
     private static volatile String latestReleaseNotes = "";
+    private static volatile String latestReleaseApkUrl = APK_URL;
     public interface DownloadObserver {
         void onProgress(int percent, boolean known);
         void onFinished(boolean success);
@@ -168,6 +169,12 @@ public final class AppUpdater {
                         return;
                     }
                     android.content.SharedPreferences p=activity.getSharedPreferences(PREFS,Activity.MODE_PRIVATE);
+                    String pendingVersion=p.getString(PENDING_VERSION,"");
+                    if(!pendingVersion.isEmpty() && compareVersions(foundVersion,pendingVersion)>0){
+                        String pendingPath=p.getString(PENDING_APK,"");
+                        if(!pendingPath.isEmpty()){File stale=new File(pendingPath);if(stale.isFile())stale.delete();}
+                        p.edit().remove(PENDING_APK).remove(PENDING_VERSION).remove(INSTALL_LAUNCHED).apply();
+                    }
                     if(!manual && foundVersion.equals(p.getString(LAST_OFFERED_VERSION,"")))return;
                     p.edit().putString(LAST_OFFERED_VERSION,foundVersion).apply();
                     showUpdateScreen(activity,foundVersion,manual);
@@ -242,7 +249,18 @@ public final class AppUpdater {
                 JSONObject release = new JSONObject(readText(api.getInputStream(), 1024 * 1024));
                 String tag = release.optString("tag_name", "").trim();
                 latestReleaseNotes=release.optString("body","").trim();
-                if (!tag.isEmpty()) return stripVersionPrefix(tag);
+                org.json.JSONArray assets=release.optJSONArray("assets");
+                if(assets!=null){
+                    for(int i=0;i<assets.length();i++){
+                        JSONObject asset=assets.optJSONObject(i);
+                        if(asset!=null && "app-debug.apk".equals(asset.optString("name",""))){
+                            String assetUrl=asset.optString("browser_download_url","").trim();
+                            if(assetUrl.startsWith("https://"))latestReleaseApkUrl=assetUrl;
+                            break;
+                        }
+                    }
+                }
+                if (!tag.isEmpty() && latestReleaseApkUrl.startsWith("https://")) return stripVersionPrefix(tag);
             }
         } catch (Exception ignored) {
             // Continue with the public GitHub release redirect below.
@@ -304,7 +322,8 @@ public final class AppUpdater {
             File temporary = null;
             String error = null;
             try {
-                connection = (HttpURLConnection) new URL(APK_URL).openConnection();
+                String selectedApkUrl=latestReleaseApkUrl;
+                connection = (HttpURLConnection) new URL(selectedApkUrl).openConnection();
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(30000);
@@ -337,6 +356,11 @@ public final class AppUpdater {
                     out.getFD().sync();
                 }
                 if (copied < 100000) throw new Exception("Файл обновления слишком мал или повреждён.");
+                PackageInfo downloadedInfo=activity.getPackageManager().getPackageArchiveInfo(temporary.getAbsolutePath(),0);
+                if(downloadedInfo==null || downloadedInfo.applicationInfo==null)throw new Exception("Не удалось проверить APK обновления.");
+                if(!activity.getPackageName().equals(downloadedInfo.packageName))throw new Exception("APK не относится к Study with Love.");
+                String downloadedVersion=downloadedInfo.versionName==null?"":downloadedInfo.versionName;
+                if(compareVersions(downloadedVersion,version)!=0)throw new Exception("Получен APK версии "+downloadedVersion+", ожидалась версия "+version+". Повтори проверку обновлений.");
                 if (target.exists() && !target.delete()) throw new Exception("Не удалось заменить предыдущий файл обновления.");
                 if (!temporary.renameTo(target)) throw new Exception("Не удалось сохранить APK.");
                 activity.getSharedPreferences(PREFS, Activity.MODE_PRIVATE)
