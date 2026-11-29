@@ -1743,28 +1743,6 @@ public class MainActivity extends Activity {
         root.addView(homeStats, lp(-1, -2, 0, 0, 0, 6));
         homeStats.setTag("home_stats");
 
-        // Quick access to the existing math quiz from the home screen.
-        LinearLayout quizCard = card();
-        quizCard.setBackground(homePanel(PINK, 24, isDarkAppearance() ? 0.12f : 0.07f));
-        quizCard.setElevation(0f);
-        quizCard.setOrientation(LinearLayout.HORIZONTAL);
-        quizCard.setGravity(Gravity.CENTER_VERTICAL);
-        quizCard.setPadding(dp(14), dp(12), dp(14), dp(12));
-        TextView quizIcon = text("🧮", 27, PINK, true);
-        quizIcon.setGravity(Gravity.CENTER);
-        quizCard.addView(quizIcon, lp(44, 44, 0, 0, 11, 0));
-        LinearLayout quizWords = new LinearLayout(this);
-        quizWords.setOrientation(LinearLayout.VERTICAL);
-        addText(quizWords, "Викторина", 15, DARK, true);
-        addText(quizWords, "Проверь знания и набирай очки", 12, MUTED, false);
-        quizCard.addView(quizWords, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView quizArrow = text("›", 28, PINK, true);
-        quizArrow.setGravity(Gravity.CENTER);
-        quizCard.addView(quizArrow, lp(28, 38, 0, 0, 0, 0));
-        quizCard.setOnClickListener(v -> showQuizHub());
-        root.addView(quizCard, lp(-1, -2, 0, 0, 0, 8));
-        quizCard.setTag("home_quiz");
-
         // Weekly goal with a Monday-to-Sunday activity strip on the home screen.
         int weeklyGoal = prefs.getInt("weekly_goal_minutes", 300);
         int weeklyDone = weeklyMinutesLast7Days();
@@ -1855,8 +1833,8 @@ public class MainActivity extends Activity {
     private void addHomeFeatureGrid(LinearLayout parent){
         String[] titles={"Мой цветочек","Атмосфера","Планировщик","Достижения","Напарник","Викторина"};
         String[] details={"Расти вместе с успехами","Настройся на учёбу","Планируй свой день","Отмечай свои победы","Учитесь вместе","Проверь свои знания"};
-        int[] artIds={R.drawable.home_feature_flower,R.drawable.home_feature_atmosphere,R.drawable.home_feature_planner,R.drawable.home_feature_achievements,R.drawable.home_feature_companion,R.drawable.home_feature_quiz};
-        int[] kinds={0,1,2,3,4,5};
+        String[] symbols={"✿","☾","▦","✧","♡","❖"};
+        int[] iconColors={0xFFB477D1,0xFF8B79D8,0xFF688FD1,0xFFD5A34D,0xFF7B9BCB,0xFF9A82D4};
         Runnable[] actions={this::showFlower,this::showAtmosphere,this::showPlanner,this::showAchievements,this::showStudyBuddy,this::showQuizHub};
         LinearLayout grid=new LinearLayout(this);grid.setOrientation(LinearLayout.VERTICAL);
         grid.setClipChildren(false);grid.setClipToPadding(false);
@@ -1870,12 +1848,17 @@ public class MainActivity extends Activity {
                 int accent=homeFeatureAccent();
                 tile.setBackground(homePanel(accent,20,isDarkAppearance()?0.18f:0.085f));
                 tile.setElevation(0f);
-                ImageView art=new ImageView(this);
-                art.setImageResource(artIds[index]);
-                art.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                art.setAdjustViewBounds(true);
-                art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                tile.addView(art,lp(64,76,0,0,5,0));
+                FrameLayout iconPlate=new FrameLayout(this);
+                GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                        new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.18f),blendColors(iconColors[index],0xFF554477,0.10f)});
+                iconBg.setShape(GradientDrawable.OVAL);
+                iconPlate.setBackground(iconBg);
+                TextView featureIcon=text(symbols[index],31,0xFFFFFFFF,true);
+                featureIcon.setGravity(Gravity.CENTER);
+                featureIcon.setShadowLayer(dp(3),0,dp(2),0x44513B70);
+                iconPlate.addView(featureIcon,new FrameLayout.LayoutParams(-1,-1));
+                iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                tile.addView(iconPlate,lp(48,48,0,0,8,0));
                 LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);
                 words.setGravity(Gravity.CENTER_VERTICAL);
                 TextView title=text(titles[index],12,DARK,true);
