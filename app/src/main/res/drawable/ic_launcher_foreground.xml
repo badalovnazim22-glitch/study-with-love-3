@@ -1,72 +1,54 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <path android:pathData="M0,0 H108 V108 H0 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="8" android:startY="4" android:endX="100" android:endY="106">
-                <item android:offset="0" android:color="#FF073D85"/>
-                <item android:offset="0.52" android:color="#FF292A83"/>
-                <item android:offset="1" android:color="#FF671F91"/>
-            </gradient>
-        </aapt:attr>
-    </path>
+    <path
+        android:fillColor="#FF17212F"
+        android:pathData="M0,0 H108 V108 H0 Z" />
 
-    <path android:fillColor="#4438DDF8" android:pathData="M8,38 C22,13 46,8 67,13 C87,17 101,34 105,52 C88,39 75,38 57,46 C36,56 22,54 8,38 Z"/>
-    <path android:fillColor="#33FFFFFF" android:pathData="M0,82 C20,69 34,75 52,83 C72,92 91,87 108,73 L108,108 L0,108 Z"/>
+    <path
+        android:fillColor="#FF273648"
+        android:pathData="M17,31 C17,27 20,25 25,26 L51,32 C54,33 55,35 55,39 L55,79 C51,75 47,73 42,72 L22,68 C19,67 17,65 17,61 Z" />
 
-    <!-- luminous lower book cover -->
-    <path android:fillColor="#FF211B68" android:pathData="M15,39 C15,34 19,31 24,32 L51,39 C54,40 55,42 55,46 L55,87 C51,83 47,81 42,80 L20,76 C16,75 14,72 14,68 Z"/>
-    <path android:fillColor="#FF24135F" android:pathData="M93,39 C93,34 89,31 84,32 L57,39 C54,40 53,42 53,46 L53,87 C57,83 61,81 66,80 L88,76 C92,75 94,72 94,68 Z"/>
+    <path
+        android:fillColor="#FFF4F6F8"
+        android:pathData="M19,27 C30,25 42,29 52,36 L52,77 C43,71 32,68 21,68 C18,68 16,65 16,61 L16,32 C16,29 17,28 19,27 Z" />
 
-    <!-- left crystal page -->
-    <path android:pathData="M19,32 C29,28 42,32 52,39 L52,82 C43,76 31,74 20,72 C17,71 16,68 16,64 L16,38 C16,35 17,33 19,32 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="17" android:startY="35" android:endX="53" android:endY="78">
-                <item android:offset="0" android:color="#FFE8FFFF"/>
-                <item android:offset="0.42" android:color="#FF68E7FF"/>
-                <item android:offset="1" android:color="#FF826BFF"/>
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:fillColor="#6687F7FF" android:pathData="M21,36 C31,34 42,37 49,42 L49,76 C40,71 31,70 21,69 Z"/>
-    <path android:fillColor="#88FFFFFF" android:pathData="M20,37 C29,34 39,37 47,42 L45,46 C37,41 29,39 22,41 Z"/>
+    <path
+        android:fillColor="#FFF4F6F8"
+        android:pathData="M89,27 C78,25 66,29 56,36 L56,77 C65,71 76,68 87,68 C90,68 92,65 92,61 L92,32 C92,29 91,28 89,27 Z" />
 
-    <!-- right crystal page -->
-    <path android:pathData="M89,32 C79,28 66,32 56,39 L56,82 C65,76 77,74 88,72 C91,71 92,68 92,64 L92,38 C92,35 91,33 89,32 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="91" android:startY="35" android:endX="55" android:endY="78">
-                <item android:offset="0" android:color="#FFFFE9FF"/>
-                <item android:offset="0.45" android:color="#FFB98AFF"/>
-                <item android:offset="1" android:color="#FF58DFFFFF"/>
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:fillColor="#668B65F5" android:pathData="M87,36 C77,34 66,37 59,42 L59,76 C68,71 77,70 87,69 Z"/>
-    <path android:fillColor="#88FFFFFF" android:pathData="M88,37 C79,34 69,37 61,42 L63,46 C71,41 79,39 86,41 Z"/>
+    <path
+        android:fillColor="#FFB7C5D3"
+        android:pathData="M52,36 C53,35 55,35 56,36 L56,79 C55,80 53,80 52,79 Z" />
 
-    <!-- page edges and spine -->
-    <path android:fillColor="#FFB9F7FF" android:pathData="M17,66 C29,66 42,70 52,78 L52,83 C41,75 29,73 18,72 Z"/>
-    <path android:fillColor="#FFFFC8FA" android:pathData="M91,66 C79,66 66,70 56,78 L56,83 C67,75 79,73 90,72 Z"/>
-    <path android:fillColor="#FF4D3DB5" android:pathData="M52,39 C53,38 55,38 56,39 L56,88 C55,90 53,90 52,88 Z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M53,42 L54,42 L54,82 L53,82 Z"/>
-    <path android:fillColor="#AAFFFFFF" android:pathData="M22,49 C31,47 40,50 47,54 L47,56 C38,52 30,50 22,52 Z"/>
-    <path android:fillColor="#88FFFFFF" android:pathData="M22,56 C31,54 40,57 47,61 L47,63 C38,59 30,57 22,59 Z"/>
-    <path android:fillColor="#AAFFFFFF" android:pathData="M86,49 C77,47 68,50 61,54 L61,56 C70,52 78,50 86,52 Z"/>
-    <path android:fillColor="#88FFFFFF" android:pathData="M86,56 C77,54 68,57 61,61 L61,63 C70,59 78,57 86,59 Z"/>
+    <path
+        android:fillColor="#FF69BFD0"
+        android:pathData="M53,37 L55,37 L55,76 L53,76 Z" />
 
-    <!-- glass highlights -->
-    <path android:fillColor="#CCFFFFFF" android:pathData="M22,34 C30,31 40,35 47,40 L43,41 C36,37 29,35 23,38 Z"/>
-    <path android:fillColor="#CCFFFFFF" android:pathData="M86,34 C78,31 68,35 61,40 L65,41 C72,37 79,35 85,38 Z"/>
-    <path android:fillColor="#FFFFD5FF" android:pathData="M15,43 L17,38 L19,43 L17,48 Z"/>
-    <path android:fillColor="#FFB7F8FF" android:pathData="M89,43 L91,38 L93,43 L91,48 Z"/>
+    <path
+        android:fillColor="#FFCBD5DF"
+        android:pathData="M19,62 C31,62 43,66 52,73 L52,77 C42,70 30,67 19,67 Z" />
 
-    <!-- floating crystal sparkles -->
-    <path android:fillColor="#FFFFFFFF" android:pathData="M28,17 L30,22 L35,24 L30,26 L28,31 L26,26 L21,24 L26,22 Z"/>
-    <path android:fillColor="#FFFFD8FF" android:pathData="M82,18 L84,22 L88,24 L84,26 L82,30 L80,26 L76,24 L80,22 Z"/>
-    <path android:fillColor="#FF9EF5FF" android:pathData="M15,78 L17,82 L21,84 L17,86 L15,90 L13,86 L9,84 L13,82 Z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M94,78 L96,82 L100,84 L96,86 L94,90 L92,86 L88,84 L92,82 Z"/>
+    <path
+        android:fillColor="#FFCBD5DF"
+        android:pathData="M89,62 C77,62 65,66 56,73 L56,77 C66,70 78,67 89,67 Z" />
+
+    <path
+        android:fillColor="#FFB9C7D5"
+        android:pathData="M23,38 C31,37 40,40 47,44 L47,46 C39,42 31,40 23,41 Z" />
+
+    <path
+        android:fillColor="#FFB9C7D5"
+        android:pathData="M85,38 C77,37 68,40 61,44 L61,46 C69,42 77,40 85,41 Z" />
+
+    <path
+        android:fillColor="#FFB9C7D5"
+        android:pathData="M23,47 C31,46 40,49 47,53 L47,55 C39,51 31,49 23,50 Z" />
+
+    <path
+        android:fillColor="#FFB9C7D5"
+        android:pathData="M85,47 C77,46 68,49 61,53 L61,55 C69,51 77,49 85,50 Z" />
 </vector>
