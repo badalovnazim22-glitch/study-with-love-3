@@ -2011,7 +2011,7 @@ public class MainActivity extends Activity {
     private int quizDifficulty = 0, quizScore = 0, quizStreak = 0, quizBestStreak = 0;
     private int quizAnswer = 0, quizSeconds = 15, quizLevel = 1;
     private long quizDeadline = 0L;
-    private TextView quizTimerLabel, quizQuestionLabel, quizScoreLabel, quizLevelLabel;
+    private TextView quizTimerLabel, quizQuestionLabel, quizScoreLabel, quizLevelLabel, quizStreakLabel;
     private ProgressBar quizTimerBar;
 
     private int quizTimeForDifficulty() { return quizDifficulty == 0 ? 15 : quizDifficulty == 1 ? 10 : 6; }
@@ -2107,7 +2107,6 @@ public class MainActivity extends Activity {
     private void showEnglishQuiz(){
         stopQuizTimer();quizActive=false;currentScreen="english_quiz";base("Английский 🇬🇧","");
         addQuizRecordCard(root,"english_quiz_best","english_quiz_total_correct","английском");
-        LinearLayout intro=card();intro.setPadding(dp(16),dp(14),dp(16),dp(14));intro.setBackground(shape(themeSurfaceColor(PALE),20,0));addText(intro,"ENGLISH CHALLENGE",11,PINK,true);addText(intro,"Пополняй словарный запас",19,DARK,true);addText(intro,"Переводи слова и собирай награды.",12,MUTED,false);root.addView(intro,lp(-1,-2,0,0,0,12));
         addText(root,"РЕЖИМ ИГРЫ",12,PINK,true);
         FrameLayout track=new FrameLayout(this);track.setBackground(shape(PALE,18,0));View mark=new View(this);mark.setBackground(shape(PINK,15,0));FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(0,dp(36),Gravity.START|Gravity.CENTER_VERTICAL);mp.leftMargin=dp(3);track.addView(mark,mp);
         LinearLayout labels=new LinearLayout(this);labels.setOrientation(LinearLayout.HORIZONTAL);TextView timed=text("⏱ С таймером",13,quizTimed?0xFFFFFFFF:DARK,true);TextView free=text("☁ Без времени",13,quizTimed?DARK:0xFFFFFFFF,true);timed.setGravity(Gravity.CENTER);free.setGravity(Gravity.CENTER);labels.addView(timed,new LinearLayout.LayoutParams(0,dp(42),1f));labels.addView(free,new LinearLayout.LayoutParams(0,dp(42),1f));track.addView(labels,new FrameLayout.LayoutParams(-1,-1));
@@ -2126,12 +2125,12 @@ public class MainActivity extends Activity {
         Button back=button("←  К предметам",false);back.setOnClickListener(v->showQuizHub());root.addView(back,lp(-1,42,0,0,0,4));
     }
 
-    private void startEnglishQuiz(){stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;englishBestStreak=0;quizLevel=1;englishQuestionIndex=0;englishQuestionCount=0;shuffleEnglishQuestionOrder();showEnglishQuizQuestion();}
+    private void startEnglishQuiz(){stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;englishBestStreak=0;quizStreakLabel=null;quizLevel=1;englishQuestionIndex=0;englishQuestionCount=0;shuffleEnglishQuestionOrder();showEnglishQuizQuestion();}
 
     private void showEnglishQuizQuestion(){
         currentScreen="english_quiz_game";if(englishQuestionOrder.isEmpty()||englishQuestionIndex>=englishQuestionOrder.size()){int previous=englishQuestionOrder.isEmpty()?-1:englishQuestionOrder.get(englishQuestionOrder.size()-1);shuffleEnglishQuestionOrder();if(englishQuestionOrder.size()>1&&englishQuestionOrder.get(0)==previous)java.util.Collections.swap(englishQuestionOrder,0,1);englishQuestionIndex=0;}String[] q=englishWords[quizDifficulty][englishQuestionOrder.get(englishQuestionIndex)];base("Уровень "+quizLevel+"  ·  "+(quizDifficulty==0?"Начальный":quizDifficulty==1?"Средний":"Продвинутый"),quizTimed?"Английский · с таймером":"Английский · без времени");
-        LinearLayout top=card();top.setPadding(dp(15),dp(12),dp(15),dp(12));LinearLayout line=new LinearLayout(this);line.setGravity(Gravity.CENTER_VERTICAL);quizScoreLabel=text("⭐ "+quizScore+" очков",14,DARK,true);line.addView(quizScoreLabel,new LinearLayout.LayoutParams(0,-2,1f));quizLevelLabel=text("ВОПРОС "+(englishQuestionCount+1),12,PINK,true);line.addView(quizLevelLabel);top.addView(line);root.addView(top,lp(-1,-2,0,0,0,10));
-        quizTimerLabel=null;quizTimerBar=null;if(quizTimed){quizSeconds=quizTimeForDifficulty();quizDeadline=SystemClock.elapsedRealtime()+quizSeconds*1000L;quizTimerLabel=text(quizSeconds+" сек",25,PINK,true);quizTimerLabel.setGravity(Gravity.CENTER);root.addView(quizTimerLabel,lp(-1,36,0,0,0,3));quizTimerBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);quizTimerBar.setMax(1000);quizTimerBar.setProgress(1000);if(Build.VERSION.SDK_INT>=21){quizTimerBar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));quizTimerBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE,BG,0.25f)));}root.addView(quizTimerBar,lp(-1,6,0,0,0,12));}else{
+        LinearLayout top=card();top.setPadding(dp(15),dp(12),dp(15),dp(12));LinearLayout line=new LinearLayout(this);line.setGravity(Gravity.CENTER_VERTICAL);quizScoreLabel=text("★ "+quizScore+" очков",14,DARK,true);line.addView(quizScoreLabel,new LinearLayout.LayoutParams(0,-2,1f));quizStreakLabel=text("🔥 "+quizStreak,13,PINK,true);line.addView(quizStreakLabel);quizLevelLabel=text("  ·  "+(englishQuestionCount+1),11,MUTED,true);line.addView(quizLevelLabel);top.addView(line);root.addView(top,lp(-1,-2,0,0,0,10));
+        quizTimerLabel=null;quizTimerBar=null;if(quizTimed){quizSeconds=quizTimeForDifficulty();quizDeadline=SystemClock.elapsedRealtime()+quizSeconds*1000L;quizTimerLabel=text(quizSeconds+" сек",23,DARK,true);quizTimerLabel.setGravity(Gravity.CENTER);root.addView(quizTimerLabel,lp(-1,34,0,0,0,4));quizTimerBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);quizTimerBar.setMax(1000);quizTimerBar.setProgress(1000);if(Build.VERSION.SDK_INT>=21){quizTimerBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF4B9FAF));quizTimerBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE,BG,0.25f)));}root.addView(quizTimerBar,lp(-1,8,0,0,0,12));}else{
             LinearLayout relaxedRow=new LinearLayout(this);relaxedRow.setGravity(Gravity.CENTER_VERTICAL);relaxedRow.setPadding(dp(10),0,dp(7),0);relaxedRow.setBackground(shape(blendColors(PALE,BG,0.22f),16,0));
             TextView no=text("☁  Время не ограничено",12,MUTED,true);no.setGravity(Gravity.CENTER_VERTICAL);relaxedRow.addView(no,new LinearLayout.LayoutParams(0,dp(38),1f));
             TextView explain=text("Объяснить",10,PINK,true);explain.setGravity(Gravity.CENTER);explain.setPadding(dp(11),dp(6),dp(11),dp(6));explain.setBackground(shape(blendColors(PINK,BG,0.84f),14,0));
@@ -2143,16 +2142,14 @@ public class MainActivity extends Activity {
         final TextView[] flameRef={null},streakLabelRef={null};
         List<Button> answerButtons=new ArrayList<>();final boolean[] answerChosen={false};
         for(int i=0;i<4;i+=2){LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);for(int j=i;j<i+2;j++){String answer=choices.get(j);Button option=button(answer,false);option.setTextSize(14);answerButtons.add(option);option.setOnClickListener(v->{if(!quizActive||!"english_quiz_game".equals(currentScreen)||answerChosen[0])return;answerChosen[0]=true;boolean correct=answer.equals(q[1]);for(Button candidate:answerButtons){candidate.setEnabled(false);String candidateText=candidate.getText().toString();if(candidateText.equals(q[1])){candidate.setBackground(shape(0xFFE1F4E7,20,0xFF54A96C));candidate.setTextColor(0xFF216B39);candidate.animate().scaleX(1.035f).scaleY(1.035f).setDuration(170).withEndAction(()->candidate.animate().scaleX(1f).scaleY(1f).setDuration(190).start()).start();}else if(candidate==option&&!correct){candidate.setBackground(shape(0xFFFFE8E8,20,0xFFE58A8A));candidate.setTextColor(0xFFB64242);}}
-            haptic(option,correct);if(correct){quizStreak++;streakLabelRef[0].setText("Серия правильных ответов: "+quizStreak);animateEnglishStreak(flameRef[0],streakLabelRef[0],quizStreak);}else{quizStreak=0;streakLabelRef[0].setText("Серия прервана · начни новую 🔥");flameRef[0].animate().scaleX(0.85f).scaleY(0.85f).setDuration(180).withEndAction(()->flameRef[0].animate().scaleX(1f).scaleY(1f).setDuration(180).start()).start();}
+            haptic(option,correct);if(correct){quizStreak++;if(quizStreakLabel!=null)quizStreakLabel.setText("🔥 "+quizStreak);streakLabelRef[0].setText("Серия: "+quizStreak);animateEnglishStreak(flameRef[0],streakLabelRef[0],quizStreak);}else{quizStreak=0;if(quizStreakLabel!=null)quizStreakLabel.setText("🔥 0");streakLabelRef[0].setText("Серия прервана");flameRef[0].animate().scaleX(0.85f).scaleY(0.85f).setDuration(180).withEndAction(()->flameRef[0].animate().scaleX(1f).scaleY(1f).setDuration(180).start()).start();}
             new Handler(Looper.getMainLooper()).postDelayed(()->submitEnglishQuizAnswer(correct),520);});LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(0,dp(58),1f);op.setMargins(dp(3),0,dp(3),0);row.addView(option,op);}root.addView(row,lp(-1,-2,0,0,0,8));}
-        LinearLayout streakPanel=new LinearLayout(this);streakPanel.setGravity(Gravity.CENTER);streakPanel.setPadding(dp(12),dp(7),dp(12),dp(7));MaterialShapeDrawable streakBackground=new MaterialShapeDrawable(ShapeAppearanceModel.builder().setAllCornerSizes(dp(18)).build());streakBackground.setFillColor(android.content.res.ColorStateList.valueOf(blendColors(PINK,BG,0.90f)));streakBackground.setStroke(dp(1),android.content.res.ColorStateList.valueOf(blendColors(PINK,BG,0.62f)));streakPanel.setBackground(streakBackground);
         FrameLayout flameWrap=new FrameLayout(this);
         LottieAnimationView glow=new LottieAnimationView(this);glow.setAnimation(R.raw.streak_glow);glow.setRepeatCount(LottieDrawable.INFINITE);glow.setRepeatMode(LottieDrawable.RESTART);glow.setScaleType(ImageView.ScaleType.FIT_CENTER);glow.playAnimation();
         flameWrap.addView(glow,new FrameLayout.LayoutParams(dp(42),dp(42),Gravity.CENTER));
-        TextView flame=text("🔥",23,PINK,true);flame.setGravity(Gravity.CENTER);flameRef[0]=flame;flameWrap.addView(flame,new FrameLayout.LayoutParams(dp(38),dp(38),Gravity.CENTER));streakPanel.addView(flameWrap,lp(44,44,0,0,7,0));
-        TextView streakLabel=text("Серия правильных ответов: "+quizStreak,13,PINK,true);streakLabel.setGravity(Gravity.CENTER_VERTICAL);streakLabelRef[0]=streakLabel;streakPanel.addView(streakLabel);
-        root.addView(streakPanel,lp(-1,52,0,8,0,0));
-        if(quizTimed){quizTick=()->{if(!quizActive||!"english_quiz_game".equals(currentScreen))return;long left=quizDeadline-SystemClock.elapsedRealtime();if(left<=0){if(quizTimerLabel!=null)quizTimerLabel.setText("0 сек");if(quizTimerBar!=null)quizTimerBar.setProgress(0);endEnglishQuiz(true);return;}int sec=(int)((left+999)/1000);if(quizTimerLabel!=null)quizTimerLabel.setText(sec+" сек");if(quizTimerBar!=null)quizTimerBar.setProgress((int)Math.max(0,Math.min(1000,left*1000L/(quizSeconds*1000L))));quizHandler.postDelayed(quizTick,80);};quizHandler.post(quizTick);}
+        TextView flame=text("🔥",23,PINK,true);flame.setGravity(Gravity.CENTER);flameRef[0]=flame;flameWrap.addView(flame,new FrameLayout.LayoutParams(dp(38),dp(38),Gravity.CENTER));
+        TextView streakLabel=text("Серия: "+quizStreak,12,PINK,true);streakLabelRef[0]=streakLabel;
+        if(quizTimed){quizTick=()->{if(!quizActive||!"english_quiz_game".equals(currentScreen))return;long left=quizDeadline-SystemClock.elapsedRealtime();if(left<=0){if(quizTimerLabel!=null)quizTimerLabel.setText("0 сек");if(quizTimerBar!=null)quizTimerBar.setProgress(0);endEnglishQuiz(true);return;}int sec=(int)((left+999)/1000);if(quizTimerLabel!=null)quizTimerLabel.setText(sec+" сек");if(quizTimerBar!=null)quizTimerBar.setProgress((int)Math.max(0,Math.min(1000,left*1000L/(quizSeconds*1000L))));quizHandler.postDelayed(quizTick,50);};quizHandler.post(quizTick);}
     }
 
     private void animateEnglishStreak(TextView flame,TextView label,int streak){
@@ -2192,12 +2189,20 @@ public class MainActivity extends Activity {
 
     private void addQuizRecordCard(LinearLayout parent,String bestKey,String totalKey,String subject){
         int best=prefs.getInt(bestKey,0),total=prefs.getInt(totalKey,0);int next=((best/50)+1)*50;int progress=best%50;
-        LinearLayout record=new LinearLayout(this);record.setOrientation(LinearLayout.VERTICAL);record.setPadding(dp(15),dp(13),dp(15),dp(13));record.setBackground(shape(blendColors(PINK,BG,0.90f),21,0));
-        LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);TextView flame=text(best>=100?"🔥":"✨",25,DARK,true);header.addView(flame,lp(38,38,0,0,8,0));
-        LinearLayout labels=new LinearLayout(this);labels.setOrientation(LinearLayout.VERTICAL);addText(labels,"ТВОЙ ЛИЧНЫЙ РЕКОРД",10,PINK,true);addText(labels,"Каждая игра — новый шаг!",12,DARK,true);header.addView(labels,new LinearLayout.LayoutParams(0,-2,1f));record.addView(header);
-        LinearLayout scoreRow=new LinearLayout(this);scoreRow.setGravity(Gravity.CENTER_VERTICAL);TextView score=text(best+"",31,DARK,true);scoreRow.addView(score);TextView pts=text("  ОЧКОВ",10,PINK,true);pts.setGravity(Gravity.BOTTOM);scoreRow.addView(pts);TextView totalLabel=text(total+" верных ответов",11,MUTED,true);totalLabel.setGravity(Gravity.CENTER_VERTICAL|Gravity.RIGHT);scoreRow.addView(totalLabel,new LinearLayout.LayoutParams(0,-2,1f));record.addView(scoreRow);
-        ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(50);bar.setProgress(progress);if(Build.VERSION.SDK_INT>=21){bar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE,BG,0.2f)));}record.addView(bar,lp(-1,dp(7),0,dp(8),0,5));
-        addText(record,best==0?"Начни играть — твой первый рекорд уже рядом! 🔥":"Ещё "+(50-progress)+" очков до отметки "+next+" — продолжай! 🔥",11,MUTED,false);parent.addView(record,lp(-1,-2,0,0,0,10));
+        LinearLayout record=new LinearLayout(this);record.setOrientation(LinearLayout.VERTICAL);record.setPadding(dp(16),dp(14),dp(16),dp(13));record.setBackground(shape(themeSurfaceColor(blendColors(PINK,BG,0.93f)),20,0));
+        LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout labels=new LinearLayout(this);labels.setOrientation(LinearLayout.VERTICAL);
+        addText(labels,"ЛИЧНЫЙ РЕКОРД  ·  ЧЕЛЛЕНДЖ",10,PINK,true);
+        addText(labels,"Набирай очки и повышай уровень",13,DARK,true);
+        header.addView(labels,new LinearLayout.LayoutParams(0,-2,1f));
+        TextView bestValue=text(best+"",27,DARK,true);bestValue.setGravity(Gravity.CENTER);header.addView(bestValue,lp(-2,38,0,0,0,0));record.addView(header);
+        LinearLayout meta=new LinearLayout(this);meta.setGravity(Gravity.CENTER_VERTICAL);
+        meta.addView(text("ОЧКОВ",9,PINK,true));meta.addView(text("  ·  "+total+" верных ответов",10,MUTED,true));record.addView(meta,lp(-1,-2,0,3,0,0));
+        ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(50);bar.setProgress(progress);
+        if(Build.VERSION.SDK_INT>=21){bar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE,BG,0.2f)));}
+        record.addView(bar,lp(-1,dp(6),0,dp(9),0,4));
+        addText(record,best==0?"Первый рекорд начинается с первой игры":"До следующей отметки: "+(50-progress)+" очков  ·  цель "+next,10,MUTED,false);
+        parent.addView(record,lp(-1,-2,0,0,0,12));
     }
 
     private void showMathQuiz() {
@@ -2206,13 +2211,6 @@ public class MainActivity extends Activity {
         currentScreen = "math_quiz";
         base("Математика 🧮", "");
         addQuizRecordCard(root,"quiz_best_score","quiz_total_correct","математике");
-        LinearLayout intro = card();
-        intro.setPadding(dp(18),dp(18),dp(18),dp(18));
-        intro.setBackground(shape(0xFFFFF0F4,24,0));
-        addText(intro,"ТВОЙ МАТЕМАТИЧЕСКИЙ ЧЕЛЛЕНДЖ",11,PINK,true);
-        addText(intro,"Сколько примеров ты решишь подряд?",22,DARK,true);
-        addText(intro,"Набирай очки, проходи уровни и собирай достижения. Ошибка завершит забег.",13,MUTED,false);
-        root.addView(intro,lp(-1,-2,0,0,0,14));
         addText(root,"РЕЖИМ ИГРЫ",12,PINK,true);
         FrameLayout modeTrack=new FrameLayout(this);
         modeTrack.setBackground(shape(PALE,18,0));
@@ -2243,7 +2241,7 @@ public class MainActivity extends Activity {
     }
 
     private void startMathQuiz() {
-        stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;quizBestStreak=0;quizLevel=1;
+        stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;quizBestStreak=0;quizStreakLabel=null;quizLevel=1;
         showMathQuizQuestion();
     }
 
@@ -2273,16 +2271,17 @@ public class MainActivity extends Activity {
         base("Уровень "+quizLevel+"  ·  "+quizDifficultyName(),"Режим: "+quizModeName()+(quizTimed?" · реши до окончания времени":" · решай в своём темпе"));
         LinearLayout top=card();top.setPadding(dp(15),dp(12),dp(15),dp(12));
         LinearLayout topLine=new LinearLayout(this);topLine.setGravity(Gravity.CENTER_VERTICAL);
-        quizScoreLabel=text("⭐ "+quizScore+" очков",14,DARK,true);topLine.addView(quizScoreLabel,new LinearLayout.LayoutParams(0,-2,1f));
-        quizLevelLabel=text("УРОВЕНЬ "+quizLevel,12,PINK,true);topLine.addView(quizLevelLabel);top.addView(topLine);
+        quizScoreLabel=text("★ "+quizScore+" очков",14,DARK,true);topLine.addView(quizScoreLabel,new LinearLayout.LayoutParams(0,-2,1f));
+        quizStreakLabel=text("🔥 "+quizStreak,13,PINK,true);topLine.addView(quizStreakLabel);
+        quizLevelLabel=text("  ·  "+quizLevel,11,MUTED,true);topLine.addView(quizLevelLabel);top.addView(topLine);
         root.addView(top,lp(-1,-2,0,0,0,12));
         quizTimerLabel=null;quizTimerBar=null;
         if(quizTimed){
-            quizTimerLabel=text(quizTimeForDifficulty()+" сек",26,PINK,true);quizTimerLabel.setGravity(Gravity.CENTER);
-            root.addView(quizTimerLabel,lp(-1,38,0,0,0,4));
+            quizTimerLabel=text(quizTimeForDifficulty()+" сек",23,DARK,true);quizTimerLabel.setGravity(Gravity.CENTER);
+            root.addView(quizTimerLabel,lp(-1,36,0,0,0,4));
             quizTimerBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);quizTimerBar.setMax(1000);quizTimerBar.setProgress(1000);
-            if(Build.VERSION.SDK_INT>=21){quizTimerBar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));quizTimerBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE,BG,0.28f)));}
-            root.addView(quizTimerBar,lp(-1,6,0,0,0,14));
+            if(Build.VERSION.SDK_INT>=21){quizTimerBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF4B9FAF));quizTimerBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE,BG,0.28f)));}
+            root.addView(quizTimerBar,lp(-1,8,0,0,0,12));
         }else{
             TextView relaxed=text("☁  Время не ограничено",13,MUTED,true);relaxed.setGravity(Gravity.CENTER);root.addView(relaxed,lp(-1,36,0,0,0,12));
         }
@@ -2298,16 +2297,15 @@ public class MainActivity extends Activity {
             for(int j=i;j<i+2;j++){final int answer=choices.get(j);Button option=button(String.valueOf(answer),false);option.setTextSize(20);option.setOnClickListener(v->{if(!quizActive)return;boolean correct=answer==quizAnswer;option.setBackground(shape(correct?0xFFE4F4E8:0xFFFFE8E8,22,correct?0xFF75B987:0xFFE58A8A));option.setTextColor(correct?0xFF287A43:0xFFB64242);if(!correct){for(int k=0;k<row.getChildCount();k++){View child=row.getChildAt(k);if(child instanceof Button&&((Button)child).getText().toString().equals(String.valueOf(quizAnswer))){child.setBackground(shape(0xFFE4F4E8,22,0xFF75B987));((Button)child).setTextColor(0xFF287A43);}}}haptic(option,correct);new Handler(Looper.getMainLooper()).postDelayed(()->submitMathQuizAnswer(answer),250);});LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(0,dp(62),1f);op.setMargins(dp(3),0,dp(3),0);row.addView(option,op);}
             root.addView(row,lp(-1,-2,0,0,0,8));
         }
-        TextView streak=text("🔥 Серия правильных ответов: "+quizStreak,13,PINK,true);streak.setGravity(Gravity.CENTER);root.addView(streak,lp(-1, 48,0,8,0,0));
         if(quizTimed){
             quizSeconds=quizTimeForDifficulty();quizDeadline=SystemClock.elapsedRealtime()+quizSeconds*1000L;
             quizTick=()->{
                 if(!quizActive||!"math_quiz".equals(currentScreen))return;
                 long left=quizDeadline-SystemClock.elapsedRealtime();
                 if(left<=0){if(quizTimerLabel!=null)quizTimerLabel.setText("0 сек");if(quizTimerBar!=null)quizTimerBar.setProgress(0);endMathQuiz(true);return;}
-                int sec=(int)((left+999)/1000);if(quizTimerLabel!=null)quizTimerLabel.setText(sec+" сек");
-                if(quizTimerBar!=null)quizTimerBar.setProgress((int)Math.max(0,Math.min(1000,left*1000L/(quizSeconds*1000L))));
-                quizHandler.postDelayed(quizTick,80);
+                int sec=(int)((left+999)/1000);if(quizTimerLabel!=null){quizTimerLabel.setText(sec+" сек");quizTimerLabel.setTextColor(sec<=3?0xFFC65B5B:DARK);}
+                if(quizTimerBar!=null){quizTimerBar.setProgress((int)Math.max(0,Math.min(1000,left*1000L/(quizSeconds*1000L))));if(Build.VERSION.SDK_INT>=21)quizTimerBar.setProgressTintList(android.content.res.ColorStateList.valueOf(sec<=3?0xFFC65B5B:0xFF4B9FAF));}
+                quizHandler.postDelayed(quizTick,50);
             };
             quizHandler.post(quizTick);
         }
@@ -2317,7 +2315,7 @@ public class MainActivity extends Activity {
         if(!quizActive)return;
         stopQuizTimer();
         if(answer!=quizAnswer){endMathQuiz(false);return;}
-        quizScore+=10;quizStreak++;quizBestStreak=Math.max(quizBestStreak,quizStreak);haptic(root,true);
+        quizScore+=10;quizStreak++;quizBestStreak=Math.max(quizBestStreak,quizStreak);if(quizStreakLabel!=null)quizStreakLabel.setText("🔥 "+quizStreak);haptic(root,true);
         prefs.edit().putInt("quiz_total_correct",prefs.getInt("quiz_total_correct",0)+1).apply();
         if(quizScore>prefs.getInt("quiz_best_score",0)){prefs.edit().putInt("quiz_best_score",quizScore).apply();celebrate();}
         quizLevel=quizScore/50+1;
