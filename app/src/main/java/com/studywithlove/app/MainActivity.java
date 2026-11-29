@@ -2133,7 +2133,7 @@ public class MainActivity extends Activity {
 
     private void showEnglishQuizQuestion(){
         currentScreen="english_quiz_game";if(englishQuestionOrder.isEmpty()||englishQuestionIndex>=englishQuestionOrder.size()){int previous=englishQuestionOrder.isEmpty()?-1:englishQuestionOrder.get(englishQuestionOrder.size()-1);shuffleEnglishQuestionOrder();if(englishQuestionOrder.size()>1&&englishQuestionOrder.get(0)==previous)java.util.Collections.swap(englishQuestionOrder,0,1);englishQuestionIndex=0;}String[] q=englishWords[quizDifficulty][englishQuestionOrder.get(englishQuestionIndex)];base("Уровень "+quizLevel+"  ·  "+(quizDifficulty==0?"Начальный":quizDifficulty==1?"Средний":"Продвинутый"),quizTimed?"Английский · с таймером":"Английский · без времени");
-        LinearLayout top=card();top.setPadding(dp(15),dp(12),dp(15),dp(12));LinearLayout line=new LinearLayout(this);line.setGravity(Gravity.CENTER_VERTICAL);quizScoreLabel=text("★ "+quizScore+" очков",14,DARK,true);line.addView(quizScoreLabel,new LinearLayout.LayoutParams(0,-2,1f));quizStreakLabel=text("🔥 "+quizStreak,13,PINK,true);line.addView(quizStreakLabel);quizLevelLabel=text("  ·  "+(englishQuestionCount+1),11,MUTED,true);line.addView(quizLevelLabel);top.addView(line);root.addView(top,lp(-1,-2,0,0,0,10));
+        LinearLayout top=card();top.setPadding(dp(15),dp(12),dp(15),dp(12));LinearLayout line=new LinearLayout(this);line.setGravity(Gravity.CENTER_VERTICAL);quizScoreLabel=text("Очки: "+quizScore,14,DARK,true);line.addView(quizScoreLabel,new LinearLayout.LayoutParams(0,-2,1f));quizStreakLabel=text("🔥 "+quizStreak,13,PINK,true);quizStreakLabel.setGravity(Gravity.CENTER);quizStreakLabel.setPadding(dp(10),dp(5),dp(10),dp(5));quizStreakLabel.setBackground(shape(blendColors(PINK,BG,0.82f),18,0));line.addView(quizStreakLabel);quizLevelLabel=text("  ·  "+(englishQuestionCount+1),11,MUTED,true);line.addView(quizLevelLabel);top.addView(line);root.addView(top,lp(-1,-2,0,0,0,10));
         quizTimerLabel=null;quizTimerBar=null;if(quizTimed){quizSeconds=quizTimeForDifficulty();quizDeadline=SystemClock.elapsedRealtime()+quizSeconds*1000L;quizTimerLabel=text(quizSeconds+" сек",23,DARK,true);quizTimerLabel.setGravity(Gravity.CENTER);root.addView(quizTimerLabel,lp(-1,34,0,0,0,4));quizTimerBar=createRoundedQuizProgressBar();root.addView(quizTimerBar,lp(-1,9,0,0,0,12));}else{
             LinearLayout relaxedRow=new LinearLayout(this);relaxedRow.setGravity(Gravity.CENTER_VERTICAL);relaxedRow.setPadding(dp(10),0,dp(7),0);relaxedRow.setBackground(shape(blendColors(PALE,BG,0.22f),16,0));
             View spacer=new View(this);relaxedRow.addView(spacer,new LinearLayout.LayoutParams(0,dp(38),1f));
@@ -2292,8 +2292,8 @@ public class MainActivity extends Activity {
         base("Уровень "+quizLevel+"  ·  "+quizDifficultyName(),"Режим: "+quizModeName()+(quizTimed?" · реши до окончания времени":" · решай в своём темпе"));
         LinearLayout top=card();top.setPadding(dp(15),dp(12),dp(15),dp(12));
         LinearLayout topLine=new LinearLayout(this);topLine.setGravity(Gravity.CENTER_VERTICAL);
-        quizScoreLabel=text("★ "+quizScore+" очков",14,DARK,true);topLine.addView(quizScoreLabel,new LinearLayout.LayoutParams(0,-2,1f));
-        quizStreakLabel=text("🔥 "+quizStreak,13,PINK,true);topLine.addView(quizStreakLabel);
+        quizScoreLabel=text("Очки: "+quizScore,14,DARK,true);topLine.addView(quizScoreLabel,new LinearLayout.LayoutParams(0,-2,1f));
+        quizStreakLabel=text("🔥 "+quizStreak,13,PINK,true);quizStreakLabel.setGravity(Gravity.CENTER);quizStreakLabel.setPadding(dp(10),dp(5),dp(10),dp(5));quizStreakLabel.setBackground(shape(blendColors(PINK,BG,0.82f),18,0));topLine.addView(quizStreakLabel);
         quizLevelLabel=text("  ·  "+quizLevel,11,MUTED,true);topLine.addView(quizLevelLabel);top.addView(topLine);
         root.addView(top,lp(-1,-2,0,0,0,12));
         quizTimerLabel=null;quizTimerBar=null;
