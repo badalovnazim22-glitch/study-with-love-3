@@ -2686,7 +2686,7 @@ public class MainActivity extends Activity {
     }
     private void addTopicStudyCard(String topic){
         LinearLayout c=card();c.setOrientation(LinearLayout.HORIZONTAL);c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(dp(16),dp(13),dp(14),dp(13));
-        c.setBackground(rippleBackground(shape(themeSurfaceColor(0xFFFFF4F8),18,blendColors(PINK,0xFFFFFFFF,0.62f))));
+        c.setBackground(shape(themeSurfaceColor(0xFFFFF4F8),18,blendColors(PINK,0xFFFFFFFF,0.62f)));
         LinearLayout copy=new LinearLayout(this);copy.setOrientation(LinearLayout.VERTICAL);
         addText(copy,"💡  КАРТОЧКА ТЕМЫ",11,PINK,true);addText(copy,"Правило, пример и шаги решения",14,DARK,true);
         TextView arrow=text("›",28,PINK,true);arrow.setGravity(Gravity.CENTER);
