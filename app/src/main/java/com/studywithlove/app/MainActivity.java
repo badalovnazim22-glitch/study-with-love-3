@@ -778,7 +778,7 @@ public class MainActivity extends Activity {
             if(action==android.view.MotionEvent.ACTION_MOVE){
                 if(swipeVelocity[0]!=null)swipeVelocity[0].addMovement(event);
                 float dx=event.getX()-gesture[0],dy=event.getY()-gesture[1];
-                if(!horizontalGesture[0]&&Math.abs(dx)>dp(10)&&Math.abs(dx)>Math.abs(dy)*1.18f){
+                if(!horizontalGesture[0]&&Math.abs(dx)>dp(16)&&Math.abs(dx)>Math.abs(dy)*1.30f){
                     if(currentScreen.startsWith("settings")||"welcome".equals(currentScreen))return false;
                     horizontalGesture[0]=true;
                     String active=currentScreen.equals("home")?"home":
@@ -822,9 +822,9 @@ public class MainActivity extends Activity {
                 float velocity=swipeVelocity[0]==null?0f:swipeVelocity[0].getXVelocity();
                 if(swipeVelocity[0]!=null){swipeVelocity[0].recycle();swipeVelocity[0]=null;}
                 float width=Math.max(1,swipeHost.getWidth());
-                boolean fastEnough=Math.abs(velocity)>=dp(850)&&Math.signum(velocity)==Math.signum(dx)&&Math.abs(dx)>=dp(44);
+                boolean fastEnough=Math.abs(velocity)>=dp(650)&&Math.signum(velocity)==Math.signum(dx)&&Math.abs(dx)>=dp(36);
                 boolean commit=action!=android.view.MotionEvent.ACTION_CANCEL&&gestureDirection[0]!=0&&
-                        (Math.abs(dx)>=width*0.30f||fastEnough);
+                        (Math.abs(dx)>=width*0.24f||fastEnough);
                 settling[0]=true;
                 scroll.animate().cancel();
                 swipePreview.animate().cancel();
@@ -2607,7 +2607,6 @@ public class MainActivity extends Activity {
         LinearLayout box = card();
         addText(box, topic, 20, DARK, true);
         String customBody="";if(selectedChapter!=null&&selectedChapter.startsWith("CUSTOM:")){String[] customParts=selectedChapter.split(":",3);if(customParts.length>=2)customBody=prefs.getString(topicContentKey(customParts[1],topic),"");}addText(box,customBody.isEmpty()?"Открой соответствующий урок в учебнике, изучи материал и реши задания. Отмечай свой прогресс — он сохранится автоматически.":customBody,15,MUTED,false);
-        Button mini=button("📝  Мини-тест по теме · 5 вопросов",true);mini.setOnClickListener(v->startMiniTest(topic));root.addView(mini,lp(-1,50,0,0,0,12));
         topicProgressLabel = text("ТВОЙ ПРОГРЕСС: " + percent + "%", 13, PINK, true); box.addView(topicProgressLabel, lp(-1, -2, 0, 0, 0, 5));
         topicProgressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal); topicProgressBar.setMax(100); topicProgressBar.setProgress(percent);
         if (Build.VERSION.SDK_INT >= 21) { topicProgressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK)); topicProgressBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(themeSurfaceColor(0xFFFFE2EA))); }
@@ -2642,6 +2641,9 @@ public class MainActivity extends Activity {
         Button done = button("✅  "+(g("Я позанималась сегодня","Я позанимался сегодня")), true);
         done.setOnClickListener(v -> markDone());
         root.addView(done, lp(-1, 54, 0, 4, 0, 10));
+        Button mini=button("📝  Мини-тест по теме · 5 вопросов",true);
+        mini.setOnClickListener(v->startMiniTest(topic));
+        root.addView(mini,lp(-1,50,0,0,0,14));
     }
 
     private String topicRule(String topic){
@@ -2683,11 +2685,21 @@ public class MainActivity extends Activity {
         return "Если 24 разделить на 6, получится 4; проверка: 4 · 6 = 24.";
     }
     private void addTopicStudyCard(String topic){
-        LinearLayout c=card();addText(c,"💡  КАРТОЧКА ТЕМЫ",11,PINK,true);addText(c,"Главное правило",15,DARK,true);addText(c,topicRule(topic),13,MUTED,false);addText(c,"Пример решения",14,DARK,true);addText(c,topicExample(topic),14,DARK,false);
-        addText(c,"ШАГИ РЕШЕНИЯ",10,PINK,true);String lower=topic.toLowerCase(new Locale("ru"));String[] steps=lower.contains("знаменател")?new String[]{"Найди общий знаменатель для дробей","Преобразуй дроби, сохранив их значения","Выполни действие с числителями и сократи ответ"}:lower.contains("процент")?new String[]{"Переведи процент в дробь со знаменателем 100","Умножь исходное число на эту дробь","Проверь, соответствует ли результат условию"}:lower.contains("десятич")?new String[]{"Выравняй запятые и разряды","Выполни действие по разрядам","Проверь положение запятой в результате"}:lower.contains("смешан")?new String[]{"Преобразуй смешанные числа в неправильные дроби","Выполни действие с дробями","Сократи ответ и при необходимости верни смешанное число"}:lower.contains("делен")?new String[]{"Запиши обратную дробь для делителя","Замени деление умножением","Перемножь и сократи результат"}:new String[]{"Прочитай условие и выдели известные данные","Выбери подходящее правило и выполни действие","Проверь ответ обратным действием"};
-        LinearLayout line=new LinearLayout(this);line.setOrientation(LinearLayout.VERTICAL);
-        for(int i=0;i<steps.length;i++){TextView step=text((i+1)+".  "+steps[i],12,DARK,false);step.setPadding(dp(10),dp(8),dp(10),dp(8));step.setBackground(shape(0xFFFFF4F7,13,0));line.addView(step,lp(-1,-2,0,0,0,5));step.setAlpha(0f);step.setTranslationY(dp(8));final TextView animated=step;new Handler(Looper.getMainLooper()).postDelayed(()->animated.animate().alpha(1f).translationY(0).setDuration(220).start(),i*180L);}
-        c.addView(line);root.addView(c,lp(-1,-2,0,0,0,12));
+        LinearLayout c=card();c.setOrientation(LinearLayout.HORIZONTAL);c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(dp(16),dp(13),dp(14),dp(13));
+        c.setBackground(rippleBackground(shape(themeSurfaceColor(0xFFFFF4F8),18,blendColors(PINK,0xFFFFFFFF,0.62f))));
+        LinearLayout copy=new LinearLayout(this);copy.setOrientation(LinearLayout.VERTICAL);
+        addText(copy,"💡  КАРТОЧКА ТЕМЫ",11,PINK,true);addText(copy,"Правило, пример и шаги решения",14,DARK,true);
+        TextView arrow=text("›",28,PINK,true);arrow.setGravity(Gravity.CENTER);
+        c.addView(copy,new LinearLayout.LayoutParams(0,-2,1f));c.addView(arrow,lp(28,38,0,0,0,0));
+        c.setClickable(true);c.setFocusable(true);
+        c.setOnClickListener(v->{
+            String lower=topic.toLowerCase(new Locale("ru"));
+            String[] steps=lower.contains("знаменател")?new String[]{"Найди общий знаменатель для дробей","Преобразуй дроби, сохранив их значения","Выполни действие с числителями и сократи ответ"}:lower.contains("процент")?new String[]{"Переведи процент в дробь со знаменателем 100","Умножь исходное число на эту дробь","Проверь, соответствует ли результат условию"}:lower.contains("десятич")?new String[]{"Выравняй запятые и разряды","Выполни действие по разрядам","Проверь положение запятой в результате"}:lower.contains("смешан")?new String[]{"Преобразуй смешанные числа в неправильные дроби","Выполни действие с дробями","Сократи ответ и при необходимости верни смешанное число"}:lower.contains("делен")?new String[]{"Запиши обратную дробь для делителя","Замени деление умножением","Перемножь и сократи результат"}:new String[]{"Прочитай условие и выдели известные данные","Выбери подходящее правило и выполни действие","Проверь ответ обратным действием"};
+            StringBuilder details=new StringBuilder("Главное правило\n").append(topicRule(topic)).append("\n\nПример решения\n").append(topicExample(topic)).append("\n\nШаги решения\n");
+            for(int i=0;i<steps.length;i++)details.append(i+1).append(". ").append(steps[i]).append(i==steps.length-1?"":"\n");
+            new android.app.AlertDialog.Builder(this).setTitle("Карточка темы · "+topic).setMessage(details.toString()).setPositiveButton("Понятно",null).show();
+        });
+        root.addView(c,lp(-1,-2,0,0,0,12));
     }
     private void addTopicReflection(String topic){
         LinearLayout c=card();addText(c,"✍️  ОБЪЯСНИ СВОИМИ СЛОВАМИ",11,PINK,true);addText(c,"Представь, что объясняешь правило другу. Что самое важное нужно запомнить?",13,MUTED,false);
@@ -2885,7 +2897,7 @@ public class MainActivity extends Activity {
 
     private void playTimerFinishSound(boolean focusFinished){if(prefs==null||!prefs.getBoolean("timer_sound_enabled",true))return;LocalSoundPlayer.play(this,focusFinished,prefs.getInt("completion_sound_volume",55));}
     private void playCorrectAnswerSound(){if(prefs!=null&&prefs.getBoolean("correct_answer_sound_enabled",true))LocalSoundPlayer.play(this,false,prefs.getInt("completion_sound_volume",55));}
-    private void playTopicCompleteSound(){if(prefs==null||!prefs.getBoolean("topic_sound_enabled",true))return;try{android.media.ToneGenerator tone=new android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION,prefs.getInt("completion_sound_volume",55));tone.startTone(android.media.ToneGenerator.TONE_PROP_ACK,160);new Handler(Looper.getMainLooper()).postDelayed(tone::release,260);}catch(Exception ignored){}}
+    private void playTopicCompleteSound(){if(prefs==null||!prefs.getBoolean("topic_sound_enabled",true))return;try{android.net.Uri sound=android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);if(sound==null)sound=android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_RINGTONE);android.media.Ringtone ringtone=android.media.RingtoneManager.getRingtone(this,sound);if(ringtone!=null){if(Build.VERSION.SDK_INT>=21)ringtone.setVolume(Math.max(0.15f,Math.min(1f,prefs.getInt("completion_sound_volume",55)/100f)));ringtone.play();new Handler(Looper.getMainLooper()).postDelayed(()->{try{ringtone.stop();}catch(Exception ignored){}},1800);}}catch(Exception ignored){}}
 
     private void showPraise() {
         showAppMessage(g("Умничка! ❤️", "Молодец! ❤️"));
