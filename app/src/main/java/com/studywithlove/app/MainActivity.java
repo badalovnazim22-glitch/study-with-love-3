@@ -2909,7 +2909,28 @@ public class MainActivity extends Activity {
 
     private void playTimerFinishSound(boolean focusFinished){if(prefs==null||!prefs.getBoolean("timer_sound_enabled",true))return;LocalSoundPlayer.play(this,focusFinished,prefs.getInt("completion_sound_volume",55));}
     private void playCorrectAnswerSound(){if(prefs!=null&&prefs.getBoolean("correct_answer_sound_enabled",true))LocalSoundPlayer.play(this,false,prefs.getInt("completion_sound_volume",55));}
-    private void playTopicCompleteSound(){if(prefs==null||!prefs.getBoolean("topic_sound_enabled",true))return;try{android.net.Uri sound=android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);if(sound==null)sound=android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_RINGTONE);android.media.Ringtone ringtone=android.media.RingtoneManager.getRingtone(this,sound);if(ringtone!=null){if(Build.VERSION.SDK_INT>=21)ringtone.setVolume(Math.max(0.15f,Math.min(1f,prefs.getInt("completion_sound_volume",55)/100f)));ringtone.play();new Handler(Looper.getMainLooper()).postDelayed(()->{try{ringtone.stop();}catch(Exception ignored){}},1800);}}catch(Exception ignored){}}
+    private void playTopicCompleteSound(){
+        if(prefs==null||!prefs.getBoolean("topic_sound_enabled",true))return;
+        final java.io.File soundFile=new java.io.File(getCacheDir(),"study_success_chime.wav");
+        final android.media.MediaPlayer player=new android.media.MediaPlayer();
+        try{
+            try(java.io.InputStream input=getAssets().open("success_chime.wav.b64");
+                java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream()){
+                byte[] buffer=new byte[4096];int read;
+                while((read=input.read(buffer))!=-1)bytes.write(buffer,0,read);
+                byte[] audio=android.util.Base64.decode(bytes.toByteArray(),android.util.Base64.DEFAULT);
+                try(java.io.FileOutputStream output=new java.io.FileOutputStream(soundFile)){output.write(audio);}
+            }
+            player.setDataSource(soundFile.getAbsolutePath());
+            player.setOnPreparedListener(mp->{
+                float volume=Math.max(0.15f,Math.min(1f,prefs.getInt("completion_sound_volume",55)/100f));
+                mp.setVolume(volume,volume);mp.start();
+            });
+            player.setOnCompletionListener(mp->{mp.release();soundFile.delete();});
+            player.setOnErrorListener((mp,what,extra)->{mp.release();soundFile.delete();return true;});
+            player.prepareAsync();
+        }catch(Exception ignored){try{player.release();}catch(Exception ignoredAgain){}soundFile.delete();}
+    }
 
     private void showPraise() {
         showAppMessage(g("Умничка! ❤️", "Молодец! ❤️"));
