@@ -1401,15 +1401,14 @@ public class MainActivity extends Activity {
         LinearLayout updateTop=new LinearLayout(this);updateTop.setGravity(Gravity.CENTER_VERTICAL);
         TextView updateIcon=text("✓",22,0xFFFFFFFF,true);updateIcon.setGravity(Gravity.CENTER);GradientDrawable updateIconBg=new GradientDrawable();updateIconBg.setColor(PINK);updateIconBg.setShape(GradientDrawable.OVAL);updateIcon.setBackground(updateIconBg);updateTop.addView(updateIcon,lp(42,42,0,0,11,0));
         LinearLayout updateWords=new LinearLayout(this);updateWords.setOrientation(LinearLayout.VERTICAL);TextView updateTitle=text(translate("Обновлений пока нет"),15,DARK,true);updateWords.addView(updateTitle,lp(-1,-2,0,0,0,3));TextView updateSubtitle=text(translate("Установлена последняя версия"),12,MUTED,false);updateWords.addView(updateSubtitle,lp(-1,-2,0,0,0,0));updateTop.addView(updateWords,new LinearLayout.LayoutParams(0,-2,1f));
-        TextView currentBadge=text(translate("АКТУАЛЬНО"),9,PINK,true);currentBadge.setGravity(Gravity.CENTER);currentBadge.setPadding(dp(8),dp(5),dp(8),dp(5));currentBadge.setBackground(shape(BG,10,0));updateTop.addView(currentBadge,lp(-2,-2,0,0,0,0));updateStatus.addView(updateTop,lp(-1,-2,0,0,0,9));
-        View updateDivider=new View(this);updateDivider.setBackgroundColor(blendColors(PINK,BG,isDarkAppearance()?0.38f:0.72f));updateStatus.addView(updateDivider,lp(-1,1,0,0,0,7));
+        TextView currentBadge=text(translate("АКТУАЛЬНО"),9,PINK,true);currentBadge.setGravity(Gravity.CENTER);currentBadge.setPadding(dp(8),dp(5),dp(8),dp(5));currentBadge.setBackground(shape(BG,10,0));updateTop.addView(currentBadge,lp(-2,-2,0,0,0,0));updateStatus.addView(updateTop,lp(-1,-2,0,0,0,6));
         TextView versionLabel=text(translate("Версия · ")+installedVersion,11,MUTED,false);updateStatus.addView(versionLabel,lp(-1,-2,0,0,0,0));
-        updates.addView(updateStatus,lp(-1,-2,0,7,0,7));
+        updates.addView(updateStatus,lp(-1,-2,0,7,0,4));
 
         Button checkUpdates=button("Проверить обновление",false);
-        checkUpdates.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        checkUpdates.setBackground(shape(themeSurfaceColor(blendColors(PINK,BG,0.88f)),16,0));
         if(Build.VERSION.SDK_INT>=21)checkUpdates.setBackgroundTintList(null);
-        checkUpdates.setTextColor(android.graphics.Color.BLACK);
+        checkUpdates.setTextColor(isDarkAppearance()?0xFFFFFFFF:DARK);
         checkUpdates.setTypeface(Typeface.create(selectedFontFamily(),Typeface.BOLD));
         checkUpdates.setElevation(0f);
         checkUpdates.setElevation(0f);
@@ -1419,7 +1418,7 @@ public class MainActivity extends Activity {
         ShimmerFrameLayout updateShimmer=new ShimmerFrameLayout(this);
         updateShimmer.setShimmer(new Shimmer.ColorHighlightBuilder().setBaseColor(0x55FFFFFF).setHighlightColor(0xE6FFFFFF).setDuration(1250).setDirection(Shimmer.Direction.LEFT_TO_RIGHT).build());
         updateShimmer.setClipToPadding(false);
-        updateShimmer.addView(checkUpdates,new FrameLayout.LayoutParams(-1,dp(44)));
+        updateShimmer.addView(checkUpdates,new FrameLayout.LayoutParams(-1,dp(46)));
         checkUpdates.setOnClickListener(v->{updateShimmer.startShimmer();checkUpdates.setText(translate("Проверяем наличие обновлений…"));checkUpdates.setEnabled(false);AppUpdater.checkAndOffer(this,()->{if(!isFinishing()&&!isDestroyed()){updateShimmer.stopShimmer();checkUpdates.setText(translate("Проверить обновление"));checkUpdates.setEnabled(true);}});});
         updates.addView(updateShimmer,lp(-1,48,0,2,0,0));
         updates.setVisibility(sectionPage && "about".equals(activeSection) ? View.VISIBLE : View.GONE);
@@ -2191,16 +2190,25 @@ public class MainActivity extends Activity {
         LinearLayout record=new LinearLayout(this);record.setOrientation(LinearLayout.VERTICAL);record.setPadding(dp(16),dp(14),dp(16),dp(13));record.setBackground(shape(themeSurfaceColor(blendColors(PINK,BG,0.93f)),20,0));
         LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout labels=new LinearLayout(this);labels.setOrientation(LinearLayout.VERTICAL);
-        addText(labels,"ЛИЧНЫЙ РЕКОРД  ·  ЧЕЛЛЕНДЖ",10,PINK,true);
-        addText(labels,"Набирай очки и повышай уровень",13,DARK,true);
+        addText(labels,"ЛИЧНЫЙ РЕКОРД",10,PINK,true);
+        addText(labels,"Твой лучший результат",13,DARK,true);
         header.addView(labels,new LinearLayout.LayoutParams(0,-2,1f));
-        TextView bestValue=text(best+"",27,DARK,true);bestValue.setGravity(Gravity.CENTER);header.addView(bestValue,lp(-2,38,0,0,0,0));record.addView(header);
+        TextView bestValue=text(best+"",27,DARK,true);bestValue.setGravity(Gravity.CENTER);
+        GradientDrawable scoreBadge=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{blendColors(PINK,0xFFFFFFFF,0.78f),blendColors(PINK,BG,0.90f)});
+        scoreBadge.setCornerRadii(new float[]{dp(24),dp(24),dp(24),dp(24),dp(12),dp(12),dp(12),dp(12)});
+        scoreBadge.setStroke(dp(1),blendColors(PINK,BG,0.55f));bestValue.setBackground(scoreBadge);
+        bestValue.setPadding(dp(17),dp(5),dp(17),dp(5));bestValue.setMinWidth(dp(76));header.addView(bestValue,lp(-2,48,0,0,0,0));record.addView(header);
         LinearLayout meta=new LinearLayout(this);meta.setGravity(Gravity.CENTER_VERTICAL);
-        meta.addView(text("ОЧКОВ",9,PINK,true));meta.addView(text("  ·  "+total+" верных ответов",10,MUTED,true));record.addView(meta,lp(-1,-2,0,3,0,0));
+        meta.addView(text("ОЧКОВ",9,PINK,true));meta.addView(text("  ·  "+total+" правильных ответов",10,MUTED,true));record.addView(meta,lp(-1,-2,0,5,0,0));
         ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(50);bar.setProgress(progress);
-        if(Build.VERSION.SDK_INT>=21){bar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE,BG,0.2f)));}
-        record.addView(bar,lp(-1,dp(6),0,dp(9),0,4));
-        addText(record,best==0?"Первый рекорд начинается с первой игры":"До следующей отметки: "+(50-progress)+" очков  ·  цель "+next,10,MUTED,false);
+        GradientDrawable recordTrack=new GradientDrawable();recordTrack.setColor(blendColors(PALE,BG,0.16f));recordTrack.setCornerRadius(dp(20));
+        GradientDrawable recordFill=new GradientDrawable();recordFill.setColor(PINK);recordFill.setCornerRadius(dp(20));
+        android.graphics.drawable.ClipDrawable recordClip=new android.graphics.drawable.ClipDrawable(recordFill,Gravity.LEFT,android.graphics.drawable.ClipDrawable.HORIZONTAL);
+        android.graphics.drawable.LayerDrawable recordLayers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{recordTrack,recordClip});
+        recordLayers.setId(0,android.R.id.background);recordLayers.setId(1,android.R.id.progress);bar.setProgressDrawable(recordLayers);
+        bar.setMinimumHeight(dp(9));bar.setIndeterminate(false);
+        record.addView(bar,lp(-1,dp(9),0,dp(11),0,5));
+        addText(record,best==0?"До первой отметки: 50 очков":"До следующей отметки: "+(50-progress)+" очков  ·  цель "+next,10,MUTED,false);
         parent.addView(record,lp(-1,-2,0,0,0,12));
     }
 
