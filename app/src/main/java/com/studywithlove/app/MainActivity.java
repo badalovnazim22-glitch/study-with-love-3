@@ -1723,7 +1723,7 @@ public class MainActivity extends Activity {
             artSpace.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             artSpace.setClipChildren(true);
             artSpace.setClipToPadding(true);
-            HomeStatsIllustrationView illustration = new HomeStatsIllustrationView(this, statIndex);
+            HomeStats3DView illustration = new HomeStats3DView(this, statIndex);
             artSpace.addView(illustration, new FrameLayout.LayoutParams(-1, -1));
             statCard.addView(artSpace, lp(28, 32, 0, 0, 2, 0));
 
