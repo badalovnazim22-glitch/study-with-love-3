@@ -64,7 +64,6 @@ public final class HomeStats3DView extends TextureView implements Choreographer.
         this.animationType = 0;
         this.modelResource = R.raw.home_stats_flame;
         setOpaque(false);
-        setBackgroundColor(Color.TRANSPARENT);
         setLayerType(View.LAYER_TYPE_HARDWARE, null);
     }
 
