@@ -2205,6 +2205,22 @@ public class MainActivity extends Activity {
             if(pair.length==2&&prefs.getLong(englishReviewDueKey(pair[0]),0L)<=now)dueCount++;
         }
         addText(root,"К ПОВТОРЕНИЮ · "+words.size()+"     СЕГОДНЯ · "+dueCount,12,PINK,true);
+        if(words.isEmpty()){
+            LinearLayout empty=card();
+            empty.setOrientation(LinearLayout.VERTICAL);
+            empty.setGravity(Gravity.CENTER);
+            empty.setPadding(dp(18),dp(20),dp(18),dp(18));
+            addText(empty,"Пока нет слов для повторения",16,DARK,true);
+            int mastered=prefs.getStringSet("english_mastered_words",new java.util.HashSet<>()).size();
+            addText(empty,mastered>0
+                    ?"Отличная работа! Все добавленные слова выучены. Новые слова появятся здесь после ошибок в тренировке."
+                    :"Начни тренировку английского. Слова, в которых ошибёшься, автоматически попадут сюда.",
+                    12,MUTED,false);
+            Button start=button("Начать тренировку",false);
+            start.setOnClickListener(v->showEnglishQuiz());
+            empty.addView(start,lp(-1,42,0,12,0,0));
+            root.addView(empty,lp(-1,-2,0,10,0,8));
+        }
         for(String encoded:words){
             String[] pair=encoded.split(java.util.regex.Pattern.quote("|||"),2);if(pair.length!=2)continue;
             String word=pair[0];
