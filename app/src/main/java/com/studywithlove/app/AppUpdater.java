@@ -113,6 +113,15 @@ public final class AppUpdater {
         },"app-update-notification-check").start();
     }
 
+    private static android.content.Context dialogContext(Activity activity){
+        android.content.SharedPreferences prefs=activity.getSharedPreferences("study_progress",Activity.MODE_PRIVATE);
+        ThemePalette palette=ThemePalette.resolve(activity,prefs);
+        android.view.ContextThemeWrapper themed=new android.view.ContextThemeWrapper(activity,
+                palette.dark?R.style.AppDialogDark:R.style.AppDialogLight);
+        themed.getTheme().applyStyle(ThemePalette.accentStyleForColor(palette.accent),true);
+        return themed;
+    }
+
     private static int[] palette(Activity activity){
         android.content.SharedPreferences prefs=activity.getSharedPreferences("study_progress",Activity.MODE_PRIVATE);
         ThemePalette p=ThemePalette.resolve(activity,prefs);
@@ -134,7 +143,7 @@ public final class AppUpdater {
     private static void check(Activity activity, boolean manual, Runnable completion) {
         if(activity==null || activity.isFinishing())return;
         ProgressDialog progress=null;
-        if(manual){progress=new ProgressDialog(activity);progress.setMessage("Проверяем наличие обновлений…");progress.setCancelable(false);progress.show();}
+        if(manual){progress=new ProgressDialog(dialogContext(activity));progress.setMessage("Проверяем наличие обновлений…");progress.setCancelable(false);progress.show();}
         final ProgressDialog shownProgress=progress;
         new Thread(() -> {
             String latestVersion=null;String error=null;
@@ -181,7 +190,7 @@ public final class AppUpdater {
         android.widget.TextView title=new android.widget.TextView(activity);title.setText("Доступно обновление");title.setTextColor(ink);title.setTextSize(20);title.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);title.setGravity(android.view.Gravity.CENTER);panel.addView(title,new android.widget.LinearLayout.LayoutParams(-1,-2));
         android.widget.TextView versionLabel=new android.widget.TextView(activity);versionLabel.setText("Версия "+version);versionLabel.setTextColor(accent);versionLabel.setTextSize(13);versionLabel.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);versionLabel.setGravity(android.view.Gravity.CENTER);versionLabel.setPadding(0,pad/3,0,0);panel.addView(versionLabel,new android.widget.LinearLayout.LayoutParams(-1,-2));
         android.widget.TextView notes=new android.widget.TextView(activity);String note=latestReleaseNotes==null?"":latestReleaseNotes.trim();if(note.isEmpty())note="Исправления и улучшения приложения.";else note=note.replaceAll("(?m)^#+\\s*","").replaceAll("(?m)^[-*]\\s*","").trim();if(note.length()>150)note=note.substring(0,147).trim()+"…";notes.setText(note);notes.setTextColor(muted);notes.setTextSize(13);notes.setGravity(android.view.Gravity.CENTER);notes.setPadding(0,pad/2,0,0);panel.addView(notes,new android.widget.LinearLayout.LayoutParams(-1,-2));
-        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(activity).setView(panel).setNegativeButton("Позже",null).setPositiveButton("Обновить",null).create();
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(dialogContext(activity)).setView(panel).setNegativeButton("Позже",null).setPositiveButton("Обновить",null).create();
         dialog.setOnShowListener(v->{android.widget.Button positive=dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE);positive.setTextColor(accent);positive.setOnClickListener(b->{dialog.dismiss();download(activity,version);});});
         dialog.show();
     }
@@ -208,7 +217,7 @@ public final class AppUpdater {
         message.setText("Установлена последняя версия "+version+" ♡");message.setTextColor(muted);
         message.setTextSize(14);message.setGravity(android.view.Gravity.CENTER);
         message.setPadding(0,0,0,pad/3);panel.addView(message,new android.widget.LinearLayout.LayoutParams(-1,-2));
-        AlertDialog dialog=new AlertDialog.Builder(activity).setView(panel).setPositiveButton("Хорошо",null).create();
+        AlertDialog dialog=new AlertDialog.Builder(dialogContext(activity)).setView(panel).setPositiveButton("Хорошо",null).create();
         dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(accent));
         dialog.show();
     }
@@ -300,7 +309,7 @@ public final class AppUpdater {
         android.graphics.drawable.LayerDrawable progressLayers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{track,clipped});progressLayers.setId(0,android.R.id.background);progressLayers.setId(1,android.R.id.progress);progressBar.setProgressDrawable(progressLayers);
         android.widget.LinearLayout.LayoutParams barLp=new android.widget.LinearLayout.LayoutParams(-1,(int)(9*activity.getResources().getDisplayMetrics().density));barLp.topMargin=pad;barLp.bottomMargin=pad/2;panel.addView(progressBar,barLp);
         android.widget.TextView percent=new android.widget.TextView(activity);percent.setText("0%");percent.setTextColor(accent);percent.setTextSize(12);percent.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);percent.setGravity(android.view.Gravity.CENTER);panel.addView(percent,new android.widget.LinearLayout.LayoutParams(-1,-2));
-        AlertDialog progress=new AlertDialog.Builder(activity).setView(panel).setCancelable(false).create();progress.show();
+        AlertDialog progress=new AlertDialog.Builder(dialogContext(activity)).setView(panel).setCancelable(false).create();progress.show();
         publishDownloadProgress(0,false);
 
         new Thread(() -> {
@@ -409,7 +418,7 @@ public final class AppUpdater {
         File apk = new File(path);
         if (Build.VERSION.SDK_INT >= 26 &&
                 !activity.getPackageManager().canRequestPackageInstalls()) {
-            new AlertDialog.Builder(activity)
+            new AlertDialog.Builder(dialogContext(activity))
                     .setTitle("Разрешение на установку")
                     .setMessage("Android попросит разрешить Study with Love устанавливать обновления. Включи разрешение, затем вернись в приложение.")
                     .setNegativeButton("Позже", null)
