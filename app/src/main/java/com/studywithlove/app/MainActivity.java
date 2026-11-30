@@ -2113,26 +2113,52 @@ public class MainActivity extends Activity {
         java.util.Collections.shuffle(englishQuestionOrder,quizRandom);
     }
 
+    private String englishReviewErrorKey(String word){
+        return "english_review_errors_"+Integer.toHexString(word.toLowerCase(Locale.ROOT).hashCode());
+    }
+
+    private int englishReviewErrorCount(String word){
+        return prefs.getInt(englishReviewErrorKey(word),1);
+    }
+
     private void saveEnglishReviewWord(String[] word){
         java.util.Set<String> saved=new java.util.HashSet<>(prefs.getStringSet("english_review_words",new java.util.HashSet<>()));
-        saved.add(word[0]+"|||"+word[1]);
+        String encoded=word[0]+"|||"+word[1];
+        int errors=englishReviewErrorCount(word[0]);
+        prefs.edit().putInt(englishReviewErrorKey(word[0]),Math.min(99,errors+1)).putStringSet("english_review_words",saved).apply();
+        saved.add(encoded);
         prefs.edit().putStringSet("english_review_words",saved).apply();
     }
 
     private void removeEnglishReviewWord(String encoded){
         java.util.Set<String> saved=new java.util.HashSet<>(prefs.getStringSet("english_review_words",new java.util.HashSet<>()));
         saved.remove(encoded);
-        prefs.edit().putStringSet("english_review_words",saved).apply();
+        String[] pair=encoded.split(java.util.regex.Pattern.quote("|||"),2);
+        SharedPreferences.Editor editor=prefs.edit().putStringSet("english_review_words",saved);
+        if(pair.length==2)editor.remove(englishReviewErrorKey(pair[0]));
+        editor.apply();
     }
 
     private void showEnglishReview(){
-        stopQuizTimer();quizActive=false;currentScreen="english_review";base("Повторение слов","Слова, в которых были ошибки");
+        stopQuizTimer();quizActive=false;currentScreen="english_review";base("Повторение слов","Сначала слова, в которых чаще ошибался");
         java.util.Set<String> saved=prefs.getStringSet("english_review_words",new java.util.HashSet<>());
-        java.util.List<String> words=new java.util.ArrayList<>(saved);java.util.Collections.sort(words,String.CASE_INSENSITIVE_ORDER);
-        addText(root,"К ПОВТОРЕНИЮ · "+words.size(),12,PINK,true);
+        java.util.List<String> words=new java.util.ArrayList<>(saved);
+        words.sort((left,right)->{
+            String[] a=left.split(java.util.regex.Pattern.quote("|||"),2);
+            String[] b=right.split(java.util.regex.Pattern.quote("|||"),2);
+            int ac=a.length==2?englishReviewErrorCount(a[0]):0;
+            int bc=b.length==2?englishReviewErrorCount(b[0]):0;
+            int priority=Integer.compare(bc,ac);
+            return priority!=0?priority:left.compareToIgnoreCase(right);
+        });
+        addText(root,"К ПОВТОРЕНИЮ · "+words.size()+" · ПО ПРИОРИТЕТУ",12,PINK,true);
         if(words.isEmpty()){LinearLayout empty=card();empty.setPadding(dp(16),dp(18),dp(16),dp(18));addText(empty,"Пока нет слов для повторения",15,DARK,true);addText(empty,"Ошибочные ответы будут автоматически попадать сюда.",12,MUTED,false);root.addView(empty,lp(-1,-2,0,8,0,8));}
         for(String encoded:words){String[] pair=encoded.split(java.util.regex.Pattern.quote("|||"),2);if(pair.length!=2)continue;
-            LinearLayout item=card();item.setPadding(dp(14),dp(11),dp(12),dp(11));LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);addText(content,pair[0],17,DARK,true);TextView translation=text(pair[1],13,MUTED,false);translation.setVisibility(View.GONE);content.addView(translation);item.addView(content,new LinearLayout.LayoutParams(0,-2,1f));
+            LinearLayout item=card();item.setPadding(dp(14),dp(11),dp(12),dp(11));LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);
+            addText(content,pair[0],17,DARK,true);
+            int errors=englishReviewErrorCount(pair[0]);
+            addText(content,errors+" "+(errors==1?"ошибка":"ошибок")+" · "+(errors>=3?"повторить в первую очередь":"нужно закрепить"),10,PINK,true);
+            TextView translation=text(pair[1],13,MUTED,false);translation.setVisibility(View.GONE);content.addView(translation);item.addView(content,new LinearLayout.LayoutParams(0,-2,1f));
             Button known=button("Показать",false);known.setTextSize(12);known.setOnClickListener(v->{if(translation.getVisibility()!=View.VISIBLE){translation.setVisibility(View.VISIBLE);known.setText("Знаю");}else{removeEnglishReviewWord(encoded);showEnglishReview();}});item.addView(known,lp(88,38,8,0,0,0));root.addView(item,lp(-1,-2,0,0,0,7));
         }
         Button back=button("← К английскому",false);back.setOnClickListener(v->showEnglishQuiz());root.addView(back,lp(-1,44,0,10,0,0));
