@@ -1896,7 +1896,8 @@ public class MainActivity extends Activity {
 
             tile.setContentDescription(accessibilityTitles[index]+". "+details[index]);
             tile.setFocusable(true);
-            tile.setOnClickListener(v->animateLessonTap(tile,actions[index]));
+            final Runnable featureAction=actions[index];
+            tile.setOnClickListener(v->animateLessonTap(tile,featureAction));
             LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(72),1f);
             cardLp.setMargins(dp(2),dp(2),dp(2),dp(2));
             row.addView(tile,cardLp);
