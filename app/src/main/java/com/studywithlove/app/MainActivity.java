@@ -585,6 +585,7 @@ public class MainActivity extends Activity {
     private void applyWelcomeTheme(String theme) {
         ThemePalette palette=ThemePalette.resolveTheme(this,prefs,theme);
         BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;
+        getTheme().applyStyle(ThemePalette.accentStyleForColor(PINK),true);
         if(getWindow()!=null){getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);}
     }
 
