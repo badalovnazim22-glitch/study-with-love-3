@@ -145,7 +145,7 @@ public class MainActivity extends Activity {
     }
     public static volatile boolean activityVisible=false;
     private static volatile MainActivity foregroundActivity;
-    private int BG = 0xFFFFF9F7, PINK = 0xFFC97891, PALE = 0xFFFCEEF2, DARK = 0xFF3F3439, MUTED = 0xFF75666D;
+    private int BG = 0xFFF5F7FB, PINK = 0xFF829BCB, PALE = 0xFFEAF0F8, DARK = 0xFF30394B, MUTED = 0xFF747C8D;
     private int progressMonthOffset = 0;
     private LinearLayout progressCalendarHost;
     private LinearLayout root;
@@ -1546,32 +1546,21 @@ public class MainActivity extends Activity {
         addText(moodCard, "КАК ТЫ СЕБЯ ЧУВСТВУЕШЬ?", 11, isDarkAppearance()?0xFFC5B9F0:0xFF7776B8, true);
         TextView hint = text("Выбери настроение — подскажу, с чего начать.", 12, MUTED, false);
         moodCard.addView(hint, lp(-1, -2, 0, 2, 0, 7));
-        String[] faces = {"😴", "😌", "🙂", "😊", "⚡"};
-        String[] names = {"Усталость", "Спокойно", "Нормально", "Радостно", "Много энергии"};
-        String[] hints = {"Предлагаю короткую сессию на 5 минут.", "Можно спокойно повторить знакомую тему.", "Выбери одну небольшую задачу.", "Хороший момент для новой темы.", "Попробуй сложную задачу или длинную сессию."};
+        String[] names = {"Устал", "Спокойно", "Нормально", "Хорошо", "Полон сил"};
+        String[] hints = {"Начни с короткой сессии на 5 минут.", "Можно спокойно повторить знакомую тему.", "Выбери одну небольшую задачу.", "Хороший момент для новой темы.", "Попробуй сложную задачу или длинную сессию."};
         String today = todayKey();
         String selected = prefs.getString("daily_mood_date", "").equals(today) ? prefs.getString("daily_mood", "") : "";
         if (!selected.isEmpty()) return;
         LinearLayout choices = new LinearLayout(this);
         choices.setOrientation(LinearLayout.HORIZONTAL);
-        for (int i = 0; i < faces.length; i++) {
+        for (int i = 0; i < names.length; i++) {
             final int index = i;
-            LinearLayout option = new LinearLayout(this);
-            option.setOrientation(LinearLayout.VERTICAL);
+            TextView option = text(names[i], 10, MUTED, false);
             option.setGravity(Gravity.CENTER);
-            option.setPadding(dp(2), dp(4), dp(2), dp(4));
-            boolean active = selected.equals(String.valueOf(i));
-            option.setBackground(shape(active ? (isDarkAppearance()?0xFF34324B:0xFFECEBFA) : 0x00FFFFFF, 14, active ? (isDarkAppearance()?0xFF9D91D4:0xFFAAA2DA) : 0));
-            TextView face = text(faces[i], 22, DARK, false);
-            face.setGravity(Gravity.CENTER);
-            option.addView(face, lp(-1, 32, 0, 0, 0, 1));
-            TextView label = text(names[i], 10, active ? (isDarkAppearance()?0xFFD7CFF8:0xFF7776B8) : MUTED, active);
-            label.setGravity(Gravity.CENTER);
-            label.setMaxLines(1);
-            option.addView(label, lp(-1, 20, 0, 0, 0, 0));
-            option.setContentDescription(names[i] + ". " + hints[i]);
+            option.setSingleLine(true);
+            option.setPadding(dp(3), 0, dp(3), 0);
+            option.setBackground(shape(isDarkAppearance()?0xFF343849:0xFFEFF2F8, 11, 0));
             option.setFocusable(true);
-            choices.addView(option, new LinearLayout.LayoutParams(0, dp(56), 1f));
             option.setOnClickListener(v -> {
                 String moodDate = todayKey();
                 String entryId = prefs.getString("daily_mood_entry_" + moodDate, "");
@@ -1584,10 +1573,13 @@ public class MainActivity extends Activity {
                     .putString("diary_" + entryId, diaryText).putString("diary_tag_" + entryId, "Самочувствие")
                     .putStringSet("diary_ids", ids).apply();
                 showHome();
-                showAppMessage("Настроение сохранено в дневнике ♡");
+                showAppMessage("Настроение сохранено в дневнике");
             });
+            LinearLayout.LayoutParams optionLp = new LinearLayout.LayoutParams(0, dp(34), 1f);
+            optionLp.setMargins(dp(2), 0, dp(2), 0);
+            choices.addView(option, optionLp);
         }
-        moodCard.addView(choices, lp(-1, 58, 0, 0, 0, 0));
+        moodCard.addView(choices, lp(-1, 36, 0, 0, 0, 0));
         host.addView(moodCard, lp(-1, -2, 0, 0, 0, 12));
     }
 
@@ -1613,8 +1605,8 @@ public class MainActivity extends Activity {
         int dailyGoal = prefs.getInt("daily_goal_minutes", 15);
         int dailyDone = prefs.getInt("focus_minutes_" + todayKey(), 0);
         int remaining = Math.max(0, dailyGoal - dailyDone);
-        String homeSubtitle = returningAfterGap ? "Рада тебя видеть. Давай начнём с малого. · До цели " + remaining + " мин."
-                : (currentStreak() > 0 ? "🔥 Серия: " + currentStreak() + " " + dayWord(currentStreak()) : "Начни новую серию сегодня") + " · Осталось " + remaining + " мин. до цели дня";
+        String homeSubtitle = returningAfterGap ? "Рады видеть тебя снова · до цели " + remaining + " мин."
+                : (currentStreak() > 0 ? "Серия " + currentStreak() + " " + dayWord(currentStreak()) : "Начни новую серию сегодня") + " · до цели " + remaining + " мин.";
         base(greetingTitle, homeSubtitle);
 
         int totalTopics = 0, completedTopics = 0;
@@ -1667,25 +1659,25 @@ public class MainActivity extends Activity {
         // Refined progress panel: concise hierarchy and less vertical waste.
         LinearLayout continueCard = card();
         continueCard.setPadding(dp(17), dp(15), dp(17), dp(15));
-        continueCard.setBackground(homePanel(0xFF9D91D4, 22, isDarkAppearance() ? 0.13f : 0.075f));
+        continueCard.setBackground(homePanel(0xFF829BCB, 22, isDarkAppearance() ? 0.13f : 0.065f));
         continueCard.setElevation(0f);
-        TextView progressCaption=text("ТВОЙ ПРОГРЕСС",11,0xFF8D82C2,true);
+        TextView progressCaption=text("ОБЩИЙ ПРОГРЕСС",10,0xFF718DBA,true);
         continueCard.addView(progressCaption,lp(-1,-2,0,0,0,4));
-        TextView encouragement=text("Каждый урок приближает к цели",19,DARK,true);
+        TextView encouragement=text("Твой учебный план",18,DARK,true);
         encouragement.setMaxLines(2);
         encouragement.setLineSpacing(dp(1),1.0f);
         continueCard.addView(encouragement,lp(-1,-2,0,0,0,8));
         LinearLayout overallHead = new LinearLayout(this);
         overallHead.setGravity(Gravity.CENTER_VERTICAL);
-        overallHead.addView(text("Учебный план", 13, DARK, true),
+        overallHead.addView(text("Пройдено тем", 12, DARK, true),
                 new LinearLayout.LayoutParams(0, dp(22), 1f));
-        overallHead.addView(text(overall + "%", 19, 0xFF8275B8, true));
+        overallHead.addView(text(overall + "%", 19, 0xFF718DBA, true));
         continueCard.addView(overallHead, lp(-1, 25, 0, 0, 0, 3));
         ProgressBar overallBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         overallBar.setMax(100);
         overallBar.setProgress(overall);
         if (Build.VERSION.SDK_INT >= 21) {
-            overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF9184C9));
+            overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF819CC8));
             overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
         }
         continueCard.addView(overallBar, lp(-1, 6, 0, 0, 0, 5));
@@ -1696,62 +1688,36 @@ public class MainActivity extends Activity {
         addDailyMoodCard(root);
         if(root.getChildCount()>0)root.getChildAt(root.getChildCount()-1).setTag("home_mood");
 
-        // Three balanced stat cards: crisp custom artwork, large value, short label.
+        // Compact editorial statistics: one number, one label, no decorative illustrations.
         LinearLayout homeStats = new LinearLayout(this);
         homeStats.setOrientation(LinearLayout.HORIZONTAL);
         homeStats.setGravity(Gravity.CENTER_VERTICAL);
         int[] statValues = {streak, done, prefs.getInt("longest_streak", streak)};
         String[] statLabels = {"дней подряд", "уроков", "личный рекорд"};
+        int[] statAccents = {0xFF7399C8, 0xFF9587C9, 0xFF6F9FAD};
         for (int statIndex = 0; statIndex < statValues.length; statIndex++) {
             LinearLayout statCard = new LinearLayout(this);
-            statCard.setOrientation(LinearLayout.HORIZONTAL);
+            statCard.setOrientation(LinearLayout.VERTICAL);
             statCard.setGravity(Gravity.CENTER_VERTICAL);
-            statCard.setPadding(dp(6), dp(6), dp(4), dp(6));
-            int[][] lightSurfaces = {
-                    {0xFFF4F7FF, 0xFFE8EFFB},
-                    {0xFFF8F5FF, 0xFFEEE9FA},
-                    {0xFFF3F8FC, 0xFFE7F0F7}
-            };
-            int[][] darkSurfaces = {
-                    {0xFF343F55, 0xFF293448},
-                    {0xFF403A55, 0xFF302B43},
-                    {0xFF344653, 0xFF293A47}
-            };
-            int[] surface = isDarkAppearance() ? darkSurfaces[statIndex] : lightSurfaces[statIndex];
-            GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{surface[0], surface[1]});
-            glass.setCornerRadius(dp(17));
-            statCard.setBackground(glass);
+            statCard.setPadding(dp(11), dp(10), dp(8), dp(9));
+            statCard.setBackground(homePanel(statAccents[statIndex], 17, isDarkAppearance() ? 0.16f : 0.055f));
             statCard.setElevation(0f);
-
-            HomeStatsIllustrationView illustration = new HomeStatsIllustrationView(this, statIndex);
-            statCard.addView(illustration, lp(42, 46, 0, 0, 3, 0));
-
-            LinearLayout statWords = new LinearLayout(this);
-            statWords.setOrientation(LinearLayout.VERTICAL);
-            statWords.setGravity(Gravity.CENTER_VERTICAL);
-            TextView statValue = text(String.valueOf(statValues[statIndex]), 21, isDarkAppearance() ? 0xFFF7F5FF : 0xFF30364A, true);
+            TextView statValue = text(String.valueOf(statValues[statIndex]), 23,
+                    isDarkAppearance() ? 0xFFF4F2FA : 0xFF30394B, true);
             statValue.setIncludeFontPadding(false);
             statValue.setSingleLine(true);
-            statWords.addView(statValue, lp(-1, -2, 0, 0, 0, 2));
-            TextView statLabel = text(statLabels[statIndex], 9, isDarkAppearance() ? 0xFFD0CBE0 : 0xFF77758A, true);
-            statLabel.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            statLabel.setMaxLines(2);
+            statCard.addView(statValue, lp(-1, -2, 0, 0, 0, 3));
+            TextView statLabel = text(statLabels[statIndex], 10,
+                    isDarkAppearance() ? 0xFFBEBBCB : 0xFF747C8D, false);
             statLabel.setIncludeFontPadding(false);
-            statLabel.setLineSpacing(0, 0.98f);
+            statLabel.setMaxLines(1);
             statLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            statWords.addView(statLabel, lp(-1, -2, 0, 0, 0, 0));
-            statCard.addView(statWords, new LinearLayout.LayoutParams(0, -1, 1f));
-
-            statCard.setAlpha(0f);
-            statCard.setTranslationY(dp(4));
-            statCard.postDelayed(() -> statCard.animate().alpha(1f).translationY(0f).setDuration(200)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start(), statIndex * 40L);
-            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(82), 1f);
+            statCard.addView(statLabel, lp(-1, -2, 0, 0, 0, 0));
+            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(66), 1f);
             statLp.setMargins(dp(3), 0, dp(3), 0);
             homeStats.addView(statCard, statLp);
         }
-        root.addView(homeStats, lp(-1, -2, 0, 0, 0, 7));
+        root.addView(homeStats, lp(-1, -2, 0, 0, 0, 8));
         homeStats.setTag("home_stats");
 
         // Weekly activity: one clear goal line, compact progress track and seven day markers.
@@ -1759,12 +1725,12 @@ public class MainActivity extends Activity {
         int weeklyDone = weeklyMinutesLast7Days();
         int weeklyPercent = weeklyGoal <= 0 ? 0 : Math.min(100, weeklyDone * 100 / weeklyGoal);
         LinearLayout weeklyCard = card();
-        weeklyCard.setBackground(homePanel(0xFF9D91D4, 21, isDarkAppearance() ? 0.12f : 0.07f));
+        weeklyCard.setBackground(homePanel(0xFF9B91CF, 20, isDarkAppearance() ? 0.12f : 0.055f));
         weeklyCard.setElevation(0f);
         weeklyCard.setPadding(dp(14), dp(9), dp(14), dp(7));
         LinearLayout weeklyHead = new LinearLayout(this);
         weeklyHead.setGravity(Gravity.CENTER_VERTICAL);
-        weeklyHead.addView(text("НЕДЕЛЬНАЯ ЦЕЛЬ", 11, 0xFF8D82C2, true),
+        weeklyHead.addView(text("НЕДЕЛЬНАЯ ЦЕЛЬ", 11, 0xFF718DBA, true),
                 new LinearLayout.LayoutParams(0, dp(20), 1f));
         weeklyHead.addView(text(weeklyPercent + "%", 13, 0xFF8275B8, true));
         weeklyCard.addView(weeklyHead, lp(-1, 18, 0, 0, 0, 1));
@@ -1817,14 +1783,14 @@ public class MainActivity extends Activity {
         aiCard.setOrientation(LinearLayout.HORIZONTAL);
         aiCard.setGravity(Gravity.CENTER_VERTICAL);
         aiCard.setPadding(dp(14), dp(10), dp(14), dp(10));
-        aiCard.setBackground(homePanel(0xFFB9A5E8, 20, isDarkAppearance() ? 0.18f : 0.11f));
-        TextView aiIcon = text("✧", 28, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true);
+        aiCard.setBackground(homePanel(0xFF829BCB, 18, isDarkAppearance() ? 0.15f : 0.075f));
+        TextView aiIcon = text("AI", 15, isDarkAppearance()?0xFFC5D2EE:0xFF6F89B7, true);
         aiIcon.setGravity(Gravity.CENTER);
         aiCard.addView(aiIcon, lp(42, 44, 0, 0, 10, 0));
         LinearLayout aiWords = new LinearLayout(this);
         aiWords.setOrientation(LinearLayout.VERTICAL);
-        addText(aiWords, "Есть вопросы по теме?", 15, DARK, true);
-        addText(aiWords, "Спроси ИИ-помощника", 12, MUTED, false);
+        addText(aiWords, "Помощь с учёбой", 14, DARK, true);
+        addText(aiWords, "Объяснения и разбор задач", 11, MUTED, false);
         aiCard.addView(aiWords, new LinearLayout.LayoutParams(0, -2, 1f));
         aiCard.addView(text("›", 27, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true));
         aiCard.setOnClickListener(v -> launchAiTutor());
@@ -1840,12 +1806,12 @@ public class MainActivity extends Activity {
         reminder.setBackground(homePanel(0xFF8F91CF, 15, isDarkAppearance() ? 0.12f : 0.065f));
         LinearLayout reminderWords = new LinearLayout(this);
         reminderWords.setOrientation(LinearLayout.VERTICAL);
-        addText(reminderWords, "НАПОМИНАНИЯ", 8, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true);
-        addText(reminderWords, reminderSummary(), 9, DARK, false);
+        addText(reminderWords, "НАПОМИНАНИЯ", 9, isDarkAppearance()?0xFFC5D2EE:0xFF6F89B7, true);
+        addText(reminderWords, reminderSummary(), 11, DARK, false);
         reminder.addView(reminderWords, new LinearLayout.LayoutParams(0, -2, 1f));
         reminder.addView(text("›", 19, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true), lp(20, 24, 2, 0, 0, 0));
         reminder.setOnClickListener(v -> showReminderSettings());
-        root.addView(reminder, lp(-1, dp(30), 0, 2, 0, 1));reminder.setTag("home_reminders");
+        root.addView(reminder, lp(-1, dp(38), 0, 2, 0, 1));reminder.setTag("home_reminders");
 
         TextView made = text("Сделано с любовью ♡", 11, DARK, false);
         made.setGravity(Gravity.CENTER);
@@ -1857,10 +1823,12 @@ public class MainActivity extends Activity {
 
     private void addHomeFeatureGrid(LinearLayout parent){
         String[] titles={"Мой цветочек","Атмосфера","Планировщик","Достижения","Напарник","Викторина"};
-        String[] details={"Расти вместе с успехами","Настройся на учёбу","Планируй свой день","Отмечай свои победы","Учитесь вместе","Проверь свои знания"};
-        String[] symbols={"✿","☾","▦","✧","♡","❖"};
-        int[] iconColors={0xFFB477D1,0xFF8B79D8,0xFF688FD1,0xFFD5A34D,0xFF7B9BCB,0xFF9A82D4};
+        String[] details={"Твой рост и успехи","Пространство для фокуса","Планы и задачи","Твои результаты","Учёба вместе","Проверь знания"};
+        int[] iconColors={0xFF8D82C8,0xFF6F91BD,0xFF719CC1,0xFFB18ABF,0xFF7797B4,0xFF8D82C8};
         Runnable[] actions={this::showFlower,this::showAtmosphere,this::showPlanner,this::showAchievements,this::showStudyBuddy,this::showQuizHub};
+        TextView sectionTitle=text("ТВОИ ИНСТРУМЕНТЫ",10,isDarkAppearance()?0xFFB9B6C8:0xFF7B8292,true);
+        sectionTitle.setLetterSpacing(0.08f);
+        parent.addView(sectionTitle,lp(-1,18,dp(4),0,0,4));
         LinearLayout grid=new LinearLayout(this);grid.setOrientation(LinearLayout.VERTICAL);
         grid.setClipChildren(false);grid.setClipToPadding(false);
         for(int rowIndex=0;rowIndex<3;rowIndex++){
@@ -1869,42 +1837,35 @@ public class MainActivity extends Activity {
             for(int col=0;col<2;col++){
                 final int index=rowIndex*2+col;
                 LinearLayout tile=card();tile.setOrientation(LinearLayout.HORIZONTAL);tile.setGravity(Gravity.CENTER_VERTICAL);
-                tile.setPadding(dp(7),dp(7),dp(7),dp(7));
-                tile.setBackground(homePanel(iconColors[index],20,isDarkAppearance()?0.16f:0.075f));
+                tile.setPadding(dp(10),dp(9),dp(8),dp(9));
+                tile.setBackground(homePanel(iconColors[index],17,isDarkAppearance()?0.14f:0.045f));
                 tile.setElevation(0f);
                 FrameLayout iconPlate=new FrameLayout(this);
-                GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                        new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.18f),blendColors(iconColors[index],0xFF554477,0.10f)});
-                iconBg.setShape(GradientDrawable.RECTANGLE);
-                iconPlate.setBackground(iconBg);
-                iconBg.setCornerRadius(dp(14));
-                iconPlate.setBackground(iconBg);
-                HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index,iconColors[index]);
-                iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
+                iconPlate.setBackground(shape(isDarkAppearance()?0xFF3B4053:blendColors(iconColors[index],0xFFFFFFFF,0.87f),12,0));
+                TextView iconGlyph=text(new String[]{"✿","◌","▦","✧","∞","✓"}[index],20,
+                        isDarkAppearance()?0xFFC8C5E6:iconColors[index],true);
+                iconGlyph.setGravity(Gravity.CENTER);
+                iconPlate.addView(iconGlyph,new FrameLayout.LayoutParams(-1,-1));
                 iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                tile.addView(iconPlate,lp(48,48,0,0,9,0));
+                tile.addView(iconPlate,lp(38,38,0,0,9,0));
                 LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);
                 words.setGravity(Gravity.CENTER_VERTICAL);
                 TextView title=text(titles[index],12,DARK,true);
-                title.setMaxLines(2);
-                title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                title.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-                title.setLineSpacing(0,0.98f);
+                title.setMaxLines(1);title.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 words.addView(title,lp(-1,-2,0,0,0,3));
-                TextView subtitle=text(details[index],9,MUTED,false);
-                subtitle.setMaxLines(2);subtitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-
+                TextView subtitle=text(details[index],10,MUTED,false);
+                subtitle.setMaxLines(1);subtitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 words.addView(subtitle,lp(-1,-2,0,0,0,0));
                 tile.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
                 tile.setContentDescription(titles[index]+". "+details[index]);
                 tile.setFocusable(true);tile.setOnClickListener(v->animateLessonTap(tile,actions[index]));
-                LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(92),1f);
+                LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(72),1f);
                 cardLp.setMargins(dp(3),dp(3),dp(3),dp(3));
                 row.addView(tile,cardLp);
             }
-            grid.addView(row,new LinearLayout.LayoutParams(-1,dp(98)));
+            grid.addView(row,new LinearLayout.LayoutParams(-1,dp(78)));
         }
-        parent.addView(grid,lp(-1,-2,0,0,0,16));grid.setTag("home_emotions");
+        parent.addView(grid,lp(-1,-2,0,0,0,12));grid.setTag("home_emotions");
     }
 
     private int homeFeatureAccent(){
@@ -1977,7 +1938,7 @@ public class MainActivity extends Activity {
     }
 
     private void reorderHomeBlocks(){
-        if(root==null)return;String[] defaults={"mood","stats","weekly","ai","emotions","planner","reminders"};String saved=prefs.getString("home_block_order","mood,stats,weekly,ai,emotions,planner,reminders");List<String> order=new ArrayList<>();for(String key:saved.split(","))if(java.util.Arrays.asList(defaults).contains(key)&&!order.contains(key))order.add(key);for(String key:defaults)if(!order.contains(key))order.add(key);order.remove("reminders");order.add("reminders");Map<String,List<View>> groups=new LinkedHashMap<>();for(String key:defaults)groups.put(key,new ArrayList<View>());int first=-1;for(int i=0;i<root.getChildCount();i++){Object tag=root.getChildAt(i).getTag();if(tag instanceof String&&((String)tag).startsWith("home_")){String key=((String)tag).substring(5);if(groups.containsKey(key)){if(first<0)first=i;groups.get(key).add(root.getChildAt(i));}}}if(first<0)return;for(List<View> group:groups.values())for(View v:group)root.removeView(v);int at=Math.min(first,root.getChildCount());for(String key:order)for(View v:groups.get(key))root.addView(v,at++);
+        if(root==null)return;String[] defaults={"stats","weekly","ai","emotions","mood","planner","reminders"};String saved=prefs.getString("home_block_order","stats,weekly,ai,emotions,mood,planner,reminders");List<String> order=new ArrayList<>();for(String key:saved.split(","))if(java.util.Arrays.asList(defaults).contains(key)&&!order.contains(key))order.add(key);for(String key:defaults)if(!order.contains(key))order.add(key);order.remove("reminders");order.add("reminders");Map<String,List<View>> groups=new LinkedHashMap<>();for(String key:defaults)groups.put(key,new ArrayList<View>());int first=-1;for(int i=0;i<root.getChildCount();i++){Object tag=root.getChildAt(i).getTag();if(tag instanceof String&&((String)tag).startsWith("home_")){String key=((String)tag).substring(5);if(groups.containsKey(key)){if(first<0)first=i;groups.get(key).add(root.getChildAt(i));}}}if(first<0)return;for(List<View> group:groups.values())for(View v:group)root.removeView(v);int at=Math.min(first,root.getChildCount());for(String key:order)for(View v:groups.get(key))root.addView(v,at++);
     }
     private void showHomeBlockOrderDialog(){
         final String[] keys={"mood","stats","weekly","ai","emotions","planner","reminders"};
