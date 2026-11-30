@@ -1477,7 +1477,7 @@ public class MainActivity extends Activity {
     }
 
     private int parseClockMinutes(String value,int fallback){try{String[] p=value.split(":");return Math.max(0,Math.min(1439,Integer.parseInt(p[0])*60+Integer.parseInt(p[1])));}catch(Exception e){return fallback;}}
-    private void chooseClockPreference(String key,String title,String fallback){String value=prefs.getString(key,fallback);int hour=21,minute=0;try{String[] p=value.split(":");hour=Integer.parseInt(p[0]);minute=Integer.parseInt(p[1]);}catch(Exception ignored){}new TimePickerDialog(this,(view,h,m)->{prefs.edit().putString(key,String.format(Locale.US,"%02d:%02d",h,m)).apply();applySavedTheme();updateSystemBarIcons();showSettings();},hour,minute,true).show();}
+    private void chooseClockPreference(String key,String title,String fallback){String value=prefs.getString(key,fallback);int hour=21,minute=0;try{String[] p=value.split(":");hour=Integer.parseInt(p[0]);minute=Integer.parseInt(p[1]);}catch(Exception ignored){}new TimePickerDialog(dialogContext(),(view,h,m)->{prefs.edit().putString(key,String.format(Locale.US,"%02d:%02d",h,m)).apply();applySavedTheme();updateSystemBarIcons();showSettings();},hour,minute,true).show();}
     private void applySavedTheme() {
         ThemePalette palette=ThemePalette.resolve(this,prefs);
         BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;
@@ -1494,7 +1494,7 @@ public class MainActivity extends Activity {
     }
     private void showCustomThemeAccentPicker(){
         final String[] names={"Розовый","Лавандовый","Мятный","Голубой","Персиковый","Красный","Золотой","Графитовый"};
-        final int[] colors={0xFFC97891,0xFF8979B8,0xFF659B86,0xFF5D91B5,0xFFD88968,0xFFB32635,0xFFC49318,0xFF65758B};
+        final int[] colors={0xFFC97891,0xFF8070A8,0xFF659B86,0xFF5D91B5,0xFFD88968,0xFFB32635,0xFFC49318,0xFF65758B};
         new android.app.AlertDialog.Builder(this).setTitle(translate("Цвет акцента")).setItems(new String[]{translate(names[0]),translate(names[1]),translate(names[2]),translate(names[3]),translate(names[4]),translate(names[5]),translate(names[6]),translate(names[7])},(dialog,which)->{
             prefs.edit().putString("app_theme","custom").putInt("app_accent_color",colors[which]).apply();
             showCustomThemeBackgroundPicker();
@@ -1509,20 +1509,22 @@ public class MainActivity extends Activity {
     }
 
     private void applyAccentOverlay(String theme){
+        ThemePalette palette=ThemePalette.resolve(this,prefs);
+        int color=palette.accent;
         int style=R.style.AppAccentLavender;
-        if("pink".equals(theme))style=R.style.AppAccentPink;
-        else if("lavender".equals(theme))style=R.style.AppAccentLavender;
-        else if("lilac".equals(theme))style=R.style.AppAccentLilac;
-        else if("mint".equals(theme))style=R.style.AppAccentMint;
-        else if("night".equals(theme))style=R.style.AppAccentNight;
-        else if("white".equals(theme))style=R.style.AppAccentWhite;
-        else if("brown".equals(theme))style=R.style.AppAccentBrown;
-        else if("gold".equals(theme))style=R.style.AppAccentGold;
-        else if("luxury".equals(theme))style=R.style.AppAccentLuxury;
-        else if("sky".equals(theme))style=R.style.AppAccentSky;
-        else if("peach".equals(theme))style=R.style.AppAccentPeach;
-        else if("red".equals(theme))style=R.style.AppAccentRed;
-        else if("lv".equals(theme))style=R.style.AppAccentLv;
+        if(color==0xFFC97891)style=R.style.AppAccentPink;
+        else if(color==0xFF8070A8)style=R.style.AppAccentLavender;
+        else if(color==0xFF8979B8)style=R.style.AppAccentLilac;
+        else if(color==0xFF659B86)style=R.style.AppAccentMint;
+        else if(color==0xFFE39AB5)style=R.style.AppAccentNight;
+        else if(color==0xFF65758B)style=R.style.AppAccentWhite;
+        else if(color==0xFF8B6046)style=R.style.AppAccentBrown;
+        else if(color==0xFFC49318)style=R.style.AppAccentGold;
+        else if(color==0xFFD6B36A)style=R.style.AppAccentLuxury;
+        else if(color==0xFF5D91B5)style=R.style.AppAccentSky;
+        else if(color==0xFFD88968)style=R.style.AppAccentPeach;
+        else if(color==0xFFB32635)style=R.style.AppAccentRed;
+        else if(color==0xFF76502F)style=R.style.AppAccentLv;
         getTheme().applyStyle(style,true);
     }
 
@@ -1900,7 +1902,7 @@ public class MainActivity extends Activity {
     }
 
     private int homeFeatureAccent(){
-        String theme=prefs==null?"pink":prefs.getString("app_theme","pink");
+        String theme=prefs==null?"lavender":prefs.getString("app_theme","lavender");
         switch(theme){
             case "blue":case "white":return 0xFF6D9FCB;
             case "lavender":return 0xFF9A86D2;
@@ -5942,7 +5944,7 @@ public class MainActivity extends Activity {
     private interface OnAction { void go(); }
     private GradientDrawable shape(int color, int radius, int stroke) {
         radius=Math.max(10,Math.min(radius,28));
-        String theme = prefs == null ? "pink" : prefs.getString("app_theme", "pink");
+        String theme = prefs == null ? "lavender" : prefs.getString("app_theme", "lavender");
         if(isThemeAccentColor(color))color=PINK;
         if(isThemeAccentColor(stroke))stroke=PINK;
         boolean white = color == 0xFFFFFFFF || color == 0xFFFFF9F7 || color == 0xFFFFFBFC || color == 0xFFFFF5F8 || color == 0xFFFFF4F7 || color == 0xFFFFF5F7 || color == 0xFFFFF8F6 || color == 0xFFF7F4F2 || color == 0xFFFFFCF7 || color == 0xFFFFFCFC || color == 0xFFFFF9EF;
