@@ -1890,12 +1890,13 @@ private class HomePanelArtView extends View {
         HorizontalScrollView horizontal=new HorizontalScrollView(this);horizontal.setHorizontalScrollBarEnabled(false);horizontal.setFillViewport(false);horizontal.setClipToPadding(false);
         LinearLayout grid=new LinearLayout(this);grid.setOrientation(LinearLayout.HORIZONTAL);grid.setClipChildren(false);grid.setClipToPadding(false);
         for(int index=0;index<titles.length;index++){
+            final int featureIndex=index;
             LinearLayout tile=card();tile.setOrientation(LinearLayout.VERTICAL);tile.setGravity(Gravity.CENTER);tile.setPadding(dp(5),dp(7),dp(5),dp(6));
             tile.setBackground(homePanel(iconColors[index],19,isDarkAppearance()?0.16f:0.09f));tile.setElevation(0f);
             FrameLayout plate=new FrameLayout(this);GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.22f),blendColors(iconColors[index],0xFF514A8C,0.12f)});bg.setCornerRadius(dp(18));plate.setBackground(bg);
             plate.addView(new HomeFeatureArtView(this,index,iconColors[index]),new FrameLayout.LayoutParams(-1,-1));tile.addView(plate,lp(48,48,0,0,0,4));
             TextView title=text(titles[index],10,DARK,true);title.setGravity(Gravity.CENTER);title.setMaxLines(2);title.setEllipsize(android.text.TextUtils.TruncateAt.END);tile.addView(title,lp(-1,28,0,0,0,0));
-            tile.setContentDescription(titles[index]);tile.setFocusable(true);tile.setOnClickListener(v->animateLessonTap(tile,actions[index]));
+            tile.setContentDescription(titles[index]);tile.setFocusable(true);tile.setOnClickListener(v->animateLessonTap(tile,actions[featureIndex]));
             LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(dp(66),dp(91));cp.setMargins(dp(3),0,dp(3),0);grid.addView(tile,cp);
         }
         horizontal.addView(grid,new HorizontalScrollView.LayoutParams(-1,-2));section.addView(horizontal,lp(-1,-2,0,0,0,12));parent.addView(section,lp(-1,-2,0,0,0,0));
