@@ -17,7 +17,7 @@ public final class ThemePalette {
     }
 
     public static String effectiveTheme(Context context,SharedPreferences prefs) {
-        String theme=prefs==null?"pink":prefs.getString("app_theme","pink");
+        String theme=prefs==null?"lavender":prefs.getString("app_theme","lavender");
         if(prefs!=null&&prefs.getBoolean("scheduled_dark_enabled",false)) {
             java.util.Calendar now=java.util.Calendar.getInstance(AppTime.zone());
             int current=now.get(java.util.Calendar.HOUR_OF_DAY)*60+now.get(java.util.Calendar.MINUTE);
@@ -38,11 +38,13 @@ public final class ThemePalette {
     }
 
     public static ThemePalette resolveTheme(Context context,SharedPreferences prefs,String requestedTheme) {
-        String theme=requestedTheme==null?"pink":requestedTheme;
+        String theme=requestedTheme==null?"lavender":requestedTheme;
         boolean systemDark=(context.getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
         int bg=0xFFF8F7FC,accent=0xFF8070A8,soft=0xFFF0EDFA,ink=0xFF292638,muted=0xFF858096,surface=0xFFFFFFFF,border=0xFFE5E1EF;
         switch(theme) {
-            case "lavender": bg=0xFFF7F6FC;accent=0xFF8979B8;soft=0xFFF0EDFA;ink=0xFF302B40;muted=0xFF858096;surface=0xFFFFFFFF;border=0xFFE5E1EF;break;
+            case "pink": bg=0xFFFFF9F7;accent=0xFFC97891;soft=0xFFFCEEF2;ink=0xFF3F3439;muted=0xFF75666D;surface=0xFFFFFFFF;border=0xFFF0DCE4;break;
+            case "lavender": bg=0xFFF8F7FC;accent=0xFF8070A8;soft=0xFFF0EDFA;ink=0xFF292638;muted=0xFF858096;surface=0xFFFFFFFF;border=0xFFE5E1EF;break;
+            case "lilac": bg=0xFFF7F6FC;accent=0xFF8979B8;soft=0xFFF0EDFA;ink=0xFF302B40;muted=0xFF858096;surface=0xFFFFFFFF;border=0xFFE5E1EF;break;
             case "mint": bg=0xFFF5FAF7;accent=0xFF659B86;soft=0xFFEAF5EF;ink=0xFF34443D;muted=0xFF60786B;surface=0xFFFEFFFE;border=0xFFDCEBE2;break;
             case "night": bg=0xFF17151D;accent=0xFFE39AB5;soft=0xFF302735;ink=0xFFF4EAF0;muted=0xFFC8BDC8;surface=0xFF25212B;border=0xFF403541;break;
             case "white": bg=0xFFF7F8FA;accent=0xFF65758B;soft=0xFFE9EDF2;ink=0xFF303844;muted=0xFF65717F;surface=0xFFFFFFFF;border=0xFFDCE1E8;break;
@@ -73,8 +75,8 @@ public final class ThemePalette {
                     surface=soft;border=systemDark?0xFF45414B:0xFFE2DFE8;muted=systemDark?0xFFBDB5C1:0xFF827A83;
                 }catch(Exception ignored){}}
                 break;
-            default: // Legacy "pink" key is the app's documented default lavender theme.
-                theme="pink";break;
+            default:
+                theme="lavender";bg=0xFFF8F7FC;accent=0xFF8070A8;soft=0xFFF0EDFA;ink=0xFF292638;muted=0xFF858096;surface=0xFFFFFFFF;border=0xFFE5E1EF;break;
         }
         boolean dark=isDark(bg);
         if(prefs!=null&&prefs.contains("app_accent_color")&&!"custom".equals(theme))accent=prefs.getInt("app_accent_color",accent);
@@ -88,8 +90,9 @@ public final class ThemePalette {
     private static double linear(int c){double x=c/255.0;return x<=0.04045?x/12.92:Math.pow((x+0.055)/1.055,2.4);}
     public static int swatch(String key) {
         switch(key){
-            case "pink":return 0xFF8070A8;
-            case "lavender":return 0xFF8979B8;
+            case "pink":return 0xFFC97891;
+            case "lavender":return 0xFF8070A8;
+            case "lilac":return 0xFF8979B8;
             case "mint":return 0xFF659B86;
             case "night":return 0xFFE39AB5;
             case "white":return 0xFF65758B;
