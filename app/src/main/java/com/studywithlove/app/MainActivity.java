@@ -720,7 +720,7 @@ public class MainActivity extends Activity {
         root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setClipChildren(false);
         root.setClipToPadding(false);
-        root.setPadding(dp(15), dp(12), dp(15), dp(112)); root.setBackgroundColor(BG); // Reserve only the space required by the floating navigation.
+        root.setPadding(dp(15), dp(12), dp(15), currentScreen.equals("home") ? dp(132) : dp(112)); root.setBackgroundColor(BG); // Keep the home feature grid clear of the floating navigation.
         installThemeFontListener(root);
         String customBg=prefs.getString("custom_background_uri","");
         if(!customBg.isEmpty()){try{if(!customBg.equals(cachedBackgroundUri)||cachedBackgroundBitmap==null){java.io.InputStream in=getContentResolver().openInputStream(android.net.Uri.parse(customBg));if(in!=null){android.graphics.Bitmap decoded=android.graphics.BitmapFactory.decodeStream(in);in.close();cachedBackgroundBitmap=decoded;cachedBackgroundUri=customBg;}}if(cachedBackgroundBitmap!=null){Drawable photo=new android.graphics.drawable.BitmapDrawable(getResources(),cachedBackgroundBitmap);photo.setAlpha(42);root.setBackground(photo);}}catch(Exception ignored){}}
@@ -1878,12 +1878,12 @@ public class MainActivity extends Activity {
                         new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.18f),blendColors(iconColors[index],0xFF554477,0.10f)});
                 iconBg.setShape(GradientDrawable.OVAL);
                 iconPlate.setBackground(iconBg);
-                TextView featureIcon=text(symbols[index],31,0xFFFFFFFF,true);
-                featureIcon.setGravity(Gravity.CENTER);
-                featureIcon.setShadowLayer(dp(3),0,dp(2),0x44513B70);
-                iconPlate.addView(featureIcon,new FrameLayout.LayoutParams(-1,-1));
+                iconBg.setCornerRadius(dp(15));
+                iconPlate.setBackground(iconBg);
+                HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index,iconColors[index]);
+                iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
                 iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                tile.addView(iconPlate,lp(48,48,0,0,8,0));
+                tile.addView(iconPlate,lp(46,54,0,0,8,0));
                 LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);
                 words.setGravity(Gravity.CENTER_VERTICAL);
                 TextView title=text(titles[index],12,DARK,true);
@@ -1899,11 +1899,11 @@ public class MainActivity extends Activity {
                 tile.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
                 tile.setContentDescription(titles[index]+". "+details[index]);
                 tile.setFocusable(true);tile.setOnClickListener(v->animateLessonTap(tile,actions[index]));
-                LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(100),1f);
+                LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(94),1f);
                 cardLp.setMargins(dp(3),dp(3),dp(3),dp(3));
                 row.addView(tile,cardLp);
             }
-            grid.addView(row,new LinearLayout.LayoutParams(-1,dp(106)));
+            grid.addView(row,new LinearLayout.LayoutParams(-1,dp(100)));
         }
         parent.addView(grid,lp(-1,-2,0,0,0,16));grid.setTag("home_emotions");
     }
