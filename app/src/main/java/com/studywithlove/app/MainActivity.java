@@ -1222,7 +1222,7 @@ public class MainActivity extends Activity {
             item.setTypeface(Typeface.create(selectedFontFamily(), Typeface.BOLD));
             item.setLetterSpacing(0.005f);
             item.setAllCaps(false);
-            item.setBackground("study".equals(section[0]) ? null : shape(themeSurfaceColor(PALE),14,blendColors(PALE,BG,0.22f)));
+            item.setBackground(shape(themeSurfaceColor(PALE),14,blendColors(PALE,BG,0.22f)));
             item.setElevation(0f);
             item.setPadding(dp(12),0,dp(10),0);
             sectionMenu.addView(item, lp(-1, "study".equals(section[0]) ? 46 : 52, 0, 0, 0, "study".equals(section[0]) ? 3 : 7));
@@ -1408,7 +1408,7 @@ public class MainActivity extends Activity {
         Button checkUpdates=button("Проверить обновление",false);
         checkUpdates.setBackground(shape(themeSurfaceColor(blendColors(PINK,BG,0.88f)),16,0));
         if(Build.VERSION.SDK_INT>=21)checkUpdates.setBackgroundTintList(null);
-        checkUpdates.setTextColor(isDarkAppearance()?0xFFFFFFFF:DARK);
+        checkUpdates.setTextColor(Color.BLACK);
         checkUpdates.setTypeface(Typeface.create(selectedFontFamily(),Typeface.BOLD));
         checkUpdates.setElevation(0f);
         checkUpdates.setElevation(0f);
@@ -1856,22 +1856,26 @@ public class MainActivity extends Activity {
     }
 
     private void addHomeFeatureGrid(LinearLayout parent){
-        String[] titles={"Цветочек","Атмосфера","Планер","Награды","Напарник","Викторина"};
-        String[] accessibilityTitles={"Мой цветочек","Атмосфера","Планировщик","Достижения","Напарник","Викторина"};
-        String[] details={"Расти вместе с успехами","Настройся на учёбу","Планируй свой день","Отмечай свои победы","Учитесь вместе","Проверь свои знания"};
-        int[] iconColors={0xFFB477D1,0xFF8B79D8,0xFF688FD1,0xFFD5A34D,0xFF7B9BCB,0xFF9A82D4};
-        Runnable[] actions={this::showFlower,this::showAtmosphere,this::showPlanner,this::showAchievements,this::showStudyBuddy,this::showQuizHub};
+        String[] titles={"Атмосфера","Планер","Награды","Напарник","Викторина"};
+        String[] accessibilityTitles={"Атмосфера","Планировщик","Достижения","Напарник","Викторина"};
+        String[] details={"Настройся на учёбу","Планируй свой день","Отмечай свои победы","Учитесь вместе","Проверь свои знания"};
+        int[] iconColors={0xFF8B79D8,0xFF688FD1,0xFFD5A34D,0xFF7B9BCB,0xFF9A82D4};
+        Runnable[] actions={this::showAtmosphere,this::showPlanner,this::showAchievements,this::showStudyBuddy,this::showQuizHub};
+        TextView quickAccessTitle=text(translate("БЫСТРЫЙ ДОСТУП"),10,MUTED,true);
+        quickAccessTitle.setLetterSpacing(0.08f);
+        quickAccessTitle.setPadding(dp(2),0,0,0);
+        parent.addView(quickAccessTitle,lp(-1,dp(18),0,0,0,2));
         LinearLayout row=new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setClipChildren(false);
         row.setClipToPadding(false);
-        for(int index=0;index<6;index++){
+        for(int index=0;index<5;index++){
             LinearLayout tile=card();
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER);
-            tile.setPadding(dp(2),dp(6),dp(2),dp(5));
-            tile.setBackground(homePanel(iconColors[index],15,isDarkAppearance()?0.16f:0.075f));
+            tile.setPadding(dp(1),dp(4),dp(1),dp(3));
+            tile.setBackground(homePanel(iconColors[index],9,isDarkAppearance()?0.16f:0.075f));
             tile.setElevation(0f);
 
             FrameLayout iconPlate=new FrameLayout(this);
@@ -1880,10 +1884,10 @@ public class MainActivity extends Activity {
             iconBg.setShape(GradientDrawable.RECTANGLE);
             iconBg.setCornerRadius(dp(10));
             iconPlate.setBackground(iconBg);
-            HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index,iconColors[index]);
+            HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index+1,iconColors[index]);
             iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
             iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            tile.addView(iconPlate,lp(32,32,0,0,0,3));
+            tile.addView(iconPlate,lp(28,28,0,0,0,2));
 
             TextView title=text(titles[index],8,DARK,true);
             title.setGravity(Gravity.CENTER);
@@ -1898,11 +1902,11 @@ public class MainActivity extends Activity {
             tile.setFocusable(true);
             final Runnable featureAction=actions[index];
             tile.setOnClickListener(v->animateLessonTap(tile,featureAction));
-            LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(72),1f);
-            cardLp.setMargins(dp(2),dp(2),dp(2),dp(2));
+            LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(62),1f);
+            cardLp.setMargins(dp(1),0,dp(1),0);
             row.addView(tile,cardLp);
         }
-        parent.addView(row,lp(-1,dp(76),0,0,0,12));
+        parent.addView(row,lp(-1,dp(62),0,0,0,5));
         row.setTag("home_emotions");
     }
 
