@@ -12,9 +12,9 @@ public final class LocalSoundPlayer {
 
     public static void play(Context context, boolean focusFinished, int volumePercent) {
         if (context == null) return;
-        final short[] samples = create(focusFinished);
         final float volume = Math.max(0f, Math.min(1f, volumePercent / 100f));
         Thread worker = new Thread(() -> {
+            final short[] samples = create(focusFinished);
             AudioTrack track = null;
             try {
                 track = new AudioTrack(AudioManager.STREAM_MUSIC, RATE,
