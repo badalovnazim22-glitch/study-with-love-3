@@ -1666,12 +1666,12 @@ public class MainActivity extends Activity {
 
         // Refined progress panel: concise hierarchy and less vertical waste.
         LinearLayout continueCard = card();
-        continueCard.setPadding(dp(19), dp(18), dp(19), dp(18));
-        continueCard.setBackground(homePanel(0xFF9D91D4, 22, isDarkAppearance() ? 0.13f : 0.075f));
+        continueCard.setPadding(dp(22), dp(21), dp(22), dp(21));
+        continueCard.setBackground(homePanel(0xFF9D91D4, 19, isDarkAppearance() ? 0.15f : 0.085f));
         continueCard.setElevation(0f);
         TextView progressCaption=text("ТВОЙ ПРОГРЕСС",11,0xFF8D82C2,true);
         continueCard.addView(progressCaption,lp(-1,-2,0,0,0,4));
-        TextView encouragement=text("Каждый урок приближает к цели",20,DARK,true);
+        TextView encouragement=text("Каждый урок приближает к цели",21,DARK,true);
         encouragement.setMaxLines(2);
         encouragement.setLineSpacing(dp(1),1.0f);
         continueCard.addView(encouragement,lp(-1,-2,0,0,0,8));
@@ -1688,10 +1688,10 @@ public class MainActivity extends Activity {
             overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF9184C9));
             overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
         }
-        continueCard.addView(overallBar, lp(-1, 8, 0, 2, 0, 7));
+        continueCard.addView(overallBar, lp(-1, 10, 0, 3, 0, 8));
         TextView completedLabel=text(completedTopics + " из " + totalTopics + " тем завершено",12,MUTED,false);
         continueCard.addView(completedLabel,lp(-1,-2,0,0,0,0));
-        root.addView(continueCard, lp(-1, -2, 0, 1, 0, 6));
+        root.addView(continueCard, lp(-1, -2, 0, 1, 0, 4));
 
         addDailyMoodCard(root);
         if(root.getChildCount()>0)root.getChildAt(root.getChildCount()-1).setTag("home_mood");
@@ -1810,7 +1810,7 @@ public class MainActivity extends Activity {
             weekDay.add(Calendar.DAY_OF_YEAR, 1);
         }
         weeklyCard.addView(daysRow, lp(-1, 42, 0, 1, 0, 0));
-        root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 8));
+        root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 5));
         weeklyCard.setTag("home_weekly");
 
         LinearLayout aiCard = card();
@@ -1828,7 +1828,7 @@ public class MainActivity extends Activity {
         aiCard.addView(aiWords, new LinearLayout.LayoutParams(0, -2, 1f));
         aiCard.addView(text("›", 27, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true));
         aiCard.setOnClickListener(v -> launchAiTutor());
-        root.addView(aiCard, lp(-1, -2, 0, 0, 0, 2));aiCard.setTag("home_ai");
+        root.addView(aiCard, lp(-1, -2, 0, 0, 0, 0));aiCard.setTag("home_ai");
 
         addHomeFeatureGrid(root);
 
@@ -1874,20 +1874,20 @@ public class MainActivity extends Activity {
             LinearLayout tile=card();
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER);
-            tile.setPadding(dp(1),dp(4),dp(1),dp(3));
-            tile.setBackground(homePanel(iconColors[index],9,isDarkAppearance()?0.16f:0.075f));
+            tile.setPadding(dp(1),dp(2),dp(1),dp(2));
+            tile.setBackground(homePanel(iconColors[index],7,isDarkAppearance()?0.16f:0.075f));
             tile.setElevation(0f);
 
             FrameLayout iconPlate=new FrameLayout(this);
             GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                     new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.18f),blendColors(iconColors[index],0xFF554477,0.10f)});
             iconBg.setShape(GradientDrawable.RECTANGLE);
-            iconBg.setCornerRadius(dp(10));
+            iconBg.setCornerRadius(dp(7));
             iconPlate.setBackground(iconBg);
             HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index+1,iconColors[index]);
             iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
             iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            tile.addView(iconPlate,lp(28,28,0,0,0,2));
+            tile.addView(iconPlate,lp(21,21,0,0,0,1));
 
             TextView title=text(titles[index],8,DARK,true);
             title.setGravity(Gravity.CENTER);
@@ -1896,17 +1896,17 @@ public class MainActivity extends Activity {
             title.setEllipsize(android.text.TextUtils.TruncateAt.END);
             title.setIncludeFontPadding(false);
             title.setLineSpacing(0,0.95f);
-            tile.addView(title,new LinearLayout.LayoutParams(-1,dp(22)));
+            tile.addView(title,new LinearLayout.LayoutParams(-1,dp(20)));
 
             tile.setContentDescription(accessibilityTitles[index]+". "+details[index]);
             tile.setFocusable(true);
             final Runnable featureAction=actions[index];
             tile.setOnClickListener(v->animateLessonTap(tile,featureAction));
-            LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(62),1f);
-            cardLp.setMargins(dp(1),0,dp(1),0);
+            LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(48),1f);
+            cardLp.setMargins(0,0,dp(2),0);
             row.addView(tile,cardLp);
         }
-        parent.addView(row,lp(-1,dp(62),0,0,0,5));
+        parent.addView(row,lp(-1,dp(48),0,0,0,3));
         row.setTag("home_emotions");
     }
 
