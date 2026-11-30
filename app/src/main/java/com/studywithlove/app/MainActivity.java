@@ -720,7 +720,7 @@ public class MainActivity extends Activity {
         root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setClipChildren(false);
         root.setClipToPadding(false);
-        root.setPadding(dp(15), dp(12), dp(15), dp(82)); root.setBackgroundColor(BG); // Reserve only the space required by the floating navigation.
+        root.setPadding(dp(15), dp(12), dp(15), dp(112)); root.setBackgroundColor(BG); // Reserve only the space required by the floating navigation.
         installThemeFontListener(root);
         String customBg=prefs.getString("custom_background_uri","");
         if(!customBg.isEmpty()){try{if(!customBg.equals(cachedBackgroundUri)||cachedBackgroundBitmap==null){java.io.InputStream in=getContentResolver().openInputStream(android.net.Uri.parse(customBg));if(in!=null){android.graphics.Bitmap decoded=android.graphics.BitmapFactory.decodeStream(in);in.close();cachedBackgroundBitmap=decoded;cachedBackgroundUri=customBg;}}if(cachedBackgroundBitmap!=null){Drawable photo=new android.graphics.drawable.BitmapDrawable(getResources(),cachedBackgroundBitmap);photo.setAlpha(42);root.setBackground(photo);}}catch(Exception ignored){}}
@@ -1776,7 +1776,11 @@ public class MainActivity extends Activity {
             weeklyBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF9184C9));
             weeklyBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
         }
-        weeklyCard.addView(weeklyBar, lp(-1, 5, 0, 7, 0, 5));
+        weeklyBar.setMinHeight(0);
+        weeklyBar.setMinimumHeight(0);
+        weeklyBar.setMaxHeight(dp(5));
+        weeklyBar.setPadding(0, 0, 0, 0);
+        weeklyCard.addView(weeklyBar, lp(-1, 5, 0, 5, 0, 2));
         LinearLayout daysRow = new LinearLayout(this);
         daysRow.setOrientation(LinearLayout.HORIZONTAL);
         daysRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -1807,7 +1811,7 @@ public class MainActivity extends Activity {
             daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(49), 1f));
             weekDay.add(Calendar.DAY_OF_YEAR, 1);
         }
-        weeklyCard.addView(daysRow, lp(-1, 49, 0, 5, 0, 0));
+        weeklyCard.addView(daysRow, lp(-1, 45, 0, 2, 0, 0));
         root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 8));
         weeklyCard.setTag("home_weekly");
 
