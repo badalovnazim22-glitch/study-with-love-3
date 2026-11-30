@@ -2013,6 +2013,8 @@ public class MainActivity extends Activity {
     private boolean quizActive = false, quizTimed = true;
     private int quizDifficulty = 0, quizScore = 0, quizStreak = 0, quizBestStreak = 0, quizRoundCorrect = 0;
     private int quizAnswer = 0, quizSeconds = 15, quizLevel = 1;
+    private String lastMathQuestionText="",lastMathExplanation="";
+    private int lastMathUserAnswer=-1,lastMathCorrectAnswer=0;
     private long quizDeadline = 0L;
     private TextView quizTimerLabel, quizQuestionLabel, quizScoreLabel, quizLevelLabel, quizStreakLabel;
     private ProgressBar quizTimerBar;
@@ -2327,6 +2329,8 @@ public class MainActivity extends Activity {
         currentScreen="math_quiz";
         int[] problem=makeQuizProblem();quizAnswer=problem[3];
         String sign=problem[2]==0?"+":problem[2]==1?"−":problem[2]==2?"×":"÷";
+        lastMathQuestionText=problem[0]+" "+sign+" "+problem[1];lastMathCorrectAnswer=quizAnswer;lastMathUserAnswer=-1;
+        lastMathExplanation=problem[2]==0?"Сложение: прибавь второе число к первому.":problem[2]==1?"Вычитание: найди разницу между числами.":problem[2]==2?"Умножение: сложи первое число само с собой столько раз, сколько показывает второе.":"Деление: раздели первое число на второе.";
         base("Уровень "+quizLevel+"  ·  "+quizDifficultyName(),"Режим: "+quizModeName()+(quizTimed?" · реши до окончания времени":" · решай в своём темпе"));
         LinearLayout top=card();top.setPadding(dp(15),dp(12),dp(15),dp(12));
         LinearLayout topLine=new LinearLayout(this);topLine.setGravity(Gravity.CENTER_VERTICAL);
@@ -2372,6 +2376,7 @@ public class MainActivity extends Activity {
     private void submitMathQuizAnswer(int answer) {
         if(!quizActive)return;
         stopQuizTimer();
+        lastMathUserAnswer=answer;
         if(answer!=quizAnswer){endMathQuiz(false);return;}
         quizStreak++;quizRoundCorrect++;quizScore+=quizPointsForCorrectAnswer();quizBestStreak=Math.max(quizBestStreak,quizStreak);animateQuizStreak();haptic(root,true);
         prefs.edit().putInt("quiz_total_correct",prefs.getInt("quiz_total_correct",0)+1).apply();
@@ -2398,6 +2403,7 @@ public class MainActivity extends Activity {
         addText(result,"Достигнутый уровень: "+quizLevel,14,DARK,true);
         addText(result,"Лучшая серия: "+quizBestStreak,14,DARK,true);
         root.addView(result,lp(-1,-2,0,0,0,8));
+        if(timeout||lastMathUserAnswer!=lastMathCorrectAnswer){LinearLayout review=card();review.setPadding(dp(15),dp(13),dp(15),dp(13));addText(review,"РАЗБОР ПРИМЕРА",11,PINK,true);addText(review,lastMathQuestionText+" = "+lastMathCorrectAnswer,19,DARK,true);if(lastMathUserAnswer>=0)addText(review,"Твой ответ: "+lastMathUserAnswer,12,MUTED,false);addText(review,lastMathExplanation,12,MUTED,false);root.addView(review,lp(-1,-2,0,0,0,9));}
         addQuizResultRecord(root,"quiz_best_score");
         Button retry=button("↻  Играть ещё раз",true);retry.setOnClickListener(v->showMathQuiz());root.addView(retry,lp(-1,52,0,0,0,8));
         Button awards=button("🏅  Мои достижения",false);awards.setOnClickListener(v->showMathQuizAchievements());root.addView(awards,lp(-1,48,0,0,0,8));
