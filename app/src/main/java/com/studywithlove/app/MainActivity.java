@@ -1510,24 +1510,20 @@ public class MainActivity extends Activity {
         }).setNegativeButton("Отмена",null).show();
     }
 
+    private int accentStyleForColor(int color){
+        int[] colors={0xFFC97891,0xFF8070A8,0xFF8979B8,0xFF659B86,0xFFE39AB5,0xFF65758B,0xFF8B6046,0xFFC49318,0xFFD6B36A,0xFF5D91B5,0xFFD88968,0xFFB32635,0xFF76502F};
+        int[] styles={R.style.AppAccentPink,R.style.AppAccentLavender,R.style.AppAccentLilac,R.style.AppAccentMint,R.style.AppAccentNight,R.style.AppAccentWhite,R.style.AppAccentBrown,R.style.AppAccentGold,R.style.AppAccentLuxury,R.style.AppAccentSky,R.style.AppAccentPeach,R.style.AppAccentRed,R.style.AppAccentLv};
+        int best=0;long distance=Long.MAX_VALUE;
+        for(int i=0;i<colors.length;i++){
+            int dr=android.graphics.Color.red(color)-android.graphics.Color.red(colors[i]);
+            int dg=android.graphics.Color.green(color)-android.graphics.Color.green(colors[i]);
+            int db=android.graphics.Color.blue(color)-android.graphics.Color.blue(colors[i]);
+            long d=(long)dr*dr+(long)dg*dg+(long)db*db;if(d<distance){distance=d;best=i;}
+        }
+        return styles[best];
+    }
     private void applyAccentOverlay(String theme){
-        ThemePalette palette=ThemePalette.resolve(this,prefs);
-        int color=palette.accent;
-        int style=R.style.AppAccentLavender;
-        if(color==0xFFC97891)style=R.style.AppAccentPink;
-        else if(color==0xFF8070A8)style=R.style.AppAccentLavender;
-        else if(color==0xFF8979B8)style=R.style.AppAccentLilac;
-        else if(color==0xFF659B86)style=R.style.AppAccentMint;
-        else if(color==0xFFE39AB5)style=R.style.AppAccentNight;
-        else if(color==0xFF65758B)style=R.style.AppAccentWhite;
-        else if(color==0xFF8B6046)style=R.style.AppAccentBrown;
-        else if(color==0xFFC49318)style=R.style.AppAccentGold;
-        else if(color==0xFFD6B36A)style=R.style.AppAccentLuxury;
-        else if(color==0xFF5D91B5)style=R.style.AppAccentSky;
-        else if(color==0xFFD88968)style=R.style.AppAccentPeach;
-        else if(color==0xFFB32635)style=R.style.AppAccentRed;
-        else if(color==0xFF76502F)style=R.style.AppAccentLv;
-        getTheme().applyStyle(style,true);
+        getTheme().applyStyle(accentStyleForColor(ThemePalette.resolve(this,prefs).accent),true);
     }
 
         private void addDailyMoodCard(LinearLayout host) {
@@ -1903,19 +1899,7 @@ public class MainActivity extends Activity {
         parent.addView(quickAccessGroup,lp(-1,-2,0,0,0,3));
     }
 
-    private int homeFeatureAccent(){
-        String theme=prefs==null?"lavender":prefs.getString("app_theme","lavender");
-        switch(theme){
-            case "blue":case "white":return 0xFF6D9FCB;
-            case "lavender":return 0xFF9A86D2;
-            case "mint":return 0xFF70A991;
-            case "night":return 0xFFB7A2E8;
-            case "luxury":case "brown":return 0xFFC39A68;
-            case "gold":return 0xFFC6A34B;
-            case "system":return isDarkAppearance()?0xFFB7A2E8:0xFF8D91C8;
-            default:return 0xFF8C91CF;
-        }
-    }
+    private int homeFeatureAccent(){return PINK;}
 
     private class HomeFeatureArtView extends View{
         private final android.graphics.Paint paint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
@@ -4147,7 +4131,9 @@ public class MainActivity extends Activity {
     }
 
     private android.content.Context dialogContext(){
-        return new android.view.ContextThemeWrapper(this,isDarkAppearance()?R.style.AppDialogDark:R.style.AppDialogLight);
+        android.view.ContextThemeWrapper themed=new android.view.ContextThemeWrapper(this,isDarkAppearance()?R.style.AppDialogDark:R.style.AppDialogLight);
+        themed.getTheme().applyStyle(accentStyleForColor(ThemePalette.resolve(this,prefs).accent),true);
+        return themed;
     }
 
     private void polishDialog(android.app.AlertDialog dialog){
@@ -5946,55 +5932,18 @@ public class MainActivity extends Activity {
     private interface OnAction { void go(); }
     private GradientDrawable shape(int color, int radius, int stroke) {
         radius=Math.max(10,Math.min(radius,28));
-        String theme = prefs == null ? "lavender" : prefs.getString("app_theme", "lavender");
-        if(isThemeAccentColor(color))color=PINK;
-        if(isThemeAccentColor(stroke))stroke=PINK;
-        boolean white = color == 0xFFFFFFFF || color == 0xFFFFF9F7 || color == 0xFFFFFBFC || color == 0xFFFFF5F8 || color == 0xFFFFF4F7 || color == 0xFFFFF5F7 || color == 0xFFFFF8F6 || color == 0xFFF7F4F2 || color == 0xFFFFFCF7 || color == 0xFFFFFCFC || color == 0xFFFFF9EF;
-        boolean soft = color == 0xFFFCEEF2 || color == 0xFFFFF0F4 || color == 0xFFFFF0F5 || color == 0xFFFFEEF3 || color == 0xFFFFF1F5 || color == 0xFFF8E8EE || color == 0xFFFFF4F7 || color == 0xFFFFF5F8 || color == 0xFFFFF5F7 || color == 0xFFFFF5F4;
-        boolean pale = color == 0xFFF3F0FF || color == 0xFFF1F0FF || color == 0xFFEFF7F1 || color == 0xFFF5F2F1 || color == 0xFFF0E4E8 || color == 0xFFF1F0F2 || color == 0xFFF7F4F2 || color == 0xFFF7F4F5 || color == 0xFFEAF2F9 || color == 0xFFEAF1F7 || color == 0xFFD8E4ED;
-        boolean border = stroke == 0xFFF3E9EC || stroke == 0xFFF0E4E8 || stroke == 0xFFEADDE2 || stroke == 0xFFFFD5E1 || stroke == 0xFFF4DCE5 || stroke == 0xFFF2DDE4 || stroke == 0xFFEEDFE4 || stroke == 0xFFD8E4ED || stroke == 0xFFE0D8DF;
-        if ("system".equals(theme)) {
-            if(white)color=color==0xFFFFF9F7?BG:(isDarkAppearance()?PALE:0xFFFFFFFF);
-            else if(soft||pale)color=PALE;
-            if(border)stroke=isDarkAppearance()?0xFF49404B:0xFFE0D8DF;
-        } else if ("night".equals(theme)) {
-            if (white) color = color == 0xFFFFF9F7 ? 0xFF17151D : 0xFF25212B;
-            else if (soft) color = 0xFF302735; else if (pale) color = 0xFF342E39;
-            if (border) stroke = 0xFF403541;
-        } else if ("lavender".equals(theme)) {
-            if (white) color = color == 0xFFFFF9F7 ? 0xFFF8F7FC : 0xFFFFFFFF;
-            else if (soft || pale) color = 0xFFF0EDFA;
-            if (border) stroke = 0xFFE5E1EF;
-        } else if ("pink".equals(theme)) {
-            if (white) color = color == 0xFFFFF9F7 ? 0xFFFFF9F7 : 0xFFFFFFFF;
-            else if (soft || pale) color = 0xFFFCEEF2;
-            if (border) stroke = 0xFFF4DCE5;
-        } else if ("mint".equals(theme)) {
-            if (white) color = color == 0xFFFFF9F7 ? 0xFFF5FAF7 : 0xFFFEFFFE;
-            else if (soft || pale) color = 0xFFEAF5EF;
-            if (border) stroke = 0xFFDCEBE2;
-        } else if ("white".equals(theme)) {
-            if (white) color = color == 0xFFFFF9F7 ? 0xFFF7F8FA : 0xFFFFFFFF; else if (soft || pale) color = 0xFFE9EDF2;
-            if (border) stroke = 0xFFDCE1E8;
-        } else if ("brown".equals(theme)) {
-            if (white) color = color == 0xFFFFF9F7 ? 0xFFF7F1EA : 0xFFFFFCF7; else if (soft || pale) color = 0xFFEDE0D2;
-            if (border) stroke = 0xFFE1D0BE;
-        } else if ("gold".equals(theme)) {
-            if (white) color = color == 0xFFFFF9F7 ? 0xFFFFF5D0 : 0xFFFFFBEA; else if (soft || pale) color = 0xFFF5E2A6;
-            if (border) stroke = 0xFFD9B64B;
-        } else if ("luxury".equals(theme)) {
-            if (white) color = color == 0xFFFFF9F7 ? 0xFF211B18 : 0xFF30251F; else if (soft || pale) color = 0xFF3A3028;
-            if (border) stroke = 0xFF78613D;
-        } else if ("sky".equals(theme)) {
-            if (white) color = color == 0xFFFFF9F7 ? 0xFFF1F8FC : 0xFFFFFFFF; else if (soft || pale) color = 0xFFE1EFF8;
-            if (border) stroke = 0xFFD4E5F0;
-        } else if ("red".equals(theme)) { if (white) color = color == 0xFFFFF9F7 ? 0xFFFFF5F4 : 0xFFFFFCFC; else if (soft || pale) color = 0xFFF8E2E3; if (border) stroke = 0xFFECC9CC;
-        } else if ("lv".equals(theme)) { if (white) color = color == 0xFFFFF9F7 ? 0xFFF4E8D5 : 0xFFFFF9EF; else if (soft || pale) color = 0xFFE7D2B3; if (border) stroke = 0xFFC6A779;
-        } else if ("peach".equals(theme)) {
-            if (white) color = color == 0xFFFFF9F7 ? 0xFFFFF5EF : 0xFFFFFCF9; else if (soft || pale) color = 0xFFFBE5D9;
-            if (border) stroke = 0xFFF0D2C4;
-        }
-        GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(radius)); if (stroke != 0) d.setStroke(dp(1), stroke); return d;
+        ThemePalette palette=ThemePalette.resolve(this,prefs);
+        if(isThemeAccentColor(color))color=palette.accent;
+        if(isThemeAccentColor(stroke))stroke=palette.accent;
+        boolean baseBackground=color==0xFFFFF9F7||color==0xFFF8F7FC||color==0xFFF7F6FC;
+        boolean white=color==0xFFFFFFFF||baseBackground||color==0xFFFFFBFC||color==0xFFFFF5F8||color==0xFFFFF4F7||color==0xFFFFF5F7||color==0xFFFFF8F6||color==0xFFF7F4F2||color==0xFFFFFCF7||color==0xFFFFFCFC||color==0xFFFFF9EF;
+        boolean soft=color==0xFFFCEEF2||color==0xFFF0EDFA||color==0xFFFFF0F4||color==0xFFFFF0F5||color==0xFFFFEEF3||color==0xFFFFF1F5||color==0xFFF8E8EE||color==0xFFFFF4F7||color==0xFFFFF5F8||color==0xFFFFF5F7||color==0xFFFFF5F4;
+        boolean pale=color==0xFFF3F0FF||color==0xFFF1F0FF||color==0xFFEFF7F1||color==0xFFF5F2F1||color==0xFFF0E4E8||color==0xFFF1F0F2||color==0xFFF7F4F2||color==0xFFF7F4F5||color==0xFFEAF2F9||color==0xFFEAF1F7||color==0xFFD8E4ED;
+        boolean border=stroke==0xFFF3E9EC||stroke==0xFFF0E4E8||stroke==0xFFEADDE2||stroke==0xFFFFD5E1||stroke==0xFFF4DCE5||stroke==0xFFF2DDE4||stroke==0xFFEEDFE4||stroke==0xFFD8E4ED||stroke==0xFFE0D8DF||stroke==0xFFE5E1EF||stroke==0xFFDCEBE2||stroke==0xFFDCE1E8||stroke==0xFFE6D8C9||stroke==0xFFE9D79A||stroke==0xFF78613D||stroke==0xFFD5E6F0||stroke==0xFFF0D8CA||stroke==0xFFEED1D4||stroke==0xFFDCC8A8;
+        if(white)color=baseBackground?palette.background:palette.surface;
+        else if(soft||pale)color=palette.soft;
+        if(border)stroke=palette.border;
+        GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));if(stroke!=0)d.setStroke(dp(1),stroke);return d;
     }
     private LinearLayout.LayoutParams lp(int w, int h, int l, int t, int r, int b) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w < 0 ? w : dp(w), h < 0 ? h : dp(h)); p.setMargins(dp(l), dp(t), dp(r), dp(b)); return p; }
     private int dp(int x) { return (int)(x * getResources().getDisplayMetrics().density + 0.5f); }
