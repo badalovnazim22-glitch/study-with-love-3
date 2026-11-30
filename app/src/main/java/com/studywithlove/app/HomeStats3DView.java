@@ -33,7 +33,7 @@ public final class HomeStats3DView extends TextureView implements Choreographer.
     private boolean renderScheduled;
 
     static {
-        Utils.init();
+        Utils.INSTANCE.init();
     }
 
     public HomeStats3DView(Context context, int type) {
@@ -87,12 +87,12 @@ public final class HomeStats3DView extends TextureView implements Choreographer.
                 int count;
                 while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
                 modelViewer.loadModelGlb(ByteBuffer.wrap(output.toByteArray()));
-                modelViewer.transformToUnitCube();
+                modelViewer.transformToUnitCube(new com.google.android.filament.utils.Float3(0f, 0f, -4f));
             }
         } catch (Exception | LinkageError error) {
             Log.e(TAG, "Unable to initialize 3D statistic model", error);
             if (modelViewer != null) {
-                try { modelViewer.destroy(); } catch (Exception ignored) { }
+                // The viewer's TextureView detach callback releases its Filament resources.
                 modelViewer = null;
             }
         }
