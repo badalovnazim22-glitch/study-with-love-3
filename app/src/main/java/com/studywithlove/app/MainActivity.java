@@ -4982,21 +4982,9 @@ public class MainActivity extends Activity {
         for(int i=0;i<group.getChildCount();i++)applyThemeFont(group.getChildAt(i));
     }
     private int themeSurfaceColor(int color){
-        switch(color){
-            case 0xFFFFFFFF:case 0xFFFFF0F4:case 0xFFFFF5F7:case 0xFFFFF9F7:case 0xFFFFF7F9:
-            case 0xFFFFFBFC:case 0xFFFFF4F7:case 0xFFFFEEF3:case 0xFFFFF7F8:case 0xFFFFF2F6:
-            case 0xFFFFF5F8:case 0xFFFFF7FA:case 0xFFFFF8FA:case 0xFFFFFAFC:case 0xFFFFE3EC:
-            case 0xFFFCEEF2:case 0xFFFBEAF0:case 0xFFF9E7ED:case 0xFFF8E7ED:
-            case 0xFFF8F7FC:case 0xFFF0EDFA:case 0xFFEFEAF8:case 0xFFF3F0FF:
-            case 0xFFF5FAF7:case 0xFFEAF5EF:case 0xFFE5F2EB:
-            case 0xFFF7F8FA:case 0xFFE9EDF2:case 0xFFE7ECF2:
-            case 0xFFF7F1EA:case 0xFFEDE0D2:case 0xFFFFF8DF:case 0xFFF5E2A6:
-            case 0xFFF1F8FC:case 0xFFE1EFF8:case 0xFFFFF5EF:case 0xFFFBE5D9:
-            case 0xFFFFC4D5:case 0xFFFFD8E3:case 0xFFFFE8EE:case 0xFFFFF2F5:case 0xFFF1F0F2:case 0xFFF8F3F5:
-            case 0xFFFFF5F4:case 0xFFF8E2E3:case 0xFFF4E8D5:case 0xFFE7D2B3:
-                return blendColors(PALE,BG,0.28f);
-            default:return color;
-        }
+        double luminance=(0.2126*Color.red(color)+0.7152*Color.green(color)+0.0722*Color.blue(color))/255.0;
+        if(color==Color.WHITE||luminance>0.78)return blendColors(PALE,BG,0.28f);
+        return color;
     }
     private void applyThemeFont(View view){
         android.graphics.drawable.Drawable background=view.getBackground();
