@@ -410,7 +410,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void showWelcome() { renderWelcomeStep(0, "", "neutral", "pink", "Математика", 15, 0); }
+    private void showWelcome() { renderWelcomeStep(0, "", "neutral", "lavender", "Математика", 15, 0); }
 
     private void renderWelcomeStep(int step, String name, String address, String theme, String focus, int minutes, int slide) {
         currentScreen = "welcome";
@@ -524,7 +524,7 @@ public class MainActivity extends Activity {
         } else if (step == 3) {
             addText(page,"Выбери тему приложения",25,DARK,true);
             addText(page,"Можно выбрать светлое или тёмное оформление.",14,MUTED,false);
-            String[][] choices={{"pink","Лавандовая"},{"lavender","Сиреневая"},{"mint","Мятная"},{"white","Белая"},{"night","Ночная"}};
+            String[][] choices={{"pink","Розовая"},{"lavender","Лавандовая"},{"lilac","Сиреневая"},{"mint","Мятная"},{"white","Белая"},{"night","Ночная"}};
             for(String[] c:choices){
                 Button option=button((theme.equals(c[0])?"✓  ":"")+c[1],theme.equals(c[0]));
                 page.addView(option,lp(-1,64,0,14,0,4));
@@ -1250,12 +1250,12 @@ public class MainActivity extends Activity {
         appearance.setTag("appearance");
         addText(appearance,"Тема приложения",14,DARK,true);
         
-        String[] names={"Лавандовая","Сиреневая","Мятная","Ночная","Белая","Кофейная","Золотая","Люкс","Небесная","Персиковая","Красная","LV"};
-        String[] keys={"pink","lavender","mint","night","white","brown","gold","luxury","sky","peach","red","lv"};
-        int[] colors={0xFF8070A8,0xFF8979B8,0xFF659B86,0xFFE39AB5,0xFF65758B,0xFF8B6046,0xFFC49318,0xFFD6B36A,0xFF5D91B5,0xFFD88968,0xFFB32635,0xFF76502F};
+        String[] names={"Розовая","Лавандовая","Сиреневая","Мятная","Ночная","Белая","Кофейная","Золотая","Люкс","Небесная","Персиковая","Красная","LV"};
+        String[] keys={"pink","lavender","lilac","mint","night","white","brown","gold","luxury","sky","peach","red","lv"};
+        int[] colors={0xFFC97891,0xFF8070A8,0xFF8979B8,0xFF659B86,0xFFE39AB5,0xFF65758B,0xFF8B6046,0xFFC49318,0xFFD6B36A,0xFF5D91B5,0xFFD88968,0xFFB32635,0xFF76502F};
         int paletteColumns = getResources().getConfiguration().screenWidthDp < 380 ? 2 : 3;
         LinearLayout palette=new LinearLayout(this);palette.setOrientation(LinearLayout.VERTICAL);
-        String activeTheme=prefs.getString("app_theme","pink");
+        String activeTheme=prefs.getString("app_theme","lavender");
         for(int rowIndex=0;rowIndex<keys.length;rowIndex+=paletteColumns){
             LinearLayout paletteRow=new LinearLayout(this);paletteRow.setOrientation(LinearLayout.HORIZONTAL);
             for(int colIndex=0;colIndex<paletteColumns && rowIndex+colIndex<keys.length;colIndex++){
@@ -1509,8 +1509,10 @@ public class MainActivity extends Activity {
     }
 
     private void applyAccentOverlay(String theme){
-        int style=R.style.AppAccentPink;
-        if("lavender".equals(theme))style=R.style.AppAccentLavender;
+        int style=R.style.AppAccentLavender;
+        if("pink".equals(theme))style=R.style.AppAccentPink;
+        else if("lavender".equals(theme))style=R.style.AppAccentLavender;
+        else if("lilac".equals(theme))style=R.style.AppAccentLilac;
         else if("mint".equals(theme))style=R.style.AppAccentMint;
         else if("night".equals(theme))style=R.style.AppAccentNight;
         else if("white".equals(theme))style=R.style.AppAccentWhite;
