@@ -79,7 +79,7 @@ public final class ThemePalette {
                 theme="lavender";bg=0xFFF8F7FC;accent=0xFF8070A8;soft=0xFFF0EDFA;ink=0xFF292638;muted=0xFF858096;surface=0xFFFFFFFF;border=0xFFE5E1EF;break;
         }
         boolean dark=isDark(bg);
-        if(prefs!=null&&prefs.contains("app_accent_color")&&!"custom".equals(theme))accent=prefs.getInt("app_accent_color",accent);
+        if(prefs!=null&&prefs.contains("app_accent_color")&&!"custom".equals(theme)&&!"system".equals(theme))accent=prefs.getInt("app_accent_color",accent);
         return new ThemePalette(theme,bg,accent,soft,ink,muted,surface,border,dark);
     }
 
