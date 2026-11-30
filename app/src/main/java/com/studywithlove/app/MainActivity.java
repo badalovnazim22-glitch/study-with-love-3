@@ -514,7 +514,7 @@ public class MainActivity extends Activity {
                         option.setOnClickListener(q->{prefs.edit().putString("onboarding_avatar",emoji).apply();renderWelcomeStep(3,name,address,theme,focus,minutes,slide);((android.app.Dialog)moreGrid.getTag()).dismiss();});
                     }
                     android.widget.ScrollView scroll=new android.widget.ScrollView(this);scroll.setPadding(dp(8),dp(4),dp(8),dp(4));scroll.addView(moreGrid);
-                    android.app.AlertDialog picker=new android.app.AlertDialog.Builder(this).setTitle("Другие аватары").setView(scroll).setNegativeButton("Закрыть",null).create();moreGrid.setTag(picker);picker.show();
+                    android.app.AlertDialog picker=new android.app.AlertDialog.Builder(dialogContext()).setTitle("Другие аватары").setView(scroll).setNegativeButton("Закрыть",null).create();moreGrid.setTag(picker);picker.show();
                 });
             };
             renderAvatarChoices.run();
@@ -610,7 +610,7 @@ public class MainActivity extends Activity {
 
     private static int reminderRequestCode(int day, int hour, int minute) { return 5000 + day * 10000 + hour * 100 + minute; }
 
-    private void chooseQuietTime(String key){String value=prefs.getString(key,key.endsWith("start")?"22:00":"08:00");String[] p=value.split(":");int h=22,m=0;try{h=Integer.parseInt(p[0]);m=Integer.parseInt(p[1]);}catch(Exception ignored){}new TimePickerDialog(this,(view,hour,minute)->{String time=String.format(Locale.US,"%02d:%02d",hour,minute);prefs.edit().putString(key,time).apply();scheduleReminders(this);showSettings();},h,m,true).show();}
+    private void chooseQuietTime(String key){String value=prefs.getString(key,key.endsWith("start")?"22:00":"08:00");String[] p=value.split(":");int h=22,m=0;try{h=Integer.parseInt(p[0]);m=Integer.parseInt(p[1]);}catch(Exception ignored){}new TimePickerDialog(dialogContext(),(view,hour,minute)->{String time=String.format(Locale.US,"%02d:%02d",hour,minute);prefs.edit().putString(key,time).apply();scheduleReminders(this);showSettings();},h,m,true).show();}
     private static void scheduleEveningRest(Context context,SharedPreferences p,AlarmManager am){
         Intent intent=new Intent(context,ReminderReceiver.class).setAction("study_evening_rest").putExtra("message","На сегодня достаточно. Пора отдохнуть и восстановить силы 🌙").putExtra("id",9810);
         PendingIntent pi=PendingIntent.getBroadcast(context,9810,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
@@ -4140,6 +4140,10 @@ public class MainActivity extends Activity {
         field.setBackground(shape(fill,15,stroke));
         field.setHighlightColor(dark?0xFF80566B:0x66C97891);
         field.setIncludeFontPadding(false);
+    }
+
+    private android.content.Context dialogContext(){
+        return new android.view.ContextThemeWrapper(this,isDarkAppearance()?R.style.AppDialogDark:R.style.AppDialogLight);
     }
 
     private void polishDialog(android.app.AlertDialog dialog){
