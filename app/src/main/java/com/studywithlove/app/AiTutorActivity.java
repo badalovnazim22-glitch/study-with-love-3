@@ -43,6 +43,7 @@ public class AiTutorActivity extends Activity {
     private int PINK = 0xFF8070A8;
     private int DARK = 0xFF292638;
     private int MUTED = 0xFF858096;
+    private int BORDER = 0xFFE5E1EF;
     private int PALE = 0xFFF0EDFA;
     private String fontFamily = "sans-serif";
     private String language = "ru";
@@ -191,7 +192,7 @@ public class AiTutorActivity extends Activity {
             TextView chip = label(prompt, 12, DARK, true);
             chip.setGravity(Gravity.CENTER);
             chip.setPadding(dp(11), dp(5), dp(11), dp(5));
-            chip.setBackground(round(0xFFFFF7F8, 16, 0xFFEADDE2));
+            chip.setBackground(round(PALE, 16, BORDER));
             chip.setMinHeight(dp(36));
             chip.setElevation(dp(1));
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
@@ -627,49 +628,31 @@ public class AiTutorActivity extends Activity {
     }
 
     private void loadAppearance() {
-        SharedPreferences p = getSharedPreferences("study_progress", MODE_PRIVATE);
-        String theme = p.getString("app_theme", "pink");
-        language = p.getString("app_language", "ru");
-        String font = p.getString("app_font", "sans");
-        if ("rounded".equals(font)) fontFamily = "sans-serif-rounded";
-        else if ("serif".equals(font)) fontFamily = "serif";
-        else if ("mono".equals(font)) fontFamily = "monospace";
-        else if ("condensed".equals(font)) fontFamily = "sans-serif-condensed";
-        else if ("medium".equals(font)) fontFamily = "sans-serif-medium";
-        else fontFamily = "sans-serif";
-        if ("pink".equals(theme) || "lavender".equals(theme) || theme == null) { BG=0xFFF8F7FC; PINK=0xFF8070A8; PALE=0xFFF0EDFA; DARK=0xFF292638; MUTED=0xFF858096; }
-        else if ("night".equals(theme)) { BG=0xFF17151D; PINK=0xFFE39AB5; PALE=0xFF302735; DARK=0xFFF4EAF0; MUTED=0xFFB6A8B2; }
-        
-        else if ("mint".equals(theme)) { BG=0xFFF5FAF7; PINK=0xFF659B86; PALE=0xFFEAF5EF; DARK=0xFF34443D; MUTED=0xFF84958C; }
-        else if ("white".equals(theme)) { BG=0xFFF7F8FA; PINK=0xFF65758B; PALE=0xFFE9EDF2; DARK=0xFF303844; MUTED=0xFF87919E; }
-        else if ("brown".equals(theme)) { BG=0xFFF7F1EA; PINK=0xFF8B6046; PALE=0xFFEDE0D2; DARK=0xFF49382E; MUTED=0xFF9B8778; }
-        else if ("gold".equals(theme)) { BG=0xFFFFF8DF; PINK=0xFFC49318; PALE=0xFFF5E2A6; DARK=0xFF49340B; MUTED=0xFF92712C; }
-        else if ("luxury".equals(theme)) { BG=0xFF211B18; PINK=0xFFD6B36A; PALE=0xFF3A3028; DARK=0xFFF3E7D0; MUTED=0xFFB7A68B; }
-        else if ("sky".equals(theme)) { BG=0xFFF1F8FC; PINK=0xFF5D91B5; PALE=0xFFE1EFF8; DARK=0xFF304656; MUTED=0xFF8199A8; }
-        else if ("peach".equals(theme)) { BG=0xFFFFF5EF; PINK=0xFFD88968; PALE=0xFFFBE5D9; DARK=0xFF513D34; MUTED=0xFFA88D80; }
-        else if ("red".equals(theme)) { BG=0xFFFFF5F4; PINK=0xFFB32635; PALE=0xFFF8E2E3; DARK=0xFF4B2026; MUTED=0xFF9D777B; }
-        else if ("lv".equals(theme)) { BG=0xFFF4E8D5; PINK=0xFF76502F; PALE=0xFFE7D2B3; DARK=0xFF3B281C; MUTED=0xFF92775E; }
-        else if ("system".equals(theme) && (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES) { BG=0xFF17151D; PINK=0xFFE39AB5; PALE=0xFF302735; DARK=0xFFF4EAF0; MUTED=0xFFB6A8B2; }
-        if ("system".equals(theme) && android.os.Build.VERSION.SDK_INT >= 31) {
-            try {
-                boolean night=(getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;
-                int a=getResources().getIdentifier("system_accent1_600","color","android");
-                int b=getResources().getIdentifier(night?"system_neutral1_900":"system_neutral1_10","color","android");
-                int c=getResources().getIdentifier(night?"system_neutral1_800":"system_neutral1_50","color","android");
-                int d=getResources().getIdentifier(night?"system_neutral1_50":"system_neutral1_900","color","android");
-                if(a!=0) PINK=getResources().getColor(a,getTheme()); if(b!=0) BG=getResources().getColor(b,getTheme());
-                if(c!=0) PALE=getResources().getColor(c,getTheme()); if(d!=0) DARK=getResources().getColor(d,getTheme());
-            } catch(Exception ignored) {}
-        }
+        SharedPreferences p=getSharedPreferences("study_progress",MODE_PRIVATE);
+        language=p.getString("app_language","ru");
+        String font=p.getString("app_font","sans");
+        if("rounded".equals(font))fontFamily="sans-serif-rounded";
+        else if("serif".equals(font))fontFamily="serif";
+        else if("mono".equals(font))fontFamily="monospace";
+        else if("condensed".equals(font))fontFamily="sans-serif-condensed";
+        else if("medium".equals(font))fontFamily="sans-serif-medium";
+        else fontFamily="sans-serif";
+        ThemePalette palette=ThemePalette.resolve(this,p);
+        BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;BORDER=palette.border;
     }
 
     private void updateSystemBars() {
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             android.view.WindowInsetsController c=getWindow().getInsetsController();
-            if(c!=null) { int f=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                int appearance=colorLuminance(BG)>0.5f?f:0; c.setSystemBarsAppearance(appearance,f); }
+            if(c!=null) { int f=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+                if(android.os.Build.VERSION.SDK_INT>=26)f|=android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                int appearance=colorLuminance(BG)>0.5f?f:0;c.setSystemBarsAppearance(appearance,f); }
         } else if (android.os.Build.VERSION.SDK_INT >= 23) {
-            getWindow().getDecorView().setSystemUiVisibility(colorLuminance(BG)>0.5f?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR:0);
+            View decor=getWindow().getDecorView();int flags=decor.getSystemUiVisibility();
+            flags&=~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if(android.os.Build.VERSION.SDK_INT>=26)flags&=~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            if(colorLuminance(BG)>0.5f){flags|=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;if(android.os.Build.VERSION.SDK_INT>=26)flags|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;}
+            decor.setSystemUiVisibility(flags);
         }
     }
 
