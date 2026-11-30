@@ -2018,6 +2018,9 @@ public class MainActivity extends Activity {
     private ProgressBar quizTimerBar;
 
     private int quizTimeForDifficulty() { return quizDifficulty == 0 ? 15 : quizDifficulty == 1 ? 10 : 6; }
+    private int quizPointsForCorrectAnswer(){int difficultyBonus=quizDifficulty*2;int streakBonus=Math.min(8,Math.max(0,quizStreak-1));int speedBonus=quizTimed?(quizDifficulty+1):0;return 10+difficultyBonus+streakBonus+speedBonus;}
+    private void animateQuizQuestionEntry(){if(root==null||prefs.getBoolean("reduce_motion",false))return;root.setAlpha(0f);root.setTranslationY(dp(7));root.animate().alpha(1f).translationY(0f).setDuration(210).setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f)).start();}
+    private void addQuizResultRecord(LinearLayout parent,String bestKey){int record=prefs.getInt(bestKey,0);LinearLayout panel=new LinearLayout(this);panel.setGravity(Gravity.CENTER_VERTICAL);panel.setPadding(dp(15),dp(11),dp(15),dp(11));panel.setBackground(shape(themeSurfaceColor(blendColors(PINK,BG,0.91f)),18,0));TextView medal=text("🏆",25,PINK,true);panel.addView(medal,lp(40,40,0,0,10,0));LinearLayout copy=new LinearLayout(this);copy.setOrientation(LinearLayout.VERTICAL);addText(copy,"ЛИЧНЫЙ РЕКОРД",9,PINK,true);addText(copy,record+" очков",19,DARK,true);panel.addView(copy,new LinearLayout.LayoutParams(0,-2,1f));TextView tag=text(record>0?"ЛУЧШИЙ":"ПЕРВЫЙ",9,PINK,true);panel.addView(tag);parent.addView(panel,lp(-1,-2,0,0,0,12));}
     private String quizDifficultyName() { return quizDifficulty == 0 ? "Лёгкая" : quizDifficulty == 1 ? "Средняя" : "Тяжёлая"; }
     private String quizModeName() { return quizTimed ? "С таймером" : "Без времени"; }
 
@@ -2145,7 +2148,7 @@ public class MainActivity extends Activity {
         List<Button> answerButtons=new ArrayList<>();final boolean[] answerChosen={false};
         for(int i=0;i<4;i+=2){LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);for(int j=i;j<i+2;j++){String answer=choices.get(j);Button option=button(answer,false);option.setTextSize(14);answerButtons.add(option);option.setOnClickListener(v->{if(!quizActive||!"english_quiz_game".equals(currentScreen)||answerChosen[0])return;answerChosen[0]=true;boolean correct=answer.equals(q[1]);for(Button candidate:answerButtons){candidate.setEnabled(false);String candidateText=candidate.getText().toString();if(candidateText.equals(q[1])){candidate.setBackground(shape(0xFFE1F4E7,20,0xFF54A96C));candidate.setTextColor(0xFF216B39);candidate.animate().scaleX(1.035f).scaleY(1.035f).setDuration(170).withEndAction(()->candidate.animate().scaleX(1f).scaleY(1f).setDuration(190).start()).start();}else if(candidate==option&&!correct){candidate.setBackground(shape(0xFFFFE8E8,20,0xFFE58A8A));candidate.setTextColor(0xFFB64242);}}
             haptic(option,correct);if(correct){quizStreak++;animateQuizStreak();}else{quizStreak=0;if(quizStreakLabel!=null){quizStreakLabel.setText("🔥 0");quizStreakLabel.setBackground(shape(blendColors(PALE,BG,0.12f),18,0));}}
-            new Handler(Looper.getMainLooper()).postDelayed(()->submitEnglishQuizAnswer(correct),520);});LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(0,dp(58),1f);op.setMargins(dp(3),0,dp(3),0);row.addView(option,op);}root.addView(row,lp(-1,-2,0,0,0,8));}
+            new Handler(Looper.getMainLooper()).postDelayed(()->submitEnglishQuizAnswer(correct),360);});LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(0,dp(58),1f);op.setMargins(dp(3),0,dp(3),0);row.addView(option,op);}root.addView(row,lp(-1,-2,0,0,0,8));}
 
         if(quizTimed){quizTick=()->{if(!quizActive||!"english_quiz_game".equals(currentScreen))return;long left=quizDeadline-SystemClock.elapsedRealtime();if(left<=0){if(quizTimerLabel!=null)quizTimerLabel.setText("0 сек");if(quizTimerBar!=null)quizTimerBar.setProgress(0);endEnglishQuiz(true);return;}int sec=(int)((left+999)/1000);if(quizTimerLabel!=null){quizTimerLabel.setText(sec+" сек");quizTimerLabel.setTextColor(sec<=3?0xFFC65B5B:DARK);}if(quizTimerBar!=null){quizTimerBar.setProgress((int)Math.max(0,Math.min(1000,left*1000L/(quizSeconds*1000L))));if(Build.VERSION.SDK_INT>=21)quizTimerBar.setProgressTintList(android.content.res.ColorStateList.valueOf(sec<=3?0xFFC65B5B:0xFF4B9FAF));}quizHandler.postDelayed(quizTick,50);};quizHandler.post(quizTick);}
     }
@@ -2168,13 +2171,13 @@ public class MainActivity extends Activity {
         if(streak>0&&streak%5==0){flame.animate().rotationBy(18f).setDuration(130).withEndAction(()->flame.animate().rotation(0f).setDuration(190).start()).start();label.setText("✨ "+streak+" подряд! Так держать! 🔥");}
     }
 
-    private void submitEnglishQuizAnswer(boolean correct){if(!quizActive)return;stopQuizTimer();englishQuestionCount++;if(!correct){endEnglishQuiz(false);return;}quizScore+=10;englishBestStreak=Math.max(englishBestStreak,quizStreak);prefs.edit().putInt("english_quiz_total_correct",prefs.getInt("english_quiz_total_correct",0)+1).apply();if(quizScore>prefs.getInt("english_quiz_best",0)){prefs.edit().putInt("english_quiz_best",quizScore).apply();celebrate();}quizLevel=quizScore/50+1;unlockEnglishQuizAwards();englishQuestionIndex++;showEnglishQuizQuestion();}
+    private void submitEnglishQuizAnswer(boolean correct){if(!quizActive)return;stopQuizTimer();englishQuestionCount++;if(!correct){endEnglishQuiz(false);return;}quizScore+=quizPointsForCorrectAnswer();englishBestStreak=Math.max(englishBestStreak,quizStreak);prefs.edit().putInt("english_quiz_total_correct",prefs.getInt("english_quiz_total_correct",0)+1).apply();if(quizScore>prefs.getInt("english_quiz_best",0)){prefs.edit().putInt("english_quiz_best",quizScore).apply();celebrate();}quizLevel=quizScore/50+1;unlockEnglishQuizAwards();englishQuestionIndex++;showEnglishQuizQuestion();animateQuizQuestionEntry();}
 
-    private void endEnglishQuiz(boolean timeout){if(!quizActive)return;quizActive=false;stopQuizTimer();unlockEnglishQuizAwards();currentScreen="english_quiz_result";base(timeout?"Время вышло! ⏰":"Игра окончена",timeout?"Попробуешь ещё раз?":"Ошибки помогают учиться.");LinearLayout result=new LinearLayout(this);result.setOrientation(LinearLayout.VERTICAL);result.setGravity(Gravity.CENTER);result.setPadding(0,dp(12),0,dp(16));addText(result,"ТВОЙ РЕЗУЛЬТАТ",12,PINK,true);LinearLayout scoreLine=new LinearLayout(this);scoreLine.setGravity(Gravity.CENTER);TextView score=text(String.valueOf(quizScore),46,DARK,true);score.setGravity(Gravity.CENTER);TextView points=text("  ОЧКОВ",12,PINK,true);points.setGravity(Gravity.BOTTOM);scoreLine.addView(score);scoreLine.addView(points);result.addView(scoreLine,lp(-1,62,0,4,0,8));addText(result,"Правильных ответов: "+(quizScore/10),13,DARK,true);addText(result,"Достигнутый уровень: "+quizLevel,13,DARK,true);addText(result,"Рекорд: "+prefs.getInt("english_quiz_best",0)+" очков",12,PINK,true);root.addView(result,lp(-1,-2,0,0,0,14));Button retry=button("↻  Играть ещё раз",true);retry.setOnClickListener(v->startEnglishQuiz());root.addView(retry,lp(-1,50,0,0,0,7));Button awards=button("🏅  Достижения английского",false);awards.setOnClickListener(v->showEnglishQuizAchievements());root.addView(awards,lp(-1,46,0,0,0,5));}
+    private void endEnglishQuiz(boolean timeout){if(!quizActive)return;quizActive=false;stopQuizTimer();unlockEnglishQuizAwards();currentScreen="english_quiz_result";base(timeout?"Время вышло! ⏰":"Игра окончена",timeout?"Попробуешь ещё раз?":"Ошибки помогают учиться.");LinearLayout result=new LinearLayout(this);result.setOrientation(LinearLayout.VERTICAL);result.setGravity(Gravity.CENTER);result.setPadding(0,dp(12),0,dp(16));addText(result,"ТВОЙ РЕЗУЛЬТАТ",12,PINK,true);LinearLayout scoreLine=new LinearLayout(this);scoreLine.setGravity(Gravity.CENTER);TextView score=text(String.valueOf(quizScore),46,DARK,true);score.setGravity(Gravity.CENTER);TextView points=text("  ОЧКОВ",12,PINK,true);points.setGravity(Gravity.BOTTOM);scoreLine.addView(score);scoreLine.addView(points);result.addView(scoreLine,lp(-1,62,0,4,0,8));addText(result,"Правильных ответов: "+(quizScore/10),13,DARK,true);addText(result,"Достигнутый уровень: "+quizLevel,13,DARK,true);root.addView(result,lp(-1,-2,0,0,0,7));addQuizResultRecord(root,"english_quiz_best");Button retry=button("↻  Играть ещё раз",true);retry.setOnClickListener(v->startEnglishQuiz());root.addView(retry,lp(-1,50,0,0,0,7));Button awards=button("🏅  Достижения английского",false);awards.setOnClickListener(v->showEnglishQuizAchievements());root.addView(awards,lp(-1,46,0,0,0,5));}
 
-    private void unlockEnglishQuizAwards(){int total=prefs.getInt("english_quiz_total_correct",0);int[] thresholds={1,5,10,25,50,100};for(int n:thresholds)if(total>=n)unlockQuizAward("english_award_correct_"+n);if(englishBestStreak>=5)unlockQuizAward("english_award_streak_5");if(englishBestStreak>=10)unlockQuizAward("english_award_streak_10");if(prefs.getInt("english_quiz_best",0)>=100)unlockQuizAward("english_award_score_100");if(quizDifficulty==2&&quizScore>=100)unlockQuizAward("english_award_advanced");}
+    private void unlockEnglishQuizAwards(){int total=prefs.getInt("english_quiz_total_correct",0);int[] thresholds={1,5,10,25,50,100};for(int n:thresholds)if(total>=n)unlockQuizAward("english_award_correct_"+n);if(englishBestStreak>=5)unlockQuizAward("english_award_streak_5");if(englishBestStreak>=10)unlockQuizAward("english_award_streak_10");if(prefs.getInt("english_quiz_best",0)>=100)unlockQuizAward("english_award_score_100");if(quizDifficulty==2&&quizScore>=100)unlockQuizAward("english_award_advanced");if(total>=200)unlockQuizAward("english_award_correct_200");if(total>=500)unlockQuizAward("english_award_correct_500");if(englishBestStreak>=15)unlockQuizAward("english_award_streak_15");if(prefs.getInt("english_quiz_best",0)>=500)unlockQuizAward("english_award_score_500");if(quizDifficulty==2&&quizScore>=250)unlockQuizAward("english_award_advanced_250");}
 
-    private void showEnglishQuizAchievements(){stopQuizTimer();quizActive=false;currentScreen="english_quiz_awards";base("Награды английского 🇬🇧","Твои успехи в изучении слов");String[][] awards={{"🌱","Первое слово","Первый правильный перевод","english_award_correct_1"},{"⭐","Пять слов","5 правильных переводов","english_award_correct_5"},{"🧠","Словарный запас","10 правильных переводов","english_award_correct_10"},{"🔥","25 побед","25 правильных переводов","english_award_correct_25"},{"💎","Полсотни","50 правильных переводов","english_award_correct_50"},{"🌟","Сотня слов","100 правильных переводов","english_award_correct_100"},{"⚡","Серия из пяти","5 верных ответов подряд","english_award_streak_5"},{"🚀","Без остановки","10 верных ответов подряд","english_award_streak_10"},{"🥇","Сто очков","100 очков за раунд","english_award_score_100"},{"🏆","Продвинутый","100 очков на сложном уровне","english_award_advanced"}};int opened=0;for(String[] x:awards)if(prefs.getBoolean(x[3],false))opened++;addText(root,"ОТКРЫТО "+opened+" ИЗ "+awards.length,12,PINK,true);for(String[] x:awards){boolean ok=prefs.getBoolean(x[3],false);LinearLayout item=card();item.setOrientation(LinearLayout.HORIZONTAL);item.setGravity(Gravity.CENTER_VERTICAL);TextView icon=text(ok?x[0]:"🔒",26,ok?PINK:MUTED,true);item.addView(icon,lp(44,44,0,0,8,0));LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);addText(words,x[1],14,ok?DARK:MUTED,true);addText(words,x[2],11,MUTED,false);item.addView(words,new LinearLayout.LayoutParams(0,-2,1f));item.addView(text(ok?"✓":"···",16,ok?PINK:MUTED,true));root.addView(item,lp(-1,-2,0,0,0,7));}Button back=button("←  К английскому",false);back.setOnClickListener(v->showEnglishQuiz());root.addView(back,lp(-1,44,0,10,0,0));}
+    private void showEnglishQuizAchievements(){stopQuizTimer();quizActive=false;currentScreen="english_quiz_awards";base("Награды английского 🇬🇧","Твои успехи в изучении слов");String[][] awards={{"🌱","Первое слово","Первый правильный перевод","english_award_correct_1"},{"⭐","Пять слов","5 правильных переводов","english_award_correct_5"},{"🧠","Словарный запас","10 правильных переводов","english_award_correct_10"},{"🔥","25 побед","25 правильных переводов","english_award_correct_25"},{"💎","Полсотни","50 правильных переводов","english_award_correct_50"},{"🌟","Сотня слов","100 правильных переводов","english_award_correct_100"},{"⚡","Серия из пяти","5 верных ответов подряд","english_award_streak_5"},{"🚀","Без остановки","10 верных ответов подряд","english_award_streak_10"},{"🥇","Сто очков","100 очков за раунд","english_award_score_100"},{"🏆","Продвинутый","100 очков на сложном уровне","english_award_advanced"},{"📚","Двести переводов","200 правильных переводов","english_award_correct_200"},{"🌟","Пятьсот переводов","500 правильных переводов","english_award_correct_500"},{"🔥","Языковой поток","15 верных ответов подряд","english_award_streak_15"},{"💎","Сильный результат","500 очков за раунд","english_award_score_500"},{"👑","Мастер английского","250 очков на продвинутом уровне","english_award_advanced_250"}};int opened=0;for(String[] x:awards)if(prefs.getBoolean(x[3],false))opened++;addText(root,"ОТКРЫТО "+opened+" ИЗ "+awards.length,12,PINK,true);for(String[] x:awards){boolean ok=prefs.getBoolean(x[3],false);LinearLayout item=card();item.setOrientation(LinearLayout.HORIZONTAL);item.setGravity(Gravity.CENTER_VERTICAL);TextView icon=text(ok?x[0]:"🔒",26,ok?PINK:MUTED,true);item.addView(icon,lp(44,44,0,0,8,0));LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);addText(words,x[1],14,ok?DARK:MUTED,true);addText(words,x[2],11,MUTED,false);item.addView(words,new LinearLayout.LayoutParams(0,-2,1f));item.addView(text(ok?"✓":"···",16,ok?PINK:MUTED,true));root.addView(item,lp(-1,-2,0,0,0,7));}Button back=button("←  К английскому",false);back.setOnClickListener(v->showEnglishQuiz());root.addView(back,lp(-1,44,0,10,0,0));}
     private void addQuizAwardsIcon(LinearLayout parent,Runnable action){
         LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
         TextView awards=text("🏅",21,PINK,true);awards.setGravity(Gravity.CENTER);
@@ -2206,8 +2209,8 @@ public class MainActivity extends Activity {
         android.graphics.drawable.ClipDrawable recordClip=new android.graphics.drawable.ClipDrawable(recordFill,Gravity.LEFT,android.graphics.drawable.ClipDrawable.HORIZONTAL);
         android.graphics.drawable.LayerDrawable recordLayers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{recordTrack,recordClip});
         recordLayers.setId(0,android.R.id.background);recordLayers.setId(1,android.R.id.progress);bar.setProgressDrawable(recordLayers);
-        bar.setMinimumHeight(dp(9));bar.setIndeterminate(false);
-        record.addView(bar,lp(-1,dp(9),0,dp(11),0,5));
+        bar.setMinimumHeight(dp(4));bar.setIndeterminate(false);
+        record.addView(bar,lp(-1,4,0,dp(7),0,3));
         addText(record,best==0?"До первой отметки: 50 очков":"До следующей отметки: "+(50-progress)+" очков  ·  цель "+next,10,MUTED,false);
         parent.addView(record,lp(-1,-2,0,0,0,12));
     }
@@ -2236,7 +2239,7 @@ public class MainActivity extends Activity {
         root.addView(modeTrack,lp(-1,42,0,0,0,3));
         root.addView(selectedModeHint,lp(-1,-2,0,0,0,11));
         addText(root,"ВЫБЕРИ УРОВЕНЬ",12,PINK,true);
-        String[] names={"Лёгкая","Средняя","Тяжёлая"};String[] details={"Простые примеры и таблица умножения 2–5","Умножение и деление, числа до 100","Сложные примеры и большие числа"};String[] icons={"🌱","⚡","🔥"};
+        String[] names={"Лёгкая","Средняя","Тяжёлая"};String[] details={"Простые примеры и таблица умножения 2–5","Умножение и деление, числа до 100","Сложные примеры и большие числа"};String[] icons={"1","2","3"};
         for(int i=0;i<3;i++){
             final int d=i;LinearLayout item=new LinearLayout(this);item.setOrientation(LinearLayout.HORIZONTAL);item.setGravity(Gravity.CENTER_VERTICAL);item.setPadding(dp(14),dp(12),dp(13),dp(12));
             item.setBackground(shape(blendColors(PALE,BG,0.16f),20,0));
@@ -2343,12 +2346,12 @@ public class MainActivity extends Activity {
         if(!quizActive)return;
         stopQuizTimer();
         if(answer!=quizAnswer){endMathQuiz(false);return;}
-        quizScore+=10;quizStreak++;quizBestStreak=Math.max(quizBestStreak,quizStreak);animateQuizStreak();haptic(root,true);
+        quizScore+=quizPointsForCorrectAnswer();quizStreak++;quizBestStreak=Math.max(quizBestStreak,quizStreak);animateQuizStreak();haptic(root,true);
         prefs.edit().putInt("quiz_total_correct",prefs.getInt("quiz_total_correct",0)+1).apply();
         if(quizScore>prefs.getInt("quiz_best_score",0)){prefs.edit().putInt("quiz_best_score",quizScore).apply();celebrate();}
         quizLevel=quizScore/50+1;
         unlockQuizAwards();
-        showMathQuizQuestion();
+        showMathQuizQuestion();animateQuizQuestionEntry();
     }
 
     private void stopQuizTimer(){if(quizTick!=null){quizHandler.removeCallbacks(quizTick);quizTick=null;}}
@@ -2367,8 +2370,8 @@ public class MainActivity extends Activity {
         addText(result,"Правильных ответов: "+(quizScore/10),14,DARK,true);
         addText(result,"Достигнутый уровень: "+quizLevel,14,DARK,true);
         addText(result,"Лучшая серия: "+quizBestStreak,14,DARK,true);
-        addText(result,"Рекорд: "+prefs.getInt("quiz_best_score",0)+" очков",13,PINK,true);
-        root.addView(result,lp(-1,-2,0,0,0,15));
+        root.addView(result,lp(-1,-2,0,0,0,8));
+        addQuizResultRecord(root,"quiz_best_score");
         Button retry=button("↻  Играть ещё раз",true);retry.setOnClickListener(v->showMathQuiz());root.addView(retry,lp(-1,52,0,0,0,8));
         Button awards=button("🏅  Мои достижения",false);awards.setOnClickListener(v->showMathQuizAchievements());root.addView(awards,lp(-1,48,0,0,0,8));
     }
@@ -2382,14 +2385,14 @@ public class MainActivity extends Activity {
         if(quizBestStreak>=10)unlockQuizAward("quiz_award_streak_10");
         if(best>=100)unlockQuizAward("quiz_award_score_100");
         if(best>=250)unlockQuizAward("quiz_award_score_250");
-        if(quizDifficulty==2&&quizScore>=100)unlockQuizAward("quiz_award_hard");
+        if(quizDifficulty==2&&quizScore>=100)unlockQuizAward("quiz_award_hard");if(total>=200)unlockQuizAward("quiz_award_correct_200");if(total>=500)unlockQuizAward("quiz_award_correct_500");if(quizBestStreak>=15)unlockQuizAward("quiz_award_streak_15");if(best>=500)unlockQuizAward("quiz_award_score_500");if(quizDifficulty==2&&quizScore>=250)unlockQuizAward("quiz_award_hard_250");
     }
 
     private void showMathQuizAchievements() {
         stopQuizTimer();quizActive=false;currentScreen="math_quiz_awards";
         base("Награды викторины 🏅","Каждая открытая награда — твоя маленькая победа");
         int total=prefs.getInt("quiz_total_correct",0);
-        addText(root,"ОТКРЫТО "+countQuizAwards()+" ИЗ 11",12,PINK,true);
+        addText(root,"ОТКРЫТО "+countQuizAwards()+" ИЗ 16",12,PINK,true);
         String[][] awards={
             {"🌱","Первый шаг","Решить первый пример","quiz_award_correct_1"},
             {"⭐","Пять побед","Дать 5 правильных ответов","quiz_award_correct_5"},
@@ -2401,7 +2404,7 @@ public class MainActivity extends Activity {
             {"🚀","Без остановки","Серия из 10 верных ответов","quiz_award_streak_10"},
             {"🥇","Сотня очков","Набрать 100 очков за забег","quiz_award_score_100"},
             {"🏆","Большая победа","Набрать 250 очков за забег","quiz_award_score_250"},
-            {"🔥","Эксперт","Набрать 100 очков на тяжёлой сложности","quiz_award_hard"}
+            {"🔥","Эксперт","Набрать 100 очков на тяжёлой сложности","quiz_award_hard"},{"📘","Двести ответов","Дать 200 правильных ответов","quiz_award_correct_200"},{"🌠","Пятьсот ответов","Дать 500 правильных ответов","quiz_award_correct_500"},{"💫","Длинная серия","15 верных ответов подряд","quiz_award_streak_15"},{"💰","Полтысячи очков","Набрать 500 очков за раунд","quiz_award_score_500"},{"👑","Мастер сложного уровня","Набрать 250 очков на тяжёлой сложности","quiz_award_hard_250"}
         };
         for(String[] a:awards){
             boolean unlocked=prefs.getBoolean(a[3],false);
@@ -2416,7 +2419,7 @@ public class MainActivity extends Activity {
     }
 
     private int countQuizAwards(){
-        String[] keys={"quiz_award_correct_1","quiz_award_correct_5","quiz_award_correct_10","quiz_award_correct_25","quiz_award_correct_50","quiz_award_correct_100","quiz_award_streak_5","quiz_award_streak_10","quiz_award_score_100","quiz_award_score_250","quiz_award_hard"};
+        String[] keys={"quiz_award_correct_1","quiz_award_correct_5","quiz_award_correct_10","quiz_award_correct_25","quiz_award_correct_50","quiz_award_correct_100","quiz_award_streak_5","quiz_award_streak_10","quiz_award_score_100","quiz_award_score_250","quiz_award_hard","quiz_award_correct_200","quiz_award_correct_500","quiz_award_streak_15","quiz_award_score_500","quiz_award_hard_250"};
         int n=0;for(String key:keys)if(prefs.getBoolean(key,false))n++;return n;
     }
 
