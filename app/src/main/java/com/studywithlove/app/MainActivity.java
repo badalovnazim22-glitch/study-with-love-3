@@ -1666,12 +1666,12 @@ public class MainActivity extends Activity {
 
         // Refined progress panel: concise hierarchy and less vertical waste.
         LinearLayout continueCard = card();
-        continueCard.setPadding(dp(17), dp(15), dp(17), dp(15));
+        continueCard.setPadding(dp(19), dp(18), dp(19), dp(18));
         continueCard.setBackground(homePanel(0xFF9D91D4, 22, isDarkAppearance() ? 0.13f : 0.075f));
         continueCard.setElevation(0f);
         TextView progressCaption=text("ТВОЙ ПРОГРЕСС",11,0xFF8D82C2,true);
         continueCard.addView(progressCaption,lp(-1,-2,0,0,0,4));
-        TextView encouragement=text("Каждый урок приближает к цели",19,DARK,true);
+        TextView encouragement=text("Каждый урок приближает к цели",20,DARK,true);
         encouragement.setMaxLines(2);
         encouragement.setLineSpacing(dp(1),1.0f);
         continueCard.addView(encouragement,lp(-1,-2,0,0,0,8));
@@ -1688,7 +1688,7 @@ public class MainActivity extends Activity {
             overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF9184C9));
             overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
         }
-        continueCard.addView(overallBar, lp(-1, 6, 0, 0, 0, 5));
+        continueCard.addView(overallBar, lp(-1, 8, 0, 2, 0, 7));
         TextView completedLabel=text(completedTopics + " из " + totalTopics + " тем завершено",12,MUTED,false);
         continueCard.addView(completedLabel,lp(-1,-2,0,0,0,0));
         root.addView(continueCard, lp(-1, -2, 0, 1, 0, 6));
@@ -1828,7 +1828,7 @@ public class MainActivity extends Activity {
         aiCard.addView(aiWords, new LinearLayout.LayoutParams(0, -2, 1f));
         aiCard.addView(text("›", 27, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true));
         aiCard.setOnClickListener(v -> launchAiTutor());
-        root.addView(aiCard, lp(-1, -2, 0, 0, 0, 8));aiCard.setTag("home_ai");
+        root.addView(aiCard, lp(-1, -2, 0, 0, 0, 2));aiCard.setTag("home_ai");
 
         addHomeFeatureGrid(root);
 
@@ -5936,7 +5936,7 @@ public class MainActivity extends Activity {
             {"Уведомления будут отключены в выбранный период","Notifications will be muted during this period","Bildirişlər seçilmiş müddətdə susdurulacaq"},
             {"НАЧАЛО","START","BAŞLANĞIC"},{"КОНЕЦ","END","SON"},
             {"Современный","Modern","Müasir"},{"Округлый","Rounded","Dairəvi"},{"С засечками","Serif","Serif"},{"Моноширинный","Monospace","Monospace"},{"Узкий","Condensed","Dar"},{"Средний","Medium","Orta"},
-            {"Твой прогресс","Your progress","Sənin irəliləyişin"},{"Каждый шаг приближает к цели","Every step brings you closer to your goal","Hər addım səni məqsədinə yaxınlaşdırır"},
+            {"Твой прогресс","Your progress","Sənin irəliləyişin"},{"БЫСТРЫЙ ДОСТУП","QUICK ACCESS","SÜRƏTLİ KEÇİD"},{"Каждый шаг приближает к цели","Every step brings you closer to your goal","Hər addım səni məqsədinə yaxınlaşdırır"},
             {"Своя тема","Custom theme","Öz teman"},
             {"Выбери акцент и цвет фона","Choose an accent and background","Vurğu və fon rəngini seç"},
             {"Цвет акцента","Accent color","Vurğu rəngi"},
