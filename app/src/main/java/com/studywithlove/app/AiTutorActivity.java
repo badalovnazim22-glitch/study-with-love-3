@@ -51,6 +51,8 @@ public class AiTutorActivity extends Activity {
     private String offlineFallback = "";
     private boolean freshStudyContext = false;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private Runnable themeRefreshTick;
+    private String appliedThemeKey="";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final List<JSONObject> history = new ArrayList<>();
     private LinearLayout messages;
@@ -638,7 +640,7 @@ public class AiTutorActivity extends Activity {
         else if("medium".equals(font))fontFamily="sans-serif-medium";
         else fontFamily="sans-serif";
         ThemePalette palette=ThemePalette.resolve(this,p);
-        BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;BORDER=palette.border;
+        BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;BORDER=palette.border;appliedThemeKey=palette.theme;
         getTheme().applyStyle(ThemePalette.accentStyleForColor(PINK),true);
     }
 
@@ -743,8 +745,27 @@ public class AiTutorActivity extends Activity {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
+    @Override protected void onResume(){
+        super.onResume();
+        if(themeRefreshTick!=null)main.removeCallbacks(themeRefreshTick);
+        themeRefreshTick=new Runnable(){@Override public void run(){
+            if(destroyed||isFinishing())return;
+            SharedPreferences p=getSharedPreferences("study_progress",MODE_PRIVATE);
+            String current=ThemePalette.effectiveTheme(AiTutorActivity.this,p);
+            if(!current.equals(appliedThemeKey)){recreate();return;}
+            main.postDelayed(this,60000L);
+        }};
+        main.postDelayed(themeRefreshTick,60000L);
+    }
+
+    @Override protected void onPause(){
+        if(themeRefreshTick!=null)main.removeCallbacks(themeRefreshTick);
+        super.onPause();
+    }
+
     @Override protected void onDestroy() {
         destroyed = true;
+        if(themeRefreshTick!=null)main.removeCallbacks(themeRefreshTick);
         activeRequestId++;
         HttpURLConnection connection = activeConnection;
         if (connection != null) connection.disconnect();
