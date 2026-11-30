@@ -1239,7 +1239,7 @@ public class MainActivity extends Activity {
         addText(profile,"ФОРМА ОБРАЩЕНИЯ",11,PINK,true);
         String gender=prefs.getString("profile_gender","female");LinearLayout genderRow=new LinearLayout(this);genderRow.setOrientation(LinearLayout.HORIZONTAL);
         Button female=button("Девушка","female".equals(gender)),male=button("Парень","male".equals(gender));
-        genderRow.addView(female,new LinearLayout.LayoutParams(0,dp(48),1f));genderRow.addView(male,new LinearLayout.LayoutParams(0,dp(48),1f));
+        genderRow.addView(female,new LinearLayout.LayoutParams(0,dp(62),1f));genderRow.addView(male,new LinearLayout.LayoutParams(0,dp(48),1f));
         female.setOnClickListener(v->{prefs.edit().putString("profile_gender","female").apply();showSettings();});
         male.setOnClickListener(v->{prefs.edit().putString("profile_gender","male").apply();showSettings();});
         profile.addView(genderRow,lp(-1,48,0,4,0,8));
@@ -1691,7 +1691,7 @@ public class MainActivity extends Activity {
         continueCard.addView(overallBar, lp(-1, 10, 0, 3, 0, 8));
         TextView completedLabel=text(completedTopics + " из " + totalTopics + " тем завершено",12,MUTED,false);
         continueCard.addView(completedLabel,lp(-1,-2,0,0,0,0));
-        root.addView(continueCard, lp(-1, -2, 0, 1, 0, 4));
+        root.addView(continueCard, lp(-1, -2, 0, 1, 0, 6));
 
         addDailyMoodCard(root);
         if(root.getChildCount()>0)root.getChildAt(root.getChildCount()-1).setTag("home_mood");
@@ -1810,7 +1810,7 @@ public class MainActivity extends Activity {
             weekDay.add(Calendar.DAY_OF_YEAR, 1);
         }
         weeklyCard.addView(daysRow, lp(-1, 42, 0, 1, 0, 0));
-        root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 5));
+        root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 8));
         weeklyCard.setTag("home_weekly");
 
         LinearLayout aiCard = card();
@@ -1828,7 +1828,7 @@ public class MainActivity extends Activity {
         aiCard.addView(aiWords, new LinearLayout.LayoutParams(0, -2, 1f));
         aiCard.addView(text("›", 27, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true));
         aiCard.setOnClickListener(v -> launchAiTutor());
-        root.addView(aiCard, lp(-1, -2, 0, 0, 0, 0));aiCard.setTag("home_ai");
+        root.addView(aiCard, lp(-1, -2, 0, 0, 0, 8));aiCard.setTag("home_ai");
 
         addHomeFeatureGrid(root);
 
@@ -1876,20 +1876,20 @@ public class MainActivity extends Activity {
             LinearLayout tile=card();
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER);
-            tile.setPadding(dp(1),dp(2),dp(1),dp(2));
-            tile.setBackground(homePanel(iconColors[index],7,isDarkAppearance()?0.16f:0.075f));
+            tile.setPadding(dp(1),dp(4),dp(1),dp(3));
+            tile.setBackground(homePanel(iconColors[index],9,isDarkAppearance()?0.16f:0.075f));
             tile.setElevation(0f);
 
             FrameLayout iconPlate=new FrameLayout(this);
             GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                     new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.18f),blendColors(iconColors[index],0xFF554477,0.10f)});
             iconBg.setShape(GradientDrawable.RECTANGLE);
-            iconBg.setCornerRadius(dp(7));
+            iconBg.setCornerRadius(dp(10));
             iconPlate.setBackground(iconBg);
             HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index+1,iconColors[index]);
             iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
             iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            tile.addView(iconPlate,lp(21,21,0,0,0,1));
+            tile.addView(iconPlate,lp(28,28,0,0,0,2));
 
             TextView title=text(titles[index],8,DARK,true);
             title.setGravity(Gravity.CENTER);
@@ -1898,17 +1898,17 @@ public class MainActivity extends Activity {
             title.setEllipsize(android.text.TextUtils.TruncateAt.END);
             title.setIncludeFontPadding(false);
             title.setLineSpacing(0,0.95f);
-            tile.addView(title,new LinearLayout.LayoutParams(-1,dp(20)));
+            tile.addView(title,new LinearLayout.LayoutParams(-1,dp(22)));
 
             tile.setContentDescription(accessibilityTitles[index]+". "+details[index]);
             tile.setFocusable(true);
             final Runnable featureAction=actions[index];
             tile.setOnClickListener(v->animateLessonTap(tile,featureAction));
             LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(48),1f);
-            cardLp.setMargins(0,0,dp(2),0);
+            cardLp.setMargins(dp(1),0,dp(1),0);
             row.addView(tile,cardLp);
         }
-        quickAccessGroup.addView(row,lp(-1,dp(48),0,0,0,3));
+        quickAccessGroup.addView(row,lp(-1,dp(62),0,0,0,5));
         quickAccessGroup.setTag("home_emotions");
         parent.addView(quickAccessGroup,lp(-1,-2,0,0,0,3));
     }
