@@ -106,18 +106,18 @@ public class AiTutorActivity extends Activity {
         page.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (20 * getResources().getDisplayMetrics().density + 0.5f);
         page.setPadding(pad, pad, pad, pad);
-        page.setBackgroundColor(Color.WHITE);
+        page.setBackgroundColor(BG);
         TextView title = new TextView(this);
         title.setText(tr("Не удалось открыть ИИ-помощника","Could not open the AI assistant","Süni intellekt köməkçisini açmaq mümkün olmadı"));
         title.setTextSize(19);
-        title.setTextColor(Color.BLACK);
+        title.setTextColor(DARK);
         page.addView(title, new LinearLayout.LayoutParams(-1, -2));
         String detail = error.getMessage();
         if (detail == null || detail.trim().isEmpty()) detail = error.getClass().getSimpleName();
         TextView message = new TextView(this);
         message.setText(tr("Ошибка запуска: ","Startup error: ","Başlanma xətası: ")+detail);
         message.setTextSize(14);
-        message.setTextColor(Color.DKGRAY);
+        message.setTextColor(MUTED);
         message.setPadding(0, pad, 0, pad);
         page.addView(message, new LinearLayout.LayoutParams(-1, -2));
         Button back = new Button(this);
@@ -579,7 +579,7 @@ public class AiTutorActivity extends Activity {
         saveHistory.setTextColor(DARK);
         saveHistory.setChecked(getSharedPreferences(AI_PREFS,MODE_PRIVATE).getBoolean("save_chat_history",false));
         settingsBox.addView(saveHistory,new android.widget.LinearLayout.LayoutParams(-1,-2));
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(dialogContext())
             .setTitle(tr("Подключение ИИ", "AI connection", "Süni intellekt bağlantısı"))
             .setMessage(tr("Вставь адрес сервера ИИ. Не вводи сюда пароли или секретные API-ключи.", "Enter the AI server address. Do not enter passwords or secret API keys here.", "Süni intellekt serverinin ünvanını daxil et. Buraya parol və ya gizli API açarı yazma."))
             .setView(settingsBox)
@@ -639,6 +639,7 @@ public class AiTutorActivity extends Activity {
         else fontFamily="sans-serif";
         ThemePalette palette=ThemePalette.resolve(this,p);
         BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;BORDER=palette.border;
+        getTheme().applyStyle(ThemePalette.accentStyleForColor(PINK),true);
     }
 
     private void updateSystemBars() {
@@ -668,6 +669,13 @@ public class AiTutorActivity extends Activity {
     }
 
     private String tr(String ru, String en, String az) { return "en".equals(language)?en:("az".equals(language)?az:ru); }
+
+    private android.content.Context dialogContext(){
+        android.view.ContextThemeWrapper themed=new android.view.ContextThemeWrapper(this,
+                ThemePalette.resolve(this,getSharedPreferences("study_progress",MODE_PRIVATE)).dark?R.style.AppDialogDark:R.style.AppDialogLight);
+        themed.getTheme().applyStyle(ThemePalette.accentStyleForColor(PINK),true);
+        return themed;
+    }
 
     private void showStatusBanner(String message) {
         android.widget.FrameLayout overlay = new android.widget.FrameLayout(this);
