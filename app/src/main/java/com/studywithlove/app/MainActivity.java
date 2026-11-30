@@ -909,19 +909,14 @@ public class MainActivity extends Activity {
         brand.setLetterSpacing(0.10f);
         brandRow.addView(brand, new LinearLayout.LayoutParams(0, dp(24), 1f));
         if (currentScreen.equals("home")) {
-            if (todayKey().equals(prefs.getString("daily_mood_date", ""))) {
-                String moodValue = prefs.getString("daily_mood", "");
-                String[] moodFaces = {"😴", "😌", "🙂", "😊", "⚡"};
-                try {
-                    int moodIndex = Integer.parseInt(moodValue);
-                    if (moodIndex >= 0 && moodIndex < moodFaces.length) {
-                        TextView moodBadge = text(moodFaces[moodIndex], 19, DARK, false);
-                        moodBadge.setGravity(Gravity.CENTER);
-                        moodBadge.setContentDescription("Настроение сегодня");
-                        brandRow.addView(moodBadge, lp(38, 42, 2, 0, 4, 0));
-                    }
-                } catch (Exception ignored) {}
-            }
+            String[] moodFaces = {"😴", "😌", "🙂", "😊", "⚡"};
+            String moodValue=prefs.getString("daily_mood_date","").equals(todayKey())?prefs.getString("daily_mood",""):"3";
+            int moodIndex=3;try{moodIndex=Math.max(0,Math.min(4,Integer.parseInt(moodValue)));}catch(Exception ignored){}
+            TextView moodBadge = text(moodFaces[moodIndex], 19, DARK, false);
+            moodBadge.setGravity(Gravity.CENTER);
+            moodBadge.setContentDescription("Настроение сегодня");
+            moodBadge.setOnClickListener(v->{if(activeScrollView!=null){for(int i=0;i<root.getChildCount();i++){View child=root.getChildAt(i);if("home_mood".equals(child.getTag())){activeScrollView.smoothScrollTo(0,child.getTop());break;}}}});
+            brandRow.addView(moodBadge, lp(38, 42, 2, 0, 4, 0));
             TextView settings = text("⚙", 19, PINK, false); settings.setGravity(Gravity.CENTER);
             settings.setBackgroundColor(android.graphics.Color.TRANSPARENT);
             settings.setContentDescription("Открыть настройки");
