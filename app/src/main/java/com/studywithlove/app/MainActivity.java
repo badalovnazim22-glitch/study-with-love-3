@@ -2253,9 +2253,13 @@ public class MainActivity extends Activity {
             int errors=englishReviewErrorCount(word);
             long due=prefs.getLong(englishReviewDueKey(word),0L);
             String status=due<=now?"Пора повторить":"Следующее повторение: "+android.text.format.DateFormat.format("dd.MM",due);
-            TextView meta=text(errors+" "+(errors==1?"ошибка":"ошибок")+" · "+status,11,MUTED,true);
+            int stage=Math.max(0,Math.min(4,prefs.getInt(englishReviewStageKey(word),0)));
+            TextView meta=text("Ошибки: "+errors+" · Этап: "+stage+"/4",11,MUTED,true);
             meta.setVisibility(View.VISIBLE);
-            item.addView(meta,new LinearLayout.LayoutParams(-1,dp(22)));
+            item.addView(meta,new LinearLayout.LayoutParams(-1,dp(20)));
+            TextView dueLabel=text(status,10,MUTED,false);
+            dueLabel.setVisibility(View.VISIBLE);
+            item.addView(dueLabel,new LinearLayout.LayoutParams(-1,dp(19)));
             TextView translation=text(pair[1],13,DARK,false);
             translation.setVisibility(View.GONE);
             item.addView(translation,new LinearLayout.LayoutParams(-1,dp(22)));
@@ -2271,7 +2275,7 @@ public class MainActivity extends Activity {
             actions.addView(forgotten,new LinearLayout.LayoutParams(0,dp(36),1f));
             actions.addView(remembered,new LinearLayout.LayoutParams(0,dp(36),1f));
             item.addView(actions,new LinearLayout.LayoutParams(-1,dp(36)));
-            root.addView(item,lp(-1,132,0,0,0,8));
+            root.addView(item,lp(-1,149,0,0,0,8));
         }
         Button back=button("← К английскому",false);back.setOnClickListener(v->showEnglishQuiz());root.addView(back,lp(-1,44,0,10,0,0));
     }
