@@ -1671,7 +1671,7 @@ public class MainActivity extends Activity {
         continueCard.setPadding(dp(5), dp(8), dp(14), dp(8));
         continueCard.setBackground(homePanel(0xFF8D9FE8, 23, isDarkAppearance() ? 0.16f : 0.10f));
         continueCard.setElevation(0f);
-        continueCard.addView(new HomePanelArtView(this,0),lp(104,dp(112),0,0,dp(7),0));
+        continueCard.addView(new HomePanelArtView(this,0),lp(104,112,0,0,7,0));
         LinearLayout progressWords=new LinearLayout(this);progressWords.setOrientation(LinearLayout.VERTICAL);progressWords.setGravity(Gravity.CENTER_VERTICAL);
         TextView progressCaption=text("ТВОЙ ПРОГРЕСС",10,0xFF7775B8,true);progressWords.addView(progressCaption,lp(-1,-2,0,0,0,3));
         TextView encouragement=text("Продолжай в том же духе!",18,DARK,true);encouragement.setMaxLines(2);encouragement.setLineSpacing(dp(1),1f);progressWords.addView(encouragement,lp(-1,-2,0,0,0,7));
@@ -1683,7 +1683,7 @@ public class MainActivity extends Activity {
         progressWords.addView(overallBar,lp(-1,dp(6),0,0,0,4));
         TextView completedLabel=text(completedTopics+" из "+totalTopics+" тем завершено",11,MUTED,false);progressWords.addView(completedLabel,lp(-1,-2,0,0,0,0));
         continueCard.addView(progressWords,new LinearLayout.LayoutParams(0,-2,1f));
-        root.addView(continueCard,lp(-1,dp(128),0,1,0,7));continueCard.setTag("home_progress");
+        root.addView(continueCard,lp(-1,128,0,1,0,7));continueCard.setTag("home_progress");
 
         addDailyMoodCard(root);
         if(root.getChildCount()>0)root.getChildAt(root.getChildCount()-1).setTag("home_mood");
@@ -1807,12 +1807,12 @@ public class MainActivity extends Activity {
 
         LinearLayout aiCard=card();aiCard.setOrientation(LinearLayout.HORIZONTAL);aiCard.setGravity(Gravity.CENTER_VERTICAL);
         aiCard.setPadding(dp(5),dp(7),dp(13),dp(7));aiCard.setBackground(homePanel(0xFF9B91E8,22,isDarkAppearance()?0.20f:0.14f));aiCard.setElevation(0f);
-        aiCard.addView(new HomePanelArtView(this,2),lp(94,dp(104),0,0,dp(8),0));
+        aiCard.addView(new HomePanelArtView(this,2),lp(94,104,0,0,8,0));
         LinearLayout aiWords=new LinearLayout(this);aiWords.setOrientation(LinearLayout.VERTICAL);aiWords.setGravity(Gravity.CENTER_VERTICAL);
         addText(aiWords,"AI-ПОМОЩНИК",10,0xFF7064C8,true);addText(aiWords,"Задай любой вопрос",16,DARK,true);addText(aiWords,"о своей учёбе",12,MUTED,false);
         aiCard.addView(aiWords,new LinearLayout.LayoutParams(0,-2,1f));
         TextView aiOpen=text("Открыть",13,0xFFFFFFFF,true);aiOpen.setGravity(Gravity.CENTER);aiOpen.setPadding(dp(15),dp(10),dp(15),dp(10));aiOpen.setBackground(shape(0xFF7565E8,28,0));aiCard.addView(aiOpen,lp(-2,dp(42),0,0,0,0));
-        aiCard.setOnClickListener(v->launchAiTutor());root.addView(aiCard,lp(-1,dp(116),0,0,0,9));aiCard.setTag("home_ai");
+        aiCard.setOnClickListener(v->launchAiTutor());root.addView(aiCard,lp(-1,116,0,0,0,9));aiCard.setTag("home_ai");
 
         addHomeFeatureGrid(root);
 
@@ -1879,7 +1879,8 @@ private class HomePanelArtView extends View {
         String[] titles={"Цветочек","Атмосфера","Планировщик","Достижения","Напарник"};
         int[] iconColors={0xFF8D8BE0,0xFF719FCB,0xFF8199E6,0xFF9A88D8,0xFF789BCB};
         Runnable[] actions={this::showFlower,this::showAtmosphere,this::showPlanner,this::showAchievements,this::showStudyBuddy};
-        TextView heading=text("БЫСТРЫЙ ДОСТУП",17,DARK,true);parent.addView(heading,lp(-1,-2,0,2,0,5));
+        LinearLayout section=new LinearLayout(this);section.setOrientation(LinearLayout.VERTICAL);section.setTag("home_emotions");
+        TextView heading=text("БЫСТРЫЙ ДОСТУП",17,DARK,true);section.addView(heading,lp(-1,-2,0,0,0,5));
         HorizontalScrollView horizontal=new HorizontalScrollView(this);horizontal.setHorizontalScrollBarEnabled(false);horizontal.setFillViewport(false);horizontal.setClipToPadding(false);
         LinearLayout grid=new LinearLayout(this);grid.setOrientation(LinearLayout.HORIZONTAL);grid.setClipChildren(false);grid.setClipToPadding(false);
         for(int index=0;index<titles.length;index++){
@@ -1891,7 +1892,7 @@ private class HomePanelArtView extends View {
             tile.setContentDescription(titles[index]);tile.setFocusable(true);tile.setOnClickListener(v->animateLessonTap(tile,actions[index]));
             LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(91),1f);cp.setMargins(dp(3),0,dp(3),0);grid.addView(tile,cp);
         }
-        horizontal.addView(grid,new HorizontalScrollView.LayoutParams(-1,-2));parent.addView(horizontal,lp(-1,-2,0,0,0,12));grid.setTag("home_emotions");
+        horizontal.addView(grid,new HorizontalScrollView.LayoutParams(-1,-2));section.addView(horizontal,lp(-1,-2,0,0,0,12));parent.addView(section,lp(-1,-2,0,0,0,0));
     }
 
     private int homeFeatureAccent(){
