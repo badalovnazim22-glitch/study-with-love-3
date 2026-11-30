@@ -1751,8 +1751,8 @@ public class MainActivity extends Activity {
         LinearLayout weeklyCard = card();
         weeklyCard.setOrientation(LinearLayout.HORIZONTAL);
         weeklyCard.setGravity(Gravity.CENTER_VERTICAL);
-        weeklyCard.setPadding(dp(5),dp(7),dp(12),dp(7));
-        weeklyCard.addView(new HomePanelArtView(this,1),lp(88,96,0,0,7,0));
+        weeklyCard.setPadding(dp(5),dp(5),dp(10),dp(5));
+        weeklyCard.addView(new HomePanelArtView(this,1),lp(62,68,0,0,5,0));
         LinearLayout weeklyContent=new LinearLayout(this);weeklyContent.setOrientation(LinearLayout.VERTICAL);weeklyContent.setGravity(Gravity.CENTER_VERTICAL);
         weeklyCard.setBackground(homePanel(0xFF9D91D4, 21, isDarkAppearance() ? 0.12f : 0.07f));
         weeklyCard.setElevation(0f);
@@ -1792,31 +1792,31 @@ public class MainActivity extends Activity {
             dayCell.setGravity(Gravity.CENTER);
             TextView dayName = text(weekLabels[dayIndex], 9, isToday ? 0xFF8275B8 : MUTED, true);
             dayName.setGravity(Gravity.CENTER);
-            dayCell.addView(dayName, lp(-1, 14, 0, 0, 0, 2));
+            dayCell.addView(dayName, lp(-1, 12, 0, 0, 0, 1));
             if (isToday) dayCell.setBackground(homePanel(0xFF9D91D4, 10, isDarkAppearance() ? 0.22f : 0.13f));
             TextView dayMark = text(dayMinutes > 0 ? "●" : "·",
-                    dayMinutes > 0 ? 15 : 14, dayMinutes > 0 ? 0xFF8D82C2 : MUTED, true);
+                    dayMinutes > 0 ? 13 : 12, dayMinutes > 0 ? 0xFF8D82C2 : MUTED, true);
             dayMark.setGravity(Gravity.CENTER);
-            dayCell.addView(dayMark, lp(-1, 18, 0, 0, 0, 0));
+            dayCell.addView(dayMark, lp(-1, 14, 0, 0, 0, 0));
             TextView minutesLabel = text(dayMinutes > 0 ? dayMinutes + "м" : "—", 9, MUTED, false);
             minutesLabel.setGravity(Gravity.CENTER);
-            dayCell.addView(minutesLabel, lp(-1, 13, 0, 0, 0, 0));
-            daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(42), 1f));
+            dayCell.addView(minutesLabel, lp(-1, 11, 0, 0, 0, 0));
+            daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(30), 1f));
             weekDay.add(Calendar.DAY_OF_YEAR, 1);
         }
-        weeklyContent.addView(daysRow, lp(-1, 42, 0, 1, 0, 0));
+        weeklyContent.addView(daysRow, lp(-1, 30, 0, 1, 0, 0));
         weeklyCard.addView(weeklyContent,new LinearLayout.LayoutParams(0,-2,1f));
-        root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 8));
+        root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 6));
         weeklyCard.setTag("home_weekly");
 
         LinearLayout aiCard=card();aiCard.setOrientation(LinearLayout.HORIZONTAL);aiCard.setGravity(Gravity.CENTER_VERTICAL);
-        aiCard.setPadding(dp(5),dp(7),dp(13),dp(7));aiCard.setBackground(homePanel(0xFF9B91E8,22,isDarkAppearance()?0.20f:0.14f));aiCard.setElevation(0f);
-        aiCard.addView(new HomePanelArtView(this,2),lp(94,104,0,0,8,0));
+        aiCard.setPadding(dp(5),dp(4),dp(10),dp(4));aiCard.setBackground(homePanel(0xFF9B91E8,18,isDarkAppearance()?0.20f:0.14f));aiCard.setElevation(0f);
+        aiCard.addView(new HomePanelArtView(this,2),lp(62,66,0,0,5,0));
         LinearLayout aiWords=new LinearLayout(this);aiWords.setOrientation(LinearLayout.VERTICAL);aiWords.setGravity(Gravity.CENTER_VERTICAL);
-        addText(aiWords,"AI-ПОМОЩНИК",10,0xFF7064C8,true);addText(aiWords,"Задай любой вопрос",16,DARK,true);addText(aiWords,"о своей учёбе",12,MUTED,false);
+        addText(aiWords,"AI-ПОМОЩНИК",9,0xFF7064C8,true);addText(aiWords,"Задай любой вопрос",14,DARK,true);addText(aiWords,"о своей учёбе",11,MUTED,false);
         aiCard.addView(aiWords,new LinearLayout.LayoutParams(0,-2,1f));
-        TextView aiOpen=text("Открыть",13,0xFFFFFFFF,true);aiOpen.setGravity(Gravity.CENTER);aiOpen.setPadding(dp(15),dp(10),dp(15),dp(10));aiOpen.setBackground(shape(0xFF7565E8,28,0));aiCard.addView(aiOpen,lp(-2,42,0,0,0,0));
-        aiCard.setOnClickListener(v->launchAiTutor());root.addView(aiCard,lp(-1,116,0,0,0,9));aiCard.setTag("home_ai");
+        TextView aiOpen=text("Открыть",13,0xFFFFFFFF,true);aiOpen.setGravity(Gravity.CENTER);aiOpen.setPadding(dp(12),dp(7),dp(12),dp(7));aiOpen.setBackground(shape(0xFF7565E8,28,0));aiCard.addView(aiOpen,lp(-2,42,0,0,0,0));
+        aiCard.setOnClickListener(v->launchAiTutor());root.addView(aiCard,lp(-1,78,0,0,0,7));aiCard.setTag("home_ai");
 
         addHomeFeatureGrid(root);
 
@@ -1971,14 +1971,14 @@ private class HomePanelArtView extends View {
     }
 
     private void reorderHomeBlocks(){
-        if(root==null)return;String[] defaults={"stats","weekly","ai","progress","emotions","mood","planner","reminders"};String saved=prefs.getString("home_block_order","stats,weekly,ai,progress,emotions,mood,planner,reminders");if("mood,stats,weekly,ai,progress,emotions,planner,reminders".equals(saved))saved="stats,weekly,ai,progress,emotions,mood,planner,reminders";List<String> order=new ArrayList<>();for(String key:saved.split(","))if(java.util.Arrays.asList(defaults).contains(key)&&!order.contains(key))order.add(key);for(String key:defaults)if(!order.contains(key))order.add(key);order.remove("reminders");order.add("reminders");Map<String,List<View>> groups=new LinkedHashMap<>();for(String key:defaults)groups.put(key,new ArrayList<View>());int first=-1;for(int i=0;i<root.getChildCount();i++){Object tag=root.getChildAt(i).getTag();if(tag instanceof String&&((String)tag).startsWith("home_")){String key=((String)tag).substring(5);if(groups.containsKey(key)){if(first<0)first=i;groups.get(key).add(root.getChildAt(i));}}}if(first<0)return;for(List<View> group:groups.values())for(View v:group)root.removeView(v);int at=Math.min(first,root.getChildCount());for(String key:order)for(View v:groups.get(key))root.addView(v,at++);
+        if(root==null)return;String[] defaults={"progress","stats","weekly","ai","emotions","mood","planner","reminders"};String saved=prefs.getString("home_block_order","progress,stats,weekly,ai,emotions,mood,planner,reminders");if("stats,weekly,ai,progress,emotions,mood,planner,reminders".equals(saved)||"mood,stats,weekly,ai,progress,emotions,planner,reminders".equals(saved))saved="progress,stats,weekly,ai,emotions,mood,planner,reminders";List<String> order=new ArrayList<>();for(String key:saved.split(","))if(java.util.Arrays.asList(defaults).contains(key)&&!order.contains(key))order.add(key);for(String key:defaults)if(!order.contains(key))order.add(key);order.remove("reminders");order.add("reminders");Map<String,List<View>> groups=new LinkedHashMap<>();for(String key:defaults)groups.put(key,new ArrayList<View>());int first=-1;for(int i=0;i<root.getChildCount();i++){Object tag=root.getChildAt(i).getTag();if(tag instanceof String&&((String)tag).startsWith("home_")){String key=((String)tag).substring(5);if(groups.containsKey(key)){if(first<0)first=i;groups.get(key).add(root.getChildAt(i));}}}if(first<0)return;for(List<View> group:groups.values())for(View v:group)root.removeView(v);int at=Math.min(first,root.getChildCount());for(String key:order)for(View v:groups.get(key))root.addView(v,at++);
     }
     private void showHomeBlockOrderDialog(){
-        final String[] keys={"stats","weekly","ai","progress","emotions","mood","planner","reminders"};
-        final String[] names={"Статистика","Недельная цель","Карточка ИИ","Твой прогресс","Быстрый доступ","Настроение","План на день","Напоминания"};
-        final String[] prefKeys={"home_show_stats","home_show_weekly","home_show_ai","home_show_progress","home_show_emotions","home_show_mood","home_show_planner","home_show_reminders"};
+        final String[] keys={"progress","stats","weekly","ai","emotions","mood","planner","reminders"};
+        final String[] names={"Твой прогресс","Статистика","Недельная цель","Карточка ИИ","Быстрый доступ","Настроение","План на день","Напоминания"};
+        final String[] prefKeys={"home_show_progress","home_show_stats","home_show_weekly","home_show_ai","home_show_emotions","home_show_mood","home_show_planner","home_show_reminders"};
         List<String> order=new ArrayList<>();
-        for(String key:prefs.getString("home_block_order","stats,weekly,ai,progress,emotions,mood,planner,reminders").split(","))if(java.util.Arrays.asList(keys).contains(key)&&!order.contains(key))order.add(key);
+        for(String key:prefs.getString("home_block_order","progress,stats,weekly,ai,emotions,mood,planner,reminders").split(","))if(java.util.Arrays.asList(keys).contains(key)&&!order.contains(key))order.add(key);
         for(String key:keys)if(!order.contains(key))order.add(key);
         Map<String,Boolean> visibility=new HashMap<>();
         for(int i=0;i<keys.length;i++)visibility.put(keys[i],prefs.getBoolean(prefKeys[i],true));
