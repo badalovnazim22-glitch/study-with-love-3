@@ -1706,7 +1706,7 @@ public class MainActivity extends Activity {
             LinearLayout statCard = new LinearLayout(this);
             statCard.setOrientation(LinearLayout.HORIZONTAL);
             statCard.setGravity(Gravity.CENTER_VERTICAL);
-            statCard.setPadding(dp(7), dp(7), dp(5), dp(7));
+            statCard.setPadding(dp(6), dp(6), dp(4), dp(6));
             int[][] lightSurfaces = {
                     {0xFFF4F7FF, 0xFFE8EFFB},
                     {0xFFF8F5FF, 0xFFEEE9FA},
@@ -1725,7 +1725,7 @@ public class MainActivity extends Activity {
             statCard.setElevation(0f);
 
             HomeStatsIllustrationView illustration = new HomeStatsIllustrationView(this, statIndex);
-            statCard.addView(illustration, lp(34, 38, 0, 0, 4, 0));
+            statCard.addView(illustration, lp(42, 46, 0, 0, 3, 0));
 
             LinearLayout statWords = new LinearLayout(this);
             statWords.setOrientation(LinearLayout.VERTICAL);
@@ -1747,7 +1747,7 @@ public class MainActivity extends Activity {
             statCard.setTranslationY(dp(4));
             statCard.postDelayed(() -> statCard.animate().alpha(1f).translationY(0f).setDuration(200)
                     .setInterpolator(new android.view.animation.DecelerateInterpolator()).start(), statIndex * 40L);
-            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(76), 1f);
+            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(82), 1f);
             statLp.setMargins(dp(3), 0, dp(3), 0);
             homeStats.addView(statCard, statLp);
         }
@@ -1761,13 +1761,13 @@ public class MainActivity extends Activity {
         LinearLayout weeklyCard = card();
         weeklyCard.setBackground(homePanel(0xFF9D91D4, 21, isDarkAppearance() ? 0.12f : 0.07f));
         weeklyCard.setElevation(0f);
-        weeklyCard.setPadding(dp(14), dp(12), dp(14), dp(10));
+        weeklyCard.setPadding(dp(14), dp(9), dp(14), dp(7));
         LinearLayout weeklyHead = new LinearLayout(this);
         weeklyHead.setGravity(Gravity.CENTER_VERTICAL);
         weeklyHead.addView(text("НЕДЕЛЬНАЯ ЦЕЛЬ", 11, 0xFF8D82C2, true),
                 new LinearLayout.LayoutParams(0, dp(20), 1f));
         weeklyHead.addView(text(weeklyPercent + "%", 13, 0xFF8275B8, true));
-        weeklyCard.addView(weeklyHead, lp(-1, 20, 0, 0, 0, 3));
+        weeklyCard.addView(weeklyHead, lp(-1, 18, 0, 0, 0, 1));
         addText(weeklyCard, weeklyDone + " из " + weeklyGoal + " минут", 14, DARK, true);
         ProgressBar weeklyBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         weeklyBar.setMax(100);
@@ -1778,7 +1778,7 @@ public class MainActivity extends Activity {
         }
         weeklyBar.setMinimumHeight(0);
         weeklyBar.setPadding(0, 0, 0, 0);
-        weeklyCard.addView(weeklyBar, lp(-1, 5, 0, 5, 0, 2));
+        weeklyCard.addView(weeklyBar, lp(-1, 5, 0, 3, 0, 1));
         LinearLayout daysRow = new LinearLayout(this);
         daysRow.setOrientation(LinearLayout.HORIZONTAL);
         daysRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -1806,10 +1806,10 @@ public class MainActivity extends Activity {
             TextView minutesLabel = text(dayMinutes > 0 ? dayMinutes + "м" : "—", 9, MUTED, false);
             minutesLabel.setGravity(Gravity.CENTER);
             dayCell.addView(minutesLabel, lp(-1, 13, 0, 0, 0, 0));
-            daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(49), 1f));
+            daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(42), 1f));
             weekDay.add(Calendar.DAY_OF_YEAR, 1);
         }
-        weeklyCard.addView(daysRow, lp(-1, 45, 0, 2, 0, 0));
+        weeklyCard.addView(daysRow, lp(-1, 42, 0, 1, 0, 0));
         root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 8));
         weeklyCard.setTag("home_weekly");
 
@@ -1899,13 +1899,13 @@ public class MainActivity extends Activity {
                 tile.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
                 tile.setContentDescription(titles[index]+". "+details[index]);
                 tile.setFocusable(true);tile.setOnClickListener(v->animateLessonTap(tile,actions[index]));
-                LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(112),1f);
+                LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(100),1f);
                 cardLp.setMargins(dp(3),dp(3),dp(3),dp(3));
                 row.addView(tile,cardLp);
             }
-            grid.addView(row,new LinearLayout.LayoutParams(-1,dp(118)));
+            grid.addView(row,new LinearLayout.LayoutParams(-1,dp(106)));
         }
-        parent.addView(grid,lp(-1,-2,0,0,0,8));grid.setTag("home_emotions");
+        parent.addView(grid,lp(-1,-2,0,0,0,16));grid.setTag("home_emotions");
     }
 
     private int homeFeatureAccent(){
