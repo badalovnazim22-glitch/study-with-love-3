@@ -40,11 +40,11 @@ public final class ThemePalette {
     public static ThemePalette resolveTheme(Context context,SharedPreferences prefs,String requestedTheme) {
         String theme=requestedTheme==null?"lavender":requestedTheme;
         boolean systemDark=(context.getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
-        int bg=0xFFF8F7FC,accent=0xFF8070A8,soft=0xFFF0EDFA,ink=0xFF292638,muted=0xFF858096,surface=0xFFFFFFFF,border=0xFFE5E1EF;
+        int bg=0xFFF8F7FC,accent=0xFF71639B,soft=0xFFF0EDFA,ink=0xFF292638,muted=0xFF858096,surface=0xFFFFFFFF,border=0xFFE5E1EF;
         switch(theme) {
             case "pink": bg=0xFFFFF9F7;accent=0xFFC97891;soft=0xFFFCEEF2;ink=0xFF3F3439;muted=0xFF75666D;surface=0xFFFFFFFF;border=0xFFF0DCE4;break;
-            case "lavender": bg=0xFFF8F7FC;accent=0xFF8070A8;soft=0xFFF0EDFA;ink=0xFF292638;muted=0xFF858096;surface=0xFFFFFFFF;border=0xFFE5E1EF;break;
-            case "lilac": bg=0xFFF7F6FC;accent=0xFF8979B8;soft=0xFFF0EDFA;ink=0xFF302B40;muted=0xFF858096;surface=0xFFFFFFFF;border=0xFFE5E1EF;break;
+            case "lavender": bg=0xFFF8F7FC;accent=0xFF71639B;soft=0xFFF0EDFA;ink=0xFF292638;muted=0xFF858096;surface=0xFFFFFFFF;border=0xFFE5E1EF;break;
+            case "lilac": bg=0xFFF7F6FC;accent=0xFFA18BCB;soft=0xFFF0EDFA;ink=0xFF302B40;muted=0xFF858096;surface=0xFFFFFFFF;border=0xFFE5E1EF;break;
             case "mint": bg=0xFFF5FAF7;accent=0xFF659B86;soft=0xFFEAF5EF;ink=0xFF34443D;muted=0xFF60786B;surface=0xFFFEFFFE;border=0xFFDCEBE2;break;
             case "night": bg=0xFF17151D;accent=0xFFE39AB5;soft=0xFF302735;ink=0xFFF4EAF0;muted=0xFFC8BDC8;surface=0xFF25212B;border=0xFF403541;break;
             case "white": bg=0xFFF7F8FA;accent=0xFF65758B;soft=0xFFE9EDF2;ink=0xFF303844;muted=0xFF65717F;surface=0xFFFFFFFF;border=0xFFDCE1E8;break;
@@ -60,7 +60,7 @@ public final class ThemePalette {
                 if("black".equals(customBg)){bg=0xFF101114;soft=0xFF202226;ink=0xFFF2F2F4;muted=0xFFAAAAB2;surface=0xFF181A1E;border=0xFF383A40;}
                 else if("dark".equals(customBg)){bg=0xFF292B30;soft=0xFF383B42;ink=0xFFF3F4F6;muted=0xFFB8BBC3;surface=0xFF30333A;border=0xFF484B53;}
                 else{bg=0xFFF7F8FA;soft=0xFFE9EDF2;ink=0xFF303844;muted=0xFF65717F;surface=0xFFFFFFFF;border=0xFFDCE1E8;}
-                accent=prefs==null?0xFF8070A8:prefs.getInt("app_accent_color",0xFF8070A8);break;
+                accent=prefs==null?0xFF71639B:prefs.getInt("app_accent_color",0xFF71639B);break;
             case "system":
                 if(systemDark){bg=0xFF17151D;accent=0xFFE39AB5;soft=0xFF302735;ink=0xFFF4EAF0;muted=0xFFC8BDC8;surface=0xFF25212B;border=0xFF403541;}
                 if(Build.VERSION.SDK_INT>=31){try{
@@ -76,7 +76,7 @@ public final class ThemePalette {
                 }catch(Exception ignored){}}
                 break;
             default:
-                theme="lavender";bg=0xFFF8F7FC;accent=0xFF8070A8;soft=0xFFF0EDFA;ink=0xFF292638;muted=0xFF858096;surface=0xFFFFFFFF;border=0xFFE5E1EF;break;
+                theme="lavender";bg=0xFFF8F7FC;accent=0xFF71639B;soft=0xFFF0EDFA;ink=0xFF292638;muted=0xFF858096;surface=0xFFFFFFFF;border=0xFFE5E1EF;break;
         }
         boolean dark=isDark(bg);
         if(prefs!=null&&prefs.contains("app_accent_color")&&!"custom".equals(theme)&&!"system".equals(theme))accent=prefs.getInt("app_accent_color",accent);
@@ -89,7 +89,7 @@ public final class ThemePalette {
     }
     private static double linear(int c){double x=c/255.0;return x<=0.04045?x/12.92:Math.pow((x+0.055)/1.055,2.4);}
     public static int accentStyleForColor(int color) {
-        int[] colors={0xFFC97891,0xFF8070A8,0xFF8979B8,0xFF659B86,0xFFE39AB5,0xFF65758B,0xFF8B6046,0xFFC49318,0xFFD6B36A,0xFF5D91B5,0xFFD88968,0xFFB32635,0xFF76502F};
+        int[] colors={0xFFC97891,0xFF71639B,0xFFA18BCB,0xFF659B86,0xFFE39AB5,0xFF65758B,0xFF8B6046,0xFFC49318,0xFFD6B36A,0xFF5D91B5,0xFFD88968,0xFFB32635,0xFF76502F};
         int[] styles={R.style.AppAccentPink,R.style.AppAccentLavender,R.style.AppAccentLilac,R.style.AppAccentMint,R.style.AppAccentNight,R.style.AppAccentWhite,R.style.AppAccentBrown,R.style.AppAccentGold,R.style.AppAccentLuxury,R.style.AppAccentSky,R.style.AppAccentPeach,R.style.AppAccentRed,R.style.AppAccentLv};
         int best=0;long distance=Long.MAX_VALUE;
         for(int i=0;i<colors.length;i++){
@@ -105,8 +105,8 @@ public final class ThemePalette {
     public static int swatch(String key) {
         switch(key){
             case "pink":return 0xFFC97891;
-            case "lavender":return 0xFF8070A8;
-            case "lilac":return 0xFF8979B8;
+            case "lavender":return 0xFF71639B;
+            case "lilac":return 0xFFA18BCB;
             case "mint":return 0xFF659B86;
             case "night":return 0xFFE39AB5;
             case "white":return 0xFF65758B;
@@ -117,7 +117,7 @@ public final class ThemePalette {
             case "peach":return 0xFFD88968;
             case "red":return 0xFFB32635;
             case "lv":return 0xFF76502F;
-            default:return 0xFF8070A8;
+            default:return 0xFF71639B;
         }
     }
 }
