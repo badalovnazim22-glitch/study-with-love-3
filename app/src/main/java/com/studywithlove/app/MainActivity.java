@@ -2191,14 +2191,20 @@ public class MainActivity extends Activity {
         words.sort((left,right)->{
             String[] a=left.split(java.util.regex.Pattern.quote("|||"),2);
             String[] b=right.split(java.util.regex.Pattern.quote("|||"),2);
+            int priority=Integer.compare(b.length==2?englishReviewErrorCount(b[0]):0,a.length==2?englishReviewErrorCount(a[0]):0);
+            if(priority!=0)return priority;
             long ad=a.length==2?prefs.getLong(englishReviewDueKey(a[0]),0L):0L;
             long bd=b.length==2?prefs.getLong(englishReviewDueKey(b[0]),0L):0L;
             boolean aDue=ad<=now,bDue=bd<=now;
             if(aDue!=bDue)return aDue?-1:1;
-            int priority=Integer.compare(b.length==2?englishReviewErrorCount(b[0]):0,a.length==2?englishReviewErrorCount(a[0]):0);
-            return priority!=0?priority:Long.compare(ad,bd);
+            return Long.compare(ad,bd);
         });
         int dueCount=0;
+        for(String encoded:words){
+            String[] pair=encoded.split(java.util.regex.Pattern.quote("|||"),2);
+            if(pair.length==2&&prefs.getLong(englishReviewDueKey(pair[0]),0L)<=now)dueCount++;
+        }
+        addText(root,"К ПОВТОРЕНИЮ · "+words.size()+"     СЕГОДНЯ · "+dueCount,12,PINK,true);
         for(String encoded:words){
             String[] pair=encoded.split(java.util.regex.Pattern.quote("|||"),2);if(pair.length!=2)continue;
             String word=pair[0];
