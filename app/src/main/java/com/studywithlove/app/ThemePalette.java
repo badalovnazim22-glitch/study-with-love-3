@@ -25,7 +25,7 @@ public final class ThemePalette {
             int end=parseClock(prefs.getString("scheduled_dark_end","07:00"),420);
             if(start<=end?(current>=start&&current<end):(current>=start||current<end))return "night";
         }
-        return theme==null?"pink":theme;
+        return theme==null?"lavender":theme;
     }
 
     private static int parseClock(String value,int fallback) {
@@ -88,6 +88,20 @@ public final class ThemePalette {
         return 0.2126*r+0.7152*g+0.0722*b<0.45;
     }
     private static double linear(int c){double x=c/255.0;return x<=0.04045?x/12.92:Math.pow((x+0.055)/1.055,2.4);}
+    public static int accentStyleForColor(int color) {
+        int[] colors={0xFFC97891,0xFF8070A8,0xFF8979B8,0xFF659B86,0xFFE39AB5,0xFF65758B,0xFF8B6046,0xFFC49318,0xFFD6B36A,0xFF5D91B5,0xFFD88968,0xFFB32635,0xFF76502F};
+        int[] styles={R.style.AppAccentPink,R.style.AppAccentLavender,R.style.AppAccentLilac,R.style.AppAccentMint,R.style.AppAccentNight,R.style.AppAccentWhite,R.style.AppAccentBrown,R.style.AppAccentGold,R.style.AppAccentLuxury,R.style.AppAccentSky,R.style.AppAccentPeach,R.style.AppAccentRed,R.style.AppAccentLv};
+        int best=0;long distance=Long.MAX_VALUE;
+        for(int i=0;i<colors.length;i++){
+            int dr=android.graphics.Color.red(color)-android.graphics.Color.red(colors[i]);
+            int dg=android.graphics.Color.green(color)-android.graphics.Color.green(colors[i]);
+            int db=android.graphics.Color.blue(color)-android.graphics.Color.blue(colors[i]);
+            long d=(long)dr*dr+(long)dg*dg+(long)db*db;
+            if(d<distance){distance=d;best=i;}
+        }
+        return styles[best];
+    }
+
     public static int swatch(String key) {
         switch(key){
             case "pink":return 0xFFC97891;
