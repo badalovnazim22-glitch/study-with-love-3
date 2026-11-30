@@ -1751,16 +1751,21 @@ public class MainActivity extends Activity {
         int weeklyDone = weeklyMinutesLast7Days();
         int weeklyPercent = weeklyGoal <= 0 ? 0 : Math.min(100, weeklyDone * 100 / weeklyGoal);
         LinearLayout weeklyCard = card();
+        weeklyCard.setOrientation(LinearLayout.HORIZONTAL);
+        weeklyCard.setGravity(Gravity.CENTER_VERTICAL);
+        weeklyCard.setPadding(dp(5),dp(7),dp(12),dp(7));
+        weeklyCard.addView(new HomePanelArtView(this,1),lp(88,96,0,0,dp(7),0));
+        LinearLayout weeklyContent=new LinearLayout(this);weeklyContent.setOrientation(LinearLayout.VERTICAL);weeklyContent.setGravity(Gravity.CENTER_VERTICAL);
         weeklyCard.setBackground(homePanel(0xFF9D91D4, 21, isDarkAppearance() ? 0.12f : 0.07f));
         weeklyCard.setElevation(0f);
-        weeklyCard.setPadding(dp(14), dp(9), dp(14), dp(7));
+        
         LinearLayout weeklyHead = new LinearLayout(this);
         weeklyHead.setGravity(Gravity.CENTER_VERTICAL);
         weeklyHead.addView(text("НЕДЕЛЬНАЯ ЦЕЛЬ", 11, 0xFF8D82C2, true),
                 new LinearLayout.LayoutParams(0, dp(20), 1f));
         weeklyHead.addView(text(weeklyPercent + "%", 13, 0xFF8275B8, true));
-        weeklyCard.addView(weeklyHead, lp(-1, 18, 0, 0, 0, 1));
-        addText(weeklyCard, weeklyDone + " из " + weeklyGoal + " минут", 14, DARK, true);
+        weeklyContent.addView(weeklyHead, lp(-1, 18, 0, 0, 0, 1));
+        addText(weeklyContent, weeklyDone + " из " + weeklyGoal + " минут", 14, DARK, true);
         ProgressBar weeklyBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         weeklyBar.setMax(100);
         weeklyBar.setProgress(weeklyPercent);
@@ -1770,7 +1775,7 @@ public class MainActivity extends Activity {
         }
         weeklyBar.setMinimumHeight(0);
         weeklyBar.setPadding(0, 0, 0, 0);
-        weeklyCard.addView(weeklyBar, lp(-1, 5, 0, 3, 0, 1));
+        weeklyContent.addView(weeklyBar, lp(-1, 5, 0, 3, 0, 1));
         LinearLayout daysRow = new LinearLayout(this);
         daysRow.setOrientation(LinearLayout.HORIZONTAL);
         daysRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -1801,7 +1806,7 @@ public class MainActivity extends Activity {
             daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(42), 1f));
             weekDay.add(Calendar.DAY_OF_YEAR, 1);
         }
-        weeklyCard.addView(daysRow, lp(-1, 42, 0, 1, 0, 0));
+        weeklyContent.addView(daysRow, lp(-1, 42, 0, 1, 0, 0));
         root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 8));
         weeklyCard.setTag("home_weekly");
 
@@ -1888,9 +1893,9 @@ private class HomePanelArtView extends View {
             tile.setBackground(homePanel(iconColors[index],19,isDarkAppearance()?0.16f:0.09f));tile.setElevation(0f);
             FrameLayout plate=new FrameLayout(this);GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.22f),blendColors(iconColors[index],0xFF514A8C,0.12f)});bg.setCornerRadius(dp(18));plate.setBackground(bg);
             plate.addView(new HomeFeatureArtView(this,index,iconColors[index]),new FrameLayout.LayoutParams(-1,-1));tile.addView(plate,lp(48,48,0,0,0,4));
-            TextView title=text(titles[index],10,DARK,true);title.setGravity(Gravity.CENTER);title.setMaxLines(2);title.setEllipsize(android.text.TextUtils.TruncateAt.END);tile.addView(title,lp(-1,dp(28),0,0,0,0));
+            TextView title=text(titles[index],10,DARK,true);title.setGravity(Gravity.CENTER);title.setMaxLines(2);title.setEllipsize(android.text.TextUtils.TruncateAt.END);tile.addView(title,lp(-1,28,0,0,0,0));
             tile.setContentDescription(titles[index]);tile.setFocusable(true);tile.setOnClickListener(v->animateLessonTap(tile,actions[index]));
-            LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(91),1f);cp.setMargins(dp(3),0,dp(3),0);grid.addView(tile,cp);
+            LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(dp(66),dp(91));cp.setMargins(dp(3),0,dp(3),0);grid.addView(tile,cp);
         }
         horizontal.addView(grid,new HorizontalScrollView.LayoutParams(-1,-2));section.addView(horizontal,lp(-1,-2,0,0,0,12));parent.addView(section,lp(-1,-2,0,0,0,0));
     }
