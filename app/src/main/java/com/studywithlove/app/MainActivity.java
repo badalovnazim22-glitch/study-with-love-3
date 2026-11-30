@@ -66,9 +66,86 @@ import java.util.Random;
 import java.util.TimeZone;
 
 public class MainActivity extends Activity {
+    /** Lightweight illustrated home-stat artwork; no 3D renderer or external assets required. */
+    private static final class HomeStatsIllustrationView extends View {
+        private final int type;
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path path = new android.graphics.Path();
+        HomeStatsIllustrationView(Context context, int type) {
+            super(context);
+            this.type = type;
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+            setContentDescription(type == 0 ? "Иллюстрация пламени" : type == 1 ? "Иллюстрация книг" : "Иллюстрация кубка");
+        }
+        private void fill(android.graphics.Canvas c, int color) {
+            p.setStyle(android.graphics.Paint.Style.FILL); p.setColor(color);
+            p.setShader(null); p.clearShadowLayer(); c.drawPath(path,p);
+        }
+        private void rounded(android.graphics.Canvas c, float l,float t,float r,float b,float radius,int color) {
+            p.setStyle(android.graphics.Paint.Style.FILL); p.setShader(null); p.setColor(color);
+            p.clearShadowLayer(); c.drawRoundRect(l,t,r,b,radius,radius,p);
+        }
+        private void gradient(android.graphics.Canvas c, float l,float t,float r,float b,float radius,int a,int z) {
+            p.setStyle(android.graphics.Paint.Style.FILL); p.setShader(new android.graphics.LinearGradient(l,t,r,b,a,z,android.graphics.Shader.TileMode.CLAMP));
+            p.setShadowLayer(3.2f,0,2f,0x26000000); c.drawRoundRect(l,t,r,b,radius,radius,p);
+            p.setShader(null); p.clearShadowLayer();
+        }
+        @Override protected void onDraw(android.graphics.Canvas canvas) {
+            super.onDraw(canvas);
+            float sx=getWidth()/64f, sy=getHeight()/56f;
+            canvas.save(); canvas.scale(sx,sy);
+            p.setStyle(android.graphics.Paint.Style.FILL); p.setShader(null); p.clearShadowLayer();
+            p.setColor(type==0?0x22FF9B54:type==1?0x224E8EBA:0x22E8B94D);
+            canvas.drawCircle(32,28,24,p);
+            p.setColor(type==0?0x16FFB56D:type==1?0x164D8DAD:0x16D8A52B);
+            canvas.drawCircle(32,28,19,p);
+            if(type==0) drawFlame(canvas);
+            else if(type==1) drawBooks(canvas);
+            else drawTrophy(canvas);
+            canvas.restore();
+        }
+        private void drawFlame(android.graphics.Canvas c) {
+            path.reset(); path.moveTo(32,49); path.cubicTo(12,45,19,29,28,16);
+            path.cubicTo(28,25,36,24,35,8); path.cubicTo(53,25,52,43,39,49); path.close();
+            p.setShader(new android.graphics.LinearGradient(20,12,43,50,0xFFFFD36B,0xFFE94B36,android.graphics.Shader.TileMode.CLAMP));
+            p.setShadowLayer(5,0,3,0x55E95A2E); c.drawPath(path,p); p.setShader(null); p.clearShadowLayer();
+            path.reset(); path.moveTo(32,46); path.cubicTo(23,40,29,32,34,26);
+            path.cubicTo(34,33,42,34,39,42); path.cubicTo(38,45,35,47,32,46); path.close();
+            p.setShader(new android.graphics.LinearGradient(30,25,36,47,0xFFFFF2A5,0xFFFF8A35,android.graphics.Shader.TileMode.CLAMP));
+            c.drawPath(path,p); p.setShader(null);
+            p.setColor(0xFFFFE8A0); c.drawCircle(18,20,1.5f,p); c.drawCircle(47,17,1.2f,p); c.drawCircle(48,34,1f,p);
+        }
+        private void drawBooks(android.graphics.Canvas c) {
+            c.save(); c.rotate(-8,32,29);
+            gradient(c,11,34,53,47,3,0xFF526F9C,0xFF293E68);
+            gradient(c,14,20,55,34,3,0xFFCC7184,0xFF98445D);
+            gradient(c,9,8,51,22,3,0xFF6D9D82,0xFF376B59);
+            rounded(c,13,10,47,19,2,0xFFF2DFC0);
+            rounded(c,18,22,51,31,2,0xFFF4E3C8);
+            rounded(c,15,36,49,44,2,0xFFF0DEC0);
+            p.setColor(0xFFCFAD73); p.setStrokeWidth(1.3f); p.setStyle(android.graphics.Paint.Style.STROKE);
+            c.drawLine(17,13,43,13,p); c.drawLine(20,25,47,25,p); c.drawLine(16,39,45,39,p);
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            rounded(c,10,8,14,22,1,0xFF3D705B); rounded(c,12,20,17,34,1,0xFF9A4A60); rounded(c,9,34,14,47,1,0xFF354C78);
+            c.restore();
+        }
+        private void drawTrophy(android.graphics.Canvas c) {
+            p.setStyle(android.graphics.Paint.Style.STROKE); p.setStrokeWidth(4.2f); p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            p.setColor(0xFFD89B32); c.drawArc(9,16,27,37,285,155,false,p); c.drawArc(37,16,55,37,100,155,false,p);
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            path.reset(); path.moveTo(18,9); path.lineTo(46,9); path.lineTo(43,25);
+            path.cubicTo(41,34,36,37,32,37); path.cubicTo(25,37,20,32,19,24); path.close();
+            p.setShader(new android.graphics.LinearGradient(16,10,47,35,0xFFFFE995,0xFFB97819,android.graphics.Shader.TileMode.CLAMP));
+            p.setShadowLayer(4,0,2,0x44A96A18); c.drawPath(path,p); p.setShader(null); p.clearShadowLayer();
+            p.setColor(0xFFFFF0B2); c.drawRoundRect(22,12,25,27,1.5f,1.5f,p);
+            gradient(c,28,36,36,44,2,0xFFF6D77A,0xFFB87920);
+            gradient(c,21,43,43,49,3,0xFFFFDF83,0xFFB8751D);
+            p.setColor(0xFFFFF0B0); c.drawCircle(32,22,2.1f,p);
+        }
+    }
     public static volatile boolean activityVisible=false;
     private static volatile MainActivity foregroundActivity;
-    private int BG = 0xFFF5F7FB, PINK = 0xFF829BCB, PALE = 0xFFEAF0F8, DARK = 0xFF30394B, MUTED = 0xFF747C8D;
+    private int BG = 0xFFFFF9F7, PINK = 0xFFC97891, PALE = 0xFFFCEEF2, DARK = 0xFF3F3439, MUTED = 0xFF75666D;
     private int progressMonthOffset = 0;
     private LinearLayout progressCalendarHost;
     private LinearLayout root;
@@ -509,7 +586,7 @@ public class MainActivity extends Activity {
         else if ("lavender".equals(theme)) { BG=0xFFF8F7FC; PINK=0xFF8070A8; PALE=0xFFF0EDFA; DARK=0xFF292638; MUTED=0xFF858096; }
         else if ("mint".equals(theme)) { BG=0xFFF5FAF7; PINK=0xFF659B86; PALE=0xFFEAF5EF; DARK=0xFF34443D; MUTED=0xFF60786B; }
         else if ("white".equals(theme)) { BG=0xFFF7F8FA; PINK=0xFF65758B; PALE=0xFFE9EDF2; DARK=0xFF303844; MUTED=0xFF65717F; }
-        else { BG=0xFFF5F7FB; PINK=0xFF829BCB; PALE=0xFFEAF0F8; DARK=0xFF30394B; MUTED=0xFF747C8D; }
+        else { BG=0xFFFFF9F7; PINK=0xFFC97891; PALE=0xFFFCEEF2; DARK=0xFF3F3439; MUTED=0xFF75666D; }
         if (getWindow()!=null) { getWindow().setStatusBarColor(BG); getWindow().setNavigationBarColor(BG); }
     }
 
@@ -1408,7 +1485,6 @@ public class MainActivity extends Activity {
             else if(darkMode){BG=0xFF17151D;PINK=0xFFE39AB5;PALE=0xFF302735;DARK=0xFFF4EAF0;MUTED=0xFFC8BDC8;}
             else{BG=0xFFFFF9F7;PINK=0xFFC97891;PALE=0xFFFCEEF2;DARK=0xFF3F3439;MUTED=0xFF75666D;}
         }
-        else if ("pink".equals(theme)) { BG=0xFFF5F7FB; PINK=0xFF829BCB; PALE=0xFFEAF0F8; DARK=0xFF30394B; MUTED=0xFF747C8D; }
         else if ("night".equals(theme)) { BG=0xFF17151D; PINK=0xFFE39AB5; PALE=0xFF302735; DARK=0xFFF4EAF0; MUTED=0xFFC8BDC8; }
         else if ("lavender".equals(theme)) { BG=0xFFF8F7FC; PINK=0xFF8070A8; PALE=0xFFF0EDFA; DARK=0xFF292638; MUTED=0xFF858096; }
         else if ("mint".equals(theme)) { BG=0xFFF5FAF7; PINK=0xFF659B86; PALE=0xFFEAF5EF; DARK=0xFF34443D; MUTED=0xFF60786B; }
@@ -1470,21 +1546,32 @@ public class MainActivity extends Activity {
         addText(moodCard, "КАК ТЫ СЕБЯ ЧУВСТВУЕШЬ?", 11, isDarkAppearance()?0xFFC5B9F0:0xFF7776B8, true);
         TextView hint = text("Выбери настроение — подскажу, с чего начать.", 12, MUTED, false);
         moodCard.addView(hint, lp(-1, -2, 0, 2, 0, 7));
-        String[] names = {"Устал", "Спокойно", "Нормально", "Хорошо", "Полон сил"};
-        String[] hints = {"Начни с короткой сессии на 5 минут.", "Можно спокойно повторить знакомую тему.", "Выбери одну небольшую задачу.", "Хороший момент для новой темы.", "Попробуй сложную задачу или длинную сессию."};
+        String[] faces = {"😴", "😌", "🙂", "😊", "⚡"};
+        String[] names = {"Усталость", "Спокойно", "Нормально", "Радостно", "Много энергии"};
+        String[] hints = {"Предлагаю короткую сессию на 5 минут.", "Можно спокойно повторить знакомую тему.", "Выбери одну небольшую задачу.", "Хороший момент для новой темы.", "Попробуй сложную задачу или длинную сессию."};
         String today = todayKey();
         String selected = prefs.getString("daily_mood_date", "").equals(today) ? prefs.getString("daily_mood", "") : "";
         if (!selected.isEmpty()) return;
         LinearLayout choices = new LinearLayout(this);
         choices.setOrientation(LinearLayout.HORIZONTAL);
-        for (int i = 0; i < names.length; i++) {
+        for (int i = 0; i < faces.length; i++) {
             final int index = i;
-            TextView option = text(names[i], 10, MUTED, false);
+            LinearLayout option = new LinearLayout(this);
+            option.setOrientation(LinearLayout.VERTICAL);
             option.setGravity(Gravity.CENTER);
-            option.setSingleLine(true);
-            option.setPadding(dp(3), 0, dp(3), 0);
-            option.setBackground(shape(isDarkAppearance()?0xFF343849:0xFFEFF2F8, 11, 0));
+            option.setPadding(dp(2), dp(4), dp(2), dp(4));
+            boolean active = selected.equals(String.valueOf(i));
+            option.setBackground(shape(active ? (isDarkAppearance()?0xFF34324B:0xFFECEBFA) : 0x00FFFFFF, 14, active ? (isDarkAppearance()?0xFF9D91D4:0xFFAAA2DA) : 0));
+            TextView face = text(faces[i], 22, DARK, false);
+            face.setGravity(Gravity.CENTER);
+            option.addView(face, lp(-1, 32, 0, 0, 0, 1));
+            TextView label = text(names[i], 10, active ? (isDarkAppearance()?0xFFD7CFF8:0xFF7776B8) : MUTED, active);
+            label.setGravity(Gravity.CENTER);
+            label.setMaxLines(1);
+            option.addView(label, lp(-1, 20, 0, 0, 0, 0));
+            option.setContentDescription(names[i] + ". " + hints[i]);
             option.setFocusable(true);
+            choices.addView(option, new LinearLayout.LayoutParams(0, dp(56), 1f));
             option.setOnClickListener(v -> {
                 String moodDate = todayKey();
                 String entryId = prefs.getString("daily_mood_entry_" + moodDate, "");
@@ -1497,15 +1584,11 @@ public class MainActivity extends Activity {
                     .putString("diary_" + entryId, diaryText).putString("diary_tag_" + entryId, "Самочувствие")
                     .putStringSet("diary_ids", ids).apply();
                 showHome();
-                showAppMessage("Настроение сохранено в дневнике");
+                showAppMessage("Настроение сохранено в дневнике ♡");
             });
-            LinearLayout.LayoutParams optionLp = new LinearLayout.LayoutParams(0, dp(34), 1f);
-            optionLp.setMargins(dp(2), 0, dp(2), 0);
-            choices.addView(option, optionLp);
         }
-        moodCard.addView(choices, lp(-1, 36, 0, 0, 0, 0));
+        moodCard.addView(choices, lp(-1, 58, 0, 0, 0, 0));
         host.addView(moodCard, lp(-1, -2, 0, 0, 0, 12));
-        moodCard.setTag("home_mood");
     }
 
     private android.graphics.drawable.Drawable homePanel(int tint, int radius, float tintStrength) {
@@ -1523,14 +1606,15 @@ public class MainActivity extends Activity {
         StudyWidgetProvider.updateAll(this);
         String displayName = prefs.getString("display_name", "Друг");
         int hourNow = Calendar.getInstance(AppTime.zone()).get(Calendar.HOUR_OF_DAY);
-        String greetingTitle = hourNow < 12 ? "Доброе утро, " + displayName : hourNow < 18 ? "Добрый день, " + displayName : "Как прошёл день, " + displayName + "?";
+        String avatar = prefs.getString("onboarding_avatar", "");
+        String greetingTitle = (!prefs.getBoolean("mascot_enabled",true)||avatar.isEmpty() ? "" : avatar + "  ") + (hourNow < 12 ? "Доброе утро, " + displayName : hourNow < 18 ? "Добрый день, " + displayName : "Как прошёл день, " + displayName + "?");
         String lastStudy = prefs.getString("last_study_date", "");
         boolean returningAfterGap = !lastStudy.isEmpty() && !todayKey().equals(lastStudy) && !isYesterday(lastStudy);
         int dailyGoal = prefs.getInt("daily_goal_minutes", 15);
         int dailyDone = prefs.getInt("focus_minutes_" + todayKey(), 0);
         int remaining = Math.max(0, dailyGoal - dailyDone);
-        String homeSubtitle = returningAfterGap ? "Рады видеть тебя снова · до цели " + remaining + " мин."
-                : (currentStreak() > 0 ? "Серия " + currentStreak() + " " + dayWord(currentStreak()) : "Начни новую серию сегодня") + " · до цели " + remaining + " мин.";
+        String homeSubtitle = returningAfterGap ? "Рада тебя видеть. Давай начнём с малого. · До цели " + remaining + " мин."
+                : (currentStreak() > 0 ? "🔥 Серия: " + currentStreak() + " " + dayWord(currentStreak()) : "Начни новую серию сегодня") + " · Осталось " + remaining + " мин. до цели дня";
         base(greetingTitle, homeSubtitle);
 
         int totalTopics = 0, completedTopics = 0;
@@ -1583,25 +1667,25 @@ public class MainActivity extends Activity {
         // Refined progress panel: concise hierarchy and less vertical waste.
         LinearLayout continueCard = card();
         continueCard.setPadding(dp(17), dp(15), dp(17), dp(15));
-        continueCard.setBackground(homePanel(0xFF829BCB, 22, isDarkAppearance() ? 0.13f : 0.065f));
+        continueCard.setBackground(homePanel(0xFF9D91D4, 22, isDarkAppearance() ? 0.13f : 0.075f));
         continueCard.setElevation(0f);
-        TextView progressCaption=text("ОБЩИЙ ПРОГРЕСС",10,0xFF718DBA,true);
+        TextView progressCaption=text("ТВОЙ ПРОГРЕСС",11,0xFF8D82C2,true);
         continueCard.addView(progressCaption,lp(-1,-2,0,0,0,4));
-        TextView encouragement=text("Твой учебный план",18,DARK,true);
+        TextView encouragement=text("Каждый урок приближает к цели",19,DARK,true);
         encouragement.setMaxLines(2);
         encouragement.setLineSpacing(dp(1),1.0f);
         continueCard.addView(encouragement,lp(-1,-2,0,0,0,8));
         LinearLayout overallHead = new LinearLayout(this);
         overallHead.setGravity(Gravity.CENTER_VERTICAL);
-        overallHead.addView(text("Пройдено тем", 12, DARK, true),
+        overallHead.addView(text("Учебный план", 13, DARK, true),
                 new LinearLayout.LayoutParams(0, dp(22), 1f));
-        overallHead.addView(text(overall + "%", 19, 0xFF718DBA, true));
+        overallHead.addView(text(overall + "%", 19, 0xFF8275B8, true));
         continueCard.addView(overallHead, lp(-1, 25, 0, 0, 0, 3));
         ProgressBar overallBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         overallBar.setMax(100);
         overallBar.setProgress(overall);
         if (Build.VERSION.SDK_INT >= 21) {
-            overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF819CC8));
+            overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF9184C9));
             overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
         }
         continueCard.addView(overallBar, lp(-1, 6, 0, 0, 0, 5));
@@ -1610,37 +1694,64 @@ public class MainActivity extends Activity {
         root.addView(continueCard, lp(-1, -2, 0, 1, 0, 6));
 
         addDailyMoodCard(root);
+        if(root.getChildCount()>0)root.getChildAt(root.getChildCount()-1).setTag("home_mood");
 
-        // Compact editorial statistics: one number, one label, no decorative illustrations.
+        // Three balanced stat cards: crisp custom artwork, large value, short label.
         LinearLayout homeStats = new LinearLayout(this);
         homeStats.setOrientation(LinearLayout.HORIZONTAL);
         homeStats.setGravity(Gravity.CENTER_VERTICAL);
         int[] statValues = {streak, done, prefs.getInt("longest_streak", streak)};
         String[] statLabels = {"дней подряд", "уроков", "личный рекорд"};
-        int[] statAccents = {0xFF7399C8, 0xFF9587C9, 0xFF6F9FAD};
         for (int statIndex = 0; statIndex < statValues.length; statIndex++) {
             LinearLayout statCard = new LinearLayout(this);
-            statCard.setOrientation(LinearLayout.VERTICAL);
+            statCard.setOrientation(LinearLayout.HORIZONTAL);
             statCard.setGravity(Gravity.CENTER_VERTICAL);
-            statCard.setPadding(dp(11), dp(10), dp(8), dp(9));
-            statCard.setBackground(homePanel(statAccents[statIndex], 17, isDarkAppearance() ? 0.16f : 0.055f));
+            statCard.setPadding(dp(6), dp(6), dp(4), dp(6));
+            int[][] lightSurfaces = {
+                    {0xFFF4F7FF, 0xFFE8EFFB},
+                    {0xFFF8F5FF, 0xFFEEE9FA},
+                    {0xFFF3F8FC, 0xFFE7F0F7}
+            };
+            int[][] darkSurfaces = {
+                    {0xFF343F55, 0xFF293448},
+                    {0xFF403A55, 0xFF302B43},
+                    {0xFF344653, 0xFF293A47}
+            };
+            int[] surface = isDarkAppearance() ? darkSurfaces[statIndex] : lightSurfaces[statIndex];
+            GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{surface[0], surface[1]});
+            glass.setCornerRadius(dp(17));
+            statCard.setBackground(glass);
             statCard.setElevation(0f);
-            TextView statValue = text(String.valueOf(statValues[statIndex]), 23,
-                    isDarkAppearance() ? 0xFFF4F2FA : 0xFF30394B, true);
+
+            HomeStatsIllustrationView illustration = new HomeStatsIllustrationView(this, statIndex);
+            statCard.addView(illustration, lp(42, 46, 0, 0, 3, 0));
+
+            LinearLayout statWords = new LinearLayout(this);
+            statWords.setOrientation(LinearLayout.VERTICAL);
+            statWords.setGravity(Gravity.CENTER_VERTICAL);
+            TextView statValue = text(String.valueOf(statValues[statIndex]), 21, isDarkAppearance() ? 0xFFF7F5FF : 0xFF30364A, true);
             statValue.setIncludeFontPadding(false);
             statValue.setSingleLine(true);
-            statCard.addView(statValue, lp(-1, -2, 0, 0, 0, 3));
-            TextView statLabel = text(statLabels[statIndex], 10,
-                    isDarkAppearance() ? 0xFFBEBBCB : 0xFF747C8D, false);
+            statWords.addView(statValue, lp(-1, -2, 0, 0, 0, 2));
+            TextView statLabel = text(statLabels[statIndex], 9, isDarkAppearance() ? 0xFFD0CBE0 : 0xFF77758A, true);
+            statLabel.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            statLabel.setMaxLines(2);
             statLabel.setIncludeFontPadding(false);
-            statLabel.setMaxLines(1);
+            statLabel.setLineSpacing(0, 0.98f);
             statLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            statCard.addView(statLabel, lp(-1, -2, 0, 0, 0, 0));
-            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(66), 1f);
+            statWords.addView(statLabel, lp(-1, -2, 0, 0, 0, 0));
+            statCard.addView(statWords, new LinearLayout.LayoutParams(0, -1, 1f));
+
+            statCard.setAlpha(0f);
+            statCard.setTranslationY(dp(4));
+            statCard.postDelayed(() -> statCard.animate().alpha(1f).translationY(0f).setDuration(200)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start(), statIndex * 40L);
+            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(82), 1f);
             statLp.setMargins(dp(3), 0, dp(3), 0);
             homeStats.addView(statCard, statLp);
         }
-        root.addView(homeStats, lp(-1, -2, 0, 0, 0, 8));
+        root.addView(homeStats, lp(-1, -2, 0, 0, 0, 7));
         homeStats.setTag("home_stats");
 
         // Weekly activity: one clear goal line, compact progress track and seven day markers.
@@ -1648,12 +1759,12 @@ public class MainActivity extends Activity {
         int weeklyDone = weeklyMinutesLast7Days();
         int weeklyPercent = weeklyGoal <= 0 ? 0 : Math.min(100, weeklyDone * 100 / weeklyGoal);
         LinearLayout weeklyCard = card();
-        weeklyCard.setBackground(homePanel(0xFF9B91CF, 20, isDarkAppearance() ? 0.12f : 0.055f));
+        weeklyCard.setBackground(homePanel(0xFF9D91D4, 21, isDarkAppearance() ? 0.12f : 0.07f));
         weeklyCard.setElevation(0f);
         weeklyCard.setPadding(dp(14), dp(9), dp(14), dp(7));
         LinearLayout weeklyHead = new LinearLayout(this);
         weeklyHead.setGravity(Gravity.CENTER_VERTICAL);
-        weeklyHead.addView(text("НЕДЕЛЬНАЯ ЦЕЛЬ", 11, 0xFF718DBA, true),
+        weeklyHead.addView(text("НЕДЕЛЬНАЯ ЦЕЛЬ", 11, 0xFF8D82C2, true),
                 new LinearLayout.LayoutParams(0, dp(20), 1f));
         weeklyHead.addView(text(weeklyPercent + "%", 13, 0xFF8275B8, true));
         weeklyCard.addView(weeklyHead, lp(-1, 18, 0, 0, 0, 1));
@@ -1706,14 +1817,14 @@ public class MainActivity extends Activity {
         aiCard.setOrientation(LinearLayout.HORIZONTAL);
         aiCard.setGravity(Gravity.CENTER_VERTICAL);
         aiCard.setPadding(dp(14), dp(10), dp(14), dp(10));
-        aiCard.setBackground(homePanel(0xFF829BCB, 18, isDarkAppearance() ? 0.15f : 0.075f));
-        TextView aiIcon = text("AI", 15, isDarkAppearance()?0xFFC5D2EE:0xFF6F89B7, true);
+        aiCard.setBackground(homePanel(0xFFB9A5E8, 20, isDarkAppearance() ? 0.18f : 0.11f));
+        TextView aiIcon = text("✧", 28, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true);
         aiIcon.setGravity(Gravity.CENTER);
         aiCard.addView(aiIcon, lp(42, 44, 0, 0, 10, 0));
         LinearLayout aiWords = new LinearLayout(this);
         aiWords.setOrientation(LinearLayout.VERTICAL);
-        addText(aiWords, "Помощь с учёбой", 14, DARK, true);
-        addText(aiWords, "Объяснения и разбор задач", 11, MUTED, false);
+        addText(aiWords, "Есть вопросы по теме?", 15, DARK, true);
+        addText(aiWords, "Спроси ИИ-помощника", 12, MUTED, false);
         aiCard.addView(aiWords, new LinearLayout.LayoutParams(0, -2, 1f));
         aiCard.addView(text("›", 27, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true));
         aiCard.setOnClickListener(v -> launchAiTutor());
@@ -1729,14 +1840,14 @@ public class MainActivity extends Activity {
         reminder.setBackground(homePanel(0xFF8F91CF, 15, isDarkAppearance() ? 0.12f : 0.065f));
         LinearLayout reminderWords = new LinearLayout(this);
         reminderWords.setOrientation(LinearLayout.VERTICAL);
-        addText(reminderWords, "НАПОМИНАНИЯ", 9, isDarkAppearance()?0xFFC5D2EE:0xFF6F89B7, true);
-        addText(reminderWords, reminderSummary(), 11, DARK, false);
+        addText(reminderWords, "НАПОМИНАНИЯ", 8, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true);
+        addText(reminderWords, reminderSummary(), 9, DARK, false);
         reminder.addView(reminderWords, new LinearLayout.LayoutParams(0, -2, 1f));
         reminder.addView(text("›", 19, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true), lp(20, 24, 2, 0, 0, 0));
         reminder.setOnClickListener(v -> showReminderSettings());
-        root.addView(reminder, lp(-1, dp(38), 0, 2, 0, 1));reminder.setTag("home_reminders");
+        root.addView(reminder, lp(-1, dp(30), 0, 2, 0, 1));reminder.setTag("home_reminders");
 
-        TextView made = text("Твой ритм. Твой прогресс.", 10, MUTED, false);
+        TextView made = text("Сделано с любовью ♡", 11, DARK, false);
         made.setGravity(Gravity.CENTER);
         root.addView(made, lp(-1, 24, 0, 2, 0, 0));
         reorderHomeBlocks();
@@ -1746,12 +1857,10 @@ public class MainActivity extends Activity {
 
     private void addHomeFeatureGrid(LinearLayout parent){
         String[] titles={"Мой цветочек","Атмосфера","Планировщик","Достижения","Напарник","Викторина"};
-        String[] details={"Твой рост и успехи","Пространство для фокуса","Планы и задачи","Твои результаты","Учёба вместе","Проверь знания"};
-        int[] iconColors={0xFF8D82C8,0xFF6F91BD,0xFF719CC1,0xFFB18ABF,0xFF7797B4,0xFF8D82C8};
+        String[] details={"Расти вместе с успехами","Настройся на учёбу","Планируй свой день","Отмечай свои победы","Учитесь вместе","Проверь свои знания"};
+        String[] symbols={"✿","☾","▦","✧","♡","❖"};
+        int[] iconColors={0xFFB477D1,0xFF8B79D8,0xFF688FD1,0xFFD5A34D,0xFF7B9BCB,0xFF9A82D4};
         Runnable[] actions={this::showFlower,this::showAtmosphere,this::showPlanner,this::showAchievements,this::showStudyBuddy,this::showQuizHub};
-        TextView sectionTitle=text("ТВОИ ИНСТРУМЕНТЫ",10,isDarkAppearance()?0xFFB9B6C8:0xFF7B8292,true);
-        sectionTitle.setLetterSpacing(0.08f);
-        parent.addView(sectionTitle,lp(-1,18,dp(4),0,0,4));
         LinearLayout grid=new LinearLayout(this);grid.setOrientation(LinearLayout.VERTICAL);
         grid.setClipChildren(false);grid.setClipToPadding(false);
         for(int rowIndex=0;rowIndex<3;rowIndex++){
@@ -1760,35 +1869,42 @@ public class MainActivity extends Activity {
             for(int col=0;col<2;col++){
                 final int index=rowIndex*2+col;
                 LinearLayout tile=card();tile.setOrientation(LinearLayout.HORIZONTAL);tile.setGravity(Gravity.CENTER_VERTICAL);
-                tile.setPadding(dp(10),dp(9),dp(8),dp(9));
-                tile.setBackground(homePanel(iconColors[index],17,isDarkAppearance()?0.14f:0.045f));
+                tile.setPadding(dp(7),dp(7),dp(7),dp(7));
+                tile.setBackground(homePanel(iconColors[index],20,isDarkAppearance()?0.16f:0.075f));
                 tile.setElevation(0f);
                 FrameLayout iconPlate=new FrameLayout(this);
-                iconPlate.setBackground(shape(isDarkAppearance()?0xFF3B4053:blendColors(iconColors[index],0xFFFFFFFF,0.87f),12,0));
-                TextView iconGlyph=text(new String[]{"01","02","03","04","05","06"}[index],20,
-                        isDarkAppearance()?0xFFC8C5E6:iconColors[index],true);
-                iconGlyph.setGravity(Gravity.CENTER);
-                iconPlate.addView(iconGlyph,new FrameLayout.LayoutParams(-1,-1));
+                GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                        new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.18f),blendColors(iconColors[index],0xFF554477,0.10f)});
+                iconBg.setShape(GradientDrawable.RECTANGLE);
+                iconPlate.setBackground(iconBg);
+                iconBg.setCornerRadius(dp(14));
+                iconPlate.setBackground(iconBg);
+                HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index,iconColors[index]);
+                iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
                 iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                tile.addView(iconPlate,lp(38,38,0,0,9,0));
+                tile.addView(iconPlate,lp(48,48,0,0,9,0));
                 LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);
                 words.setGravity(Gravity.CENTER_VERTICAL);
                 TextView title=text(titles[index],12,DARK,true);
-                title.setMaxLines(1);title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                title.setMaxLines(2);
+                title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                title.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+                title.setLineSpacing(0,0.98f);
                 words.addView(title,lp(-1,-2,0,0,0,3));
-                TextView subtitle=text(details[index],10,MUTED,false);
-                subtitle.setMaxLines(1);subtitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                TextView subtitle=text(details[index],9,MUTED,false);
+                subtitle.setMaxLines(2);subtitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+
                 words.addView(subtitle,lp(-1,-2,0,0,0,0));
                 tile.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
                 tile.setContentDescription(titles[index]+". "+details[index]);
                 tile.setFocusable(true);tile.setOnClickListener(v->animateLessonTap(tile,actions[index]));
-                LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(72),1f);
+                LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(92),1f);
                 cardLp.setMargins(dp(3),dp(3),dp(3),dp(3));
                 row.addView(tile,cardLp);
             }
-            grid.addView(row,new LinearLayout.LayoutParams(-1,dp(78)));
+            grid.addView(row,new LinearLayout.LayoutParams(-1,dp(98)));
         }
-        parent.addView(grid,lp(-1,-2,0,0,0,12));grid.setTag("home_emotions");
+        parent.addView(grid,lp(-1,-2,0,0,0,16));grid.setTag("home_emotions");
     }
 
     private int homeFeatureAccent(){
@@ -1805,8 +1921,63 @@ public class MainActivity extends Activity {
         }
     }
 
+    private class HomeFeatureArtView extends View{
+        private final android.graphics.Paint paint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final int kind,accent;
+        HomeFeatureArtView(Context context,int kind,int accent){super(context);this.kind=kind;this.accent=accent;setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
+        private void fill(android.graphics.Canvas c,int color){paint.setStyle(android.graphics.Paint.Style.FILL);paint.setColor(color);paint.setShader(null);paint.setShadowLayer(0,0,0,0);}
+        private void gradient(android.graphics.Canvas c,int a,int b,float top,float bottom){paint.setStyle(android.graphics.Paint.Style.FILL);paint.setShader(new android.graphics.LinearGradient(0,top,getWidth(),bottom,a,b,android.graphics.Shader.TileMode.CLAMP));paint.setShadowLayer(dp(3),0,dp(2),0x26000000);}
+        private void stroke(int color,float width){paint.setShader(null);paint.setStyle(android.graphics.Paint.Style.STROKE);paint.setStrokeWidth(width);paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);paint.setColor(color);paint.setShadowLayer(0,0,0,0);}
+        @Override protected void onDraw(android.graphics.Canvas canvas){
+            super.onDraw(canvas);float w=getWidth(),h=getHeight();if(w<=0||h<=0)return;
+            int light=blendColors(accent,0xFFFFFFFF,0.34f),deep=blendColors(accent,0xFF29213F,0.30f);
+            paint.setShader(new android.graphics.RadialGradient(w*.48f,h*.48f,w*.52f,new int[]{blendColors(accent,0xFFFFFFFF,0.76f),blendColors(accent,0xFFFFFFFF,0.91f),0x00FFFFFF},null,android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawCircle(w*.49f,h*.49f,w*.48f,paint);paint.setShader(null);
+            canvas.save();canvas.translate(w*.5f,h*.5f);canvas.scale(w/66f,h/72f);
+            if(kind==0){
+                stroke(deep,2.4f);android.graphics.Path stem=new android.graphics.Path();stem.moveTo(0,24);stem.cubicTo(-3,35,4,44,0,55);canvas.drawPath(stem,paint);
+                fill(canvas,blendColors(accent,0xFF6FAD82,0.35f));android.graphics.Path leaf=new android.graphics.Path();leaf.moveTo(-1,42);leaf.cubicTo(-20,28,-24,43,-3,48);leaf.close();canvas.drawPath(leaf,paint);
+                fill(canvas,blendColors(accent,0xFF6FAD82,0.20f));leaf.reset();leaf.moveTo(1,49);leaf.cubicTo(18,34,25,47,3,55);leaf.close();canvas.drawPath(leaf,paint);
+                for(int i=0;i<6;i++){canvas.save();canvas.rotate(i*60);gradient(canvas,0xFFFFFFFF,light,-24,8);canvas.drawOval(-5,-27,5,-10,paint);canvas.restore();}
+                fill(canvas,deep);canvas.drawCircle(0,-18,5,paint);fill(canvas,0xFFFFE6A8);canvas.drawCircle(-1,-19,2.1f,paint);
+            }else if(kind==1){
+                stroke(blendColors(accent,0xFFFFFFFF,0.12f),2.8f);
+                for(int i=0;i<3;i++)canvas.drawArc(-23-i*5,-20-i*5,23+i*5,20+i*5,-52,104,false,paint);
+                fill(canvas,blendColors(accent,0xFFFFFFFF,0.25f));canvas.drawCircle(0,0,10,paint);
+                fill(canvas,light);canvas.drawCircle(0,0,5,paint);
+                fill(canvas,0xBFFFFFFF);canvas.drawCircle(-17,-22,2.3f,paint);canvas.drawCircle(21,19,1.8f,paint);
+                stroke(deep,2.2f);canvas.drawArc(-10,-9,10,9,200,140,false,paint);
+            }else if(kind==2){
+                gradient(canvas,0xFFFFFFFF,light,-29,31);canvas.drawRoundRect(-23,-29,23,29,7,7,paint);
+                fill(canvas,deep);canvas.drawRoundRect(-23,-29,23,-17,7,7,paint);
+                fill(canvas,0xFFFFFFFF);for(int i=0;i<3;i++)for(int j=0;j<3;j++)canvas.drawRoundRect(-15+j*11,-10+i*11,-11+j*11,-6+i*11,1.5f,1.5f,paint);
+                stroke(accent,2.5f);android.graphics.Path check=new android.graphics.Path();check.moveTo(-3,7);check.lineTo(1,11);check.lineTo(9,2);canvas.drawPath(check,paint);
+                fill(canvas,blendColors(accent,0xFFFFFFFF,0.48f));canvas.drawCircle(19,-25,4,paint);
+            }else if(kind==3){
+                gradient(canvas,0xFFFFFFFF,deep,-24,27);android.graphics.Path cup=new android.graphics.Path();cup.moveTo(-17,-22);cup.lineTo(17,-22);cup.lineTo(13,1);cup.quadTo(0,17,-13,1);cup.close();canvas.drawPath(cup,paint);
+                stroke(accent,3);canvas.drawArc(-27,-21,-10,5,265,190,false,paint);canvas.drawArc(10,-21,27,5,85,190,false,paint);
+                fill(canvas,light);canvas.drawRoundRect(-3,12,3,22,2,2,paint);canvas.drawRoundRect(-13,22,13,27,3,3,paint);
+                fill(canvas,0xFFFFE7A8);android.graphics.Path star=new android.graphics.Path();for(int i=0;i<10;i++){double angle=-Math.PI/2+i*Math.PI/5;float r=i%2==0?7:3;float x=(float)Math.cos(angle)*r,y=(float)Math.sin(angle)*r-7;if(i==0)star.moveTo(x,y);else star.lineTo(x,y);}star.close();canvas.drawPath(star,paint);
+            }else if(kind==4){
+                fill(canvas,blendColors(accent,0xFFFFFFFF,0.25f));canvas.drawCircle(-10,-13,12,paint);fill(canvas,deep);canvas.drawCircle(11,-11,11,paint);
+                gradient(canvas,light,deep,-2,31);canvas.drawOval(-29,0,7,31,paint);gradient(canvas,0xFFFFFFFF,light,-2,31);canvas.drawOval(-5,2,29,31,paint);
+                fill(canvas,0xBFFFFFFF);canvas.drawCircle(-14,-17,3,paint);canvas.drawCircle(8,-15,2.5f,paint);
+                stroke(accent,2);canvas.drawArc(-8,-4,9,12,20,140,false,paint);
+            }else{
+                gradient(canvas,0xFFFFFFFF,light,-28,29);canvas.drawRoundRect(-23,-29,23,29,6,6,paint);
+                fill(canvas,deep);canvas.drawRoundRect(-23,-29,23,-20,6,6,paint);
+                fill(canvas,0xFFFFE6A8);canvas.drawCircle(0,-24,2,paint);
+                stroke(accent,3);canvas.drawCircle(0,1,13,paint);
+                fill(canvas,accent);canvas.drawCircle(0,-7,2.2f,paint);
+                stroke(deep,2.8f);canvas.drawArc(-7,-5,7,9,190,160,false,paint);
+                fill(canvas,blendColors(accent,0xFFFFFFFF,0.55f));canvas.drawCircle(17,-25,4,paint);
+            }
+            canvas.restore();
+        }
+    }
+
     private void reorderHomeBlocks(){
-        if(root==null)return;String[] defaults={"stats","weekly","ai","emotions","mood","planner","reminders"};String saved=prefs.getString("home_block_order","stats,weekly,ai,emotions,mood,planner,reminders");List<String> order=new ArrayList<>();for(String key:saved.split(","))if(java.util.Arrays.asList(defaults).contains(key)&&!order.contains(key))order.add(key);for(String key:defaults)if(!order.contains(key))order.add(key);order.remove("reminders");order.add("reminders");Map<String,List<View>> groups=new LinkedHashMap<>();for(String key:defaults)groups.put(key,new ArrayList<View>());int first=-1;for(int i=0;i<root.getChildCount();i++){Object tag=root.getChildAt(i).getTag();if(tag instanceof String&&((String)tag).startsWith("home_")){String key=((String)tag).substring(5);if(groups.containsKey(key)){if(first<0)first=i;groups.get(key).add(root.getChildAt(i));}}}if(first<0)return;for(List<View> group:groups.values())for(View v:group)root.removeView(v);int at=Math.min(first,root.getChildCount());for(String key:order)for(View v:groups.get(key))root.addView(v,at++);
+        if(root==null)return;String[] defaults={"mood","stats","weekly","ai","emotions","planner","reminders"};String saved=prefs.getString("home_block_order","mood,stats,weekly,ai,emotions,planner,reminders");List<String> order=new ArrayList<>();for(String key:saved.split(","))if(java.util.Arrays.asList(defaults).contains(key)&&!order.contains(key))order.add(key);for(String key:defaults)if(!order.contains(key))order.add(key);order.remove("reminders");order.add("reminders");Map<String,List<View>> groups=new LinkedHashMap<>();for(String key:defaults)groups.put(key,new ArrayList<View>());int first=-1;for(int i=0;i<root.getChildCount();i++){Object tag=root.getChildAt(i).getTag();if(tag instanceof String&&((String)tag).startsWith("home_")){String key=((String)tag).substring(5);if(groups.containsKey(key)){if(first<0)first=i;groups.get(key).add(root.getChildAt(i));}}}if(first<0)return;for(List<View> group:groups.values())for(View v:group)root.removeView(v);int at=Math.min(first,root.getChildCount());for(String key:order)for(View v:groups.get(key))root.addView(v,at++);
     }
     private void showHomeBlockOrderDialog(){
         final String[] keys={"mood","stats","weekly","ai","emotions","planner","reminders"};
