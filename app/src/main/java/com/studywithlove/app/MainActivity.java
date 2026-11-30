@@ -2186,9 +2186,9 @@ public class MainActivity extends Activity {
     private void showEnglishReview(){
         stopQuizTimer();quizActive=false;currentScreen="english_review";base("Повторение слов","Интервальное повторение помогает запоминать надолго");
         java.util.Set<String> saved=prefs.getStringSet("english_review_words",new java.util.HashSet<>());
-        java.util.List<String> words=new java.util.ArrayList<>(saved);
+        java.util.List<String> allWords=new java.util.ArrayList<>(saved);
         long now=System.currentTimeMillis();
-        words.sort((left,right)->{
+        allWords.sort((left,right)->{
             String[] a=left.split(java.util.regex.Pattern.quote("|||"),2);
             String[] b=right.split(java.util.regex.Pattern.quote("|||"),2);
             int priority=Integer.compare(b.length==2?englishReviewErrorCount(b[0]):0,a.length==2?englishReviewErrorCount(a[0]):0);
@@ -2200,12 +2200,20 @@ public class MainActivity extends Activity {
             return Long.compare(ad,bd);
         });
         int dueCount=0;
-        for(String encoded:words){
+        java.util.List<String> dueWords=new java.util.ArrayList<>();
+        for(String encoded:allWords){
             String[] pair=encoded.split(java.util.regex.Pattern.quote("|||"),2);
-            if(pair.length==2&&prefs.getLong(englishReviewDueKey(pair[0]),0L)<=now)dueCount++;
+            if(pair.length==2&&prefs.getLong(englishReviewDueKey(pair[0]),0L)<=now){dueCount++;dueWords.add(encoded);}
         }
-        addText(root,"К ПОВТОРЕНИЮ · "+words.size()+"     СЕГОДНЯ · "+dueCount,12,PINK,true);
-        if(words.isEmpty()){
+        boolean showAll=prefs.getBoolean("english_review_show_all",false);
+        java.util.List<String> words=showAll?allWords:dueWords;
+        addText(root,"К ПОВТОРЕНИЮ · "+allWords.size()+"     СЕГОДНЯ · "+dueCount,12,PINK,true);
+        if(!allWords.isEmpty()){
+            Button filter=button(showAll?"Показывать только на сегодня":"Показать все слова · "+allWords.size(),false);
+            filter.setOnClickListener(v->{prefs.edit().putBoolean("english_review_show_all",!showAll).apply();showEnglishReview();});
+            root.addView(filter,lp(-1,38,0,5,0,8));
+        }
+        if(allWords.isEmpty()){
             LinearLayout empty=card();
             empty.setOrientation(LinearLayout.VERTICAL);
             empty.setGravity(Gravity.CENTER);
@@ -2219,6 +2227,17 @@ public class MainActivity extends Activity {
             Button start=button("Начать тренировку",false);
             start.setOnClickListener(v->showEnglishQuiz());
             empty.addView(start,lp(-1,42,0,12,0,0));
+            root.addView(empty,lp(-1,-2,0,10,0,8));
+        }else if(words.isEmpty()){
+            LinearLayout empty=card();
+            empty.setOrientation(LinearLayout.VERTICAL);
+            empty.setGravity(Gravity.CENTER);
+            empty.setPadding(dp(18),dp(20),dp(18),dp(18));
+            addText(empty,"На сегодня всё!",16,DARK,true);
+            addText(empty,"Новых слов для повторения пока нет. Можно вернуться, когда наступит следующий срок, или посмотреть весь список.",12,MUTED,false);
+            Button all=button("Посмотреть все слова",false);
+            all.setOnClickListener(v->{prefs.edit().putBoolean("english_review_show_all",true).apply();showEnglishReview();});
+            empty.addView(all,lp(-1,42,0,12,0,0));
             root.addView(empty,lp(-1,-2,0,10,0,8));
         }
         for(String encoded:words){
