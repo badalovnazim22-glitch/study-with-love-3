@@ -74,12 +74,12 @@ public final class HomeStats3DView extends TextureView implements Choreographer.
             UiHelper uiHelper = new UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK);
             uiHelper.setOpaque(false);
             modelViewer = new ModelViewer(this, Engine.create(), uiHelper, null);
-            modelViewer.view.setBlendMode(com.google.android.filament.View.BlendMode.TRANSLUCENT);
-            Renderer.ClearOptions clearOptions = modelViewer.renderer.getClearOptions();
+            modelViewer.getView().setBlendMode(com.google.android.filament.View.BlendMode.TRANSLUCENT);
+            Renderer.ClearOptions clearOptions = modelViewer.getRenderer().getClearOptions();
             clearOptions.clear = true;
             clearOptions.discard = true;
-            modelViewer.renderer.setClearOptions(clearOptions);
-            modelViewer.scene.setSkybox(null);
+            modelViewer.getRenderer().setClearOptions(clearOptions);
+            modelViewer.getScene().setSkybox(null);
 
             try (InputStream input = getResources().openRawResource(modelResource);
                  ByteArrayOutputStream output = new ByteArrayOutputStream()) {
