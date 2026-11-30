@@ -113,24 +113,10 @@ public final class AppUpdater {
         },"app-update-notification-check").start();
     }
 
-    private static int[] palette(Activity a){
-        android.content.SharedPreferences p=a.getSharedPreferences("study_progress",Activity.MODE_PRIVATE);String t=p.getString("app_theme","pink");
-        if("system".equals(t)){boolean dark=(a.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;t=dark?"night":"pink";}
-        if(p.getBoolean("scheduled_dark_enabled",false)){java.util.Calendar now=java.util.Calendar.getInstance(AppTime.zone());int current=now.get(java.util.Calendar.HOUR_OF_DAY)*60+now.get(java.util.Calendar.MINUTE);String[] startParts=p.getString("scheduled_dark_start","21:00").split(":");String[] endParts=p.getString("scheduled_dark_end","07:00").split(":");int start=21*60,end=7*60;try{start=Integer.parseInt(startParts[0])*60+Integer.parseInt(startParts[1]);end=Integer.parseInt(endParts[0])*60+Integer.parseInt(endParts[1]);}catch(Exception ignored){}if(start<=end?(current>=start&&current<end):(current>=start||current<end))t="night";}
-        int accent=p.getInt("app_accent_color",0xFFC97891),surface=0xFFFFF9F7,soft=0xFFFCEEF2,ink=0xFF3F3439,muted=0xFF75666D,border=0xFFF0DCE4;
-        if("lavender".equals(t)){accent=0xFF8070A8;surface=0xFFF8F7FC;soft=0xFFF0EDFA;ink=0xFF292638;muted=0xFF858096;border=0xFFE5E1EF;}
-        else if("mint".equals(t)){accent=0xFF659B86;surface=0xFFF5FAF7;soft=0xFFEAF5EF;ink=0xFF34443D;muted=0xFF60786B;border=0xFFDCEBE2;}
-        else if("white".equals(t)){accent=0xFF65758B;surface=0xFFF7F8FA;soft=0xFFE9EDF2;ink=0xFF303844;muted=0xFF65717F;border=0xFFDCE1E8;}
-        else if("brown".equals(t)){accent=0xFF8B6046;surface=0xFFF7F1EA;soft=0xFFEDE0D2;ink=0xFF49382E;muted=0xFF796657;border=0xFFE6D8C9;}
-        else if("gold".equals(t)){accent=0xFFC49318;surface=0xFFFFF8DF;soft=0xFFF5E2A6;ink=0xFF49340B;muted=0xFF795B1E;border=0xFFE9D79A;}
-        else if("sky".equals(t)){accent=0xFF5D91B5;surface=0xFFF1F8FC;soft=0xFFE1EFF8;ink=0xFF304656;muted=0xFF5E788A;border=0xFFD5E6F0;}
-        else if("peach".equals(t)){accent=0xFFD88968;surface=0xFFFFF5EF;soft=0xFFFBE5D9;ink=0xFF513D34;muted=0xFF856C60;border=0xFFF0D8CA;}
-        else if("night".equals(t)){accent=0xFFE39AB5;surface=0xFF25212B;soft=0xFF302735;ink=0xFFF4EAF0;muted=0xFFC8BDC8;border=0xFF403541;}
-        else if("luxury".equals(t)){accent=0xFFD6B36A;surface=0xFF30251F;soft=0xFF3A3028;ink=0xFFF3E7D0;muted=0xFFC5B598;border=0xFF78613D;}
-        else if("red".equals(t)){accent=0xFFB32635;surface=0xFFFFF5F4;soft=0xFFF8E2E3;ink=0xFF4B2026;muted=0xFF81595E;border=0xFFEED1D4;}
-        else if("lv".equals(t)){accent=0xFF76502F;surface=0xFFF4E8D5;soft=0xFFE7D2B3;ink=0xFF3B281C;muted=0xFF76604A;border=0xFFDCC8A8;}
-        else if("custom".equals(t)){String bg=p.getString("custom_theme_background","light");if("black".equals(bg)){surface=0xFF101114;soft=0xFF202226;ink=0xFFF2F2F4;muted=0xFFAAAAB2;border=0xFF383A40;}else if("dark".equals(bg)){surface=0xFF292B30;soft=0xFF383B42;ink=0xFFF3F4F6;muted=0xFFB8BBC3;border=0xFF484B53;}else{surface=0xFFF7F8FA;soft=0xFFE9EDF2;ink=0xFF303844;muted=0xFF65717F;border=0xFFDCE1E8;}}
-        return new int[]{accent,surface,soft,ink,muted,border};
+    private static int[] palette(Activity activity){
+        android.content.SharedPreferences prefs=activity.getSharedPreferences("study_progress",Activity.MODE_PRIVATE);
+        ThemePalette p=ThemePalette.resolve(activity,prefs);
+        return new int[]{p.accent,p.surface,p.soft,p.text,p.muted,p.border};
     }
     private AppUpdater() {}
 
