@@ -1268,9 +1268,13 @@ public class MainActivity extends Activity {
             for(int colIndex=0;colIndex<paletteColumns && rowIndex+colIndex<keys.length;colIndex++){
                 int i=rowIndex+colIndex;final String key=keys[i];final int color=ThemePalette.swatch(key);final String label=names[i];boolean selected=activeTheme.equals(key);
                 LinearLayout option=new LinearLayout(this);option.setGravity(Gravity.CENTER_VERTICAL);option.setPadding(dp(6),dp(4),dp(3),dp(4));
-                option.setBackground(shape(selected?blendColors(PALE,BG,0.12f):themeSurfaceColor(PALE),12,selected?PINK:blendColors(PALE,BG,0.20f)));
+                GradientDrawable optionBg=new GradientDrawable();
+                optionBg.setColor(selected?blendColors(color,0xFFFFFFFF,0.84f):blendColors(color,0xFFFFFFFF,0.93f));
+                optionBg.setCornerRadius(dp(12));
+                optionBg.setStroke(dp(selected?2:1),selected?color:blendColors(color,0xFFFFFFFF,0.58f));
+                option.setBackground(optionBg);
                 TextView swatch=text(selected?"✓":"",11,onAccentTextColor(color),true);swatch.setGravity(Gravity.CENTER);
-                GradientDrawable swatchBg=new GradientDrawable();swatchBg.setColor(color);swatchBg.setCornerRadius(dp(50));swatchBg.setStroke(dp(selected?2:1),selected?PINK:(color==0xFFFFFFFF?0xFF9AA3AF:blendColors(color,BG,0.18f)));swatch.setBackground(swatchBg);
+                GradientDrawable swatchBg=new GradientDrawable();swatchBg.setColor(color);swatchBg.setCornerRadius(dp(50));swatchBg.setStroke(dp(selected?2:1),selected?0xFFFFFFFF:blendColors(color,0xFF000000,0.12f));swatch.setBackground(swatchBg);
                 option.addView(swatch,lp(25,25,0,0,5,0));TextView labelView=text(label,11,DARK,true);labelView.setSingleLine(true);labelView.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 option.addView(labelView,new LinearLayout.LayoutParams(0,dp(28),1f));
                 LinearLayout.LayoutParams optionLp=new LinearLayout.LayoutParams(0,dp(42),1f);optionLp.setMargins(dp(2),dp(2),dp(2),dp(2));paletteRow.addView(option,optionLp);
