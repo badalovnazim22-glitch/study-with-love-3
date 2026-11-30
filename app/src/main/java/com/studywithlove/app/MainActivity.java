@@ -1253,14 +1253,13 @@ public class MainActivity extends Activity {
         
         String[] names={"Розовая","Лавандовая","Сиреневая","Мятная","Ночная","Белая","Кофейная","Золотая","Люкс","Небесная","Персиковая","Красная","LV"};
         String[] keys={"pink","lavender","lilac","mint","night","white","brown","gold","luxury","sky","peach","red","lv"};
-        int[] colors={0xFFC97891,0xFF8070A8,0xFF8979B8,0xFF659B86,0xFFE39AB5,0xFF65758B,0xFF8B6046,0xFFC49318,0xFFD6B36A,0xFF5D91B5,0xFFD88968,0xFFB32635,0xFF76502F};
         int paletteColumns = getResources().getConfiguration().screenWidthDp < 380 ? 2 : 3;
         LinearLayout palette=new LinearLayout(this);palette.setOrientation(LinearLayout.VERTICAL);
         String activeTheme=prefs.getString("app_theme","lavender");
         for(int rowIndex=0;rowIndex<keys.length;rowIndex+=paletteColumns){
             LinearLayout paletteRow=new LinearLayout(this);paletteRow.setOrientation(LinearLayout.HORIZONTAL);
             for(int colIndex=0;colIndex<paletteColumns && rowIndex+colIndex<keys.length;colIndex++){
-                int i=rowIndex+colIndex;final String key=keys[i];final int color=colors[i];final String label=names[i];boolean selected=activeTheme.equals(key);
+                int i=rowIndex+colIndex;final String key=keys[i];final int color=ThemePalette.swatch(key);final String label=names[i];boolean selected=activeTheme.equals(key);
                 LinearLayout option=new LinearLayout(this);option.setGravity(Gravity.CENTER_VERTICAL);option.setPadding(dp(6),dp(4),dp(3),dp(4));
                 option.setBackground(shape(selected?blendColors(PALE,BG,0.12f):themeSurfaceColor(PALE),12,selected?PINK:blendColors(PALE,BG,0.20f)));
                 TextView swatch=text(selected?"✓":"",11,onAccentTextColor(color),true);swatch.setGravity(Gravity.CENTER);
@@ -1510,18 +1509,7 @@ public class MainActivity extends Activity {
         }).setNegativeButton("Отмена",null).show();
     }
 
-    private int accentStyleForColor(int color){
-        int[] colors={0xFFC97891,0xFF8070A8,0xFF8979B8,0xFF659B86,0xFFE39AB5,0xFF65758B,0xFF8B6046,0xFFC49318,0xFFD6B36A,0xFF5D91B5,0xFFD88968,0xFFB32635,0xFF76502F};
-        int[] styles={R.style.AppAccentPink,R.style.AppAccentLavender,R.style.AppAccentLilac,R.style.AppAccentMint,R.style.AppAccentNight,R.style.AppAccentWhite,R.style.AppAccentBrown,R.style.AppAccentGold,R.style.AppAccentLuxury,R.style.AppAccentSky,R.style.AppAccentPeach,R.style.AppAccentRed,R.style.AppAccentLv};
-        int best=0;long distance=Long.MAX_VALUE;
-        for(int i=0;i<colors.length;i++){
-            int dr=android.graphics.Color.red(color)-android.graphics.Color.red(colors[i]);
-            int dg=android.graphics.Color.green(color)-android.graphics.Color.green(colors[i]);
-            int db=android.graphics.Color.blue(color)-android.graphics.Color.blue(colors[i]);
-            long d=(long)dr*dr+(long)dg*dg+(long)db*db;if(d<distance){distance=d;best=i;}
-        }
-        return styles[best];
-    }
+    private int accentStyleForColor(int color){return ThemePalette.accentStyleForColor(color);}
     private void applyAccentOverlay(String theme){
         getTheme().applyStyle(accentStyleForColor(ThemePalette.resolve(this,prefs).accent),true);
     }
