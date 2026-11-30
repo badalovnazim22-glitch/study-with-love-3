@@ -1669,7 +1669,7 @@ public class MainActivity extends Activity {
         continueCard.setPadding(dp(5), dp(8), dp(14), dp(8));
         continueCard.setBackground(homePanel(0xFF8D9FE8, 23, isDarkAppearance() ? 0.16f : 0.10f));
         continueCard.setElevation(0f);
-        continueCard.addView(new HomePanelArtView(this,0),lp(104,112,0,0,7,0));
+        continueCard.addView(new HomePanelArtView(this,0),lp(88,92,0,0,5,0));
         LinearLayout progressWords=new LinearLayout(this);progressWords.setOrientation(LinearLayout.VERTICAL);progressWords.setGravity(Gravity.CENTER_VERTICAL);
         TextView progressCaption=text("ТВОЙ ПРОГРЕСС",10,0xFF7775B8,true);progressWords.addView(progressCaption,lp(-1,-2,0,0,0,3));
         TextView encouragement=text("Продолжай в том же духе!",18,DARK,true);encouragement.setMaxLines(2);encouragement.setLineSpacing(dp(1),1f);progressWords.addView(encouragement,lp(-1,-2,0,0,0,7));
@@ -1681,10 +1681,7 @@ public class MainActivity extends Activity {
         progressWords.addView(overallBar,lp(-1,dp(6),0,0,0,4));
         TextView completedLabel=text(completedTopics+" из "+totalTopics+" тем завершено",11,MUTED,false);progressWords.addView(completedLabel,lp(-1,-2,0,0,0,0));
         continueCard.addView(progressWords,new LinearLayout.LayoutParams(0,-2,1f));
-        root.addView(continueCard,lp(-1,128,0,1,0,7));continueCard.setTag("home_progress");
-
-        addDailyMoodCard(root);
-        if(root.getChildCount()>0)root.getChildAt(root.getChildCount()-1).setTag("home_mood");
+        root.addView(continueCard,lp(-1,108,0,1,0,7));continueCard.setTag("home_progress");
 
         // Three balanced stat cards: crisp custom artwork, large value, short label.
         LinearLayout homeStats = new LinearLayout(this);
@@ -1744,6 +1741,10 @@ public class MainActivity extends Activity {
         root.addView(homeStats, lp(-1, -2, 0, 0, 0, 7));
         homeStats.setTag("home_stats");
 
+        // Mood card follows the key progress and statistics, not interrupting the top hierarchy.
+        addDailyMoodCard(root);
+        if(root.getChildCount()>0)root.getChildAt(root.getChildCount()-1).setTag("home_mood");
+
         // Weekly activity: one clear goal line, compact progress track and seven day markers.
         int weeklyGoal = prefs.getInt("weekly_goal_minutes", 300);
         int weeklyDone = weeklyMinutesLast7Days();
@@ -1752,7 +1753,7 @@ public class MainActivity extends Activity {
         weeklyCard.setOrientation(LinearLayout.HORIZONTAL);
         weeklyCard.setGravity(Gravity.CENTER_VERTICAL);
         weeklyCard.setPadding(dp(5),dp(5),dp(10),dp(5));
-        weeklyCard.addView(new HomePanelArtView(this,1),lp(62,68,0,0,5,0));
+        weeklyCard.addView(new HomePanelArtView(this,1),lp(48,52,0,0,4,0));
         LinearLayout weeklyContent=new LinearLayout(this);weeklyContent.setOrientation(LinearLayout.VERTICAL);weeklyContent.setGravity(Gravity.CENTER_VERTICAL);
         weeklyCard.setBackground(homePanel(0xFF9D91D4, 21, isDarkAppearance() ? 0.12f : 0.07f));
         weeklyCard.setElevation(0f);
@@ -1801,22 +1802,22 @@ public class MainActivity extends Activity {
             TextView minutesLabel = text(dayMinutes > 0 ? dayMinutes + "м" : "—", 9, MUTED, false);
             minutesLabel.setGravity(Gravity.CENTER);
             dayCell.addView(minutesLabel, lp(-1, 11, 0, 0, 0, 0));
-            daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(30), 1f));
+            daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(24), 1f));
             weekDay.add(Calendar.DAY_OF_YEAR, 1);
         }
-        weeklyContent.addView(daysRow, lp(-1, 30, 0, 1, 0, 0));
+        weeklyContent.addView(daysRow, lp(-1, 24, 0, 1, 0, 0));
         weeklyCard.addView(weeklyContent,new LinearLayout.LayoutParams(0,-2,1f));
         root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 6));
         weeklyCard.setTag("home_weekly");
 
         LinearLayout aiCard=card();aiCard.setOrientation(LinearLayout.HORIZONTAL);aiCard.setGravity(Gravity.CENTER_VERTICAL);
         aiCard.setPadding(dp(5),dp(4),dp(10),dp(4));aiCard.setBackground(homePanel(0xFF9B91E8,18,isDarkAppearance()?0.20f:0.14f));aiCard.setElevation(0f);
-        aiCard.addView(new HomePanelArtView(this,2),lp(62,66,0,0,5,0));
+        aiCard.addView(new HomePanelArtView(this,2),lp(42,44,0,0,4,0));
         LinearLayout aiWords=new LinearLayout(this);aiWords.setOrientation(LinearLayout.VERTICAL);aiWords.setGravity(Gravity.CENTER_VERTICAL);
-        addText(aiWords,"AI-ПОМОЩНИК",9,0xFF7064C8,true);addText(aiWords,"Задай любой вопрос",14,DARK,true);addText(aiWords,"о своей учёбе",11,MUTED,false);
+        addText(aiWords,"AI-ПОМОЩНИК",8,0xFF7064C8,true);addText(aiWords,"Задай вопрос",12,DARK,true);
         aiCard.addView(aiWords,new LinearLayout.LayoutParams(0,-2,1f));
-        TextView aiOpen=text("Открыть",13,0xFFFFFFFF,true);aiOpen.setGravity(Gravity.CENTER);aiOpen.setPadding(dp(12),dp(7),dp(12),dp(7));aiOpen.setBackground(shape(0xFF7565E8,28,0));aiCard.addView(aiOpen,lp(-2,42,0,0,0,0));
-        aiCard.setOnClickListener(v->launchAiTutor());root.addView(aiCard,lp(-1,78,0,0,0,7));aiCard.setTag("home_ai");
+        TextView aiOpen=text("Открыть",13,0xFFFFFFFF,true);aiOpen.setGravity(Gravity.CENTER);aiOpen.setPadding(dp(12),dp(7),dp(12),dp(7));aiOpen.setBackground(shape(0xFF7565E8,28,0));aiCard.addView(aiOpen,lp(-2,32,0,0,0,0));
+        aiCard.setOnClickListener(v->launchAiTutor());root.addView(aiCard,lp(-1,58,0,0,0,7));aiCard.setTag("home_ai");
 
         addHomeFeatureGrid(root);
 
