@@ -1664,40 +1664,39 @@ public class MainActivity extends Activity {
         final String chapterToResume = resumeChapter;
         final boolean hasResumeTopic = resumeFound;
 
-        // Compact motivational progress card: consistent small vertical rhythm.
+        // Refined progress panel: concise hierarchy and less vertical waste.
         LinearLayout continueCard = card();
-        continueCard.setPadding(dp(20), dp(19), dp(20), dp(19));
-        continueCard.setBackground(homePanel(PINK, 24, isDarkAppearance() ? 0.10f : 0.055f));
+        continueCard.setPadding(dp(17), dp(15), dp(17), dp(15));
+        continueCard.setBackground(homePanel(0xFF9D91D4, 22, isDarkAppearance() ? 0.13f : 0.075f));
         continueCard.setElevation(0f);
-        TextView progressCaption=text("ТВОЙ ПРОГРЕСС",13,PINK,true);
-        continueCard.addView(progressCaption,lp(-1,-2,0,0,0,2));
-        TextView encouragement=text("Ты справляешься.\nПродолжай в своём темпе.",23,DARK,true);
-        encouragement.setLineSpacing(dp(2),1.02f);
-        continueCard.addView(encouragement,lp(-1,-2,0,0,0,2));
-        TextView praise=text("✧  Ты отлично справляешься! ❤️",14,PINK,true);
-        continueCard.addView(praise,lp(-1,-2,0,0,0,4));
+        TextView progressCaption=text("ТВОЙ ПРОГРЕСС",11,0xFF8D82C2,true);
+        continueCard.addView(progressCaption,lp(-1,-2,0,0,0,4));
+        TextView encouragement=text("Каждый урок приближает к цели",19,DARK,true);
+        encouragement.setMaxLines(2);
+        encouragement.setLineSpacing(dp(1),1.0f);
+        continueCard.addView(encouragement,lp(-1,-2,0,0,0,8));
         LinearLayout overallHead = new LinearLayout(this);
         overallHead.setGravity(Gravity.CENTER_VERTICAL);
-        overallHead.addView(text("Учебный план", 15, DARK, true),
+        overallHead.addView(text("Учебный план", 13, DARK, true),
                 new LinearLayout.LayoutParams(0, dp(22), 1f));
-        overallHead.addView(text(overall + "%", 20, PINK, true));
-        continueCard.addView(overallHead, lp(-1, 30, 0, 6, 0, 3));
+        overallHead.addView(text(overall + "%", 19, 0xFF8275B8, true));
+        continueCard.addView(overallHead, lp(-1, 25, 0, 0, 0, 3));
         ProgressBar overallBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         overallBar.setMax(100);
         overallBar.setProgress(overall);
         if (Build.VERSION.SDK_INT >= 21) {
-            overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));
+            overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF9184C9));
             overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
         }
         continueCard.addView(overallBar, lp(-1, 6, 0, 0, 0, 5));
-        TextView completedLabel=text(completedTopics + " из " + totalTopics + " тем завершено",13,MUTED,false);
+        TextView completedLabel=text(completedTopics + " из " + totalTopics + " тем завершено",12,MUTED,false);
         continueCard.addView(completedLabel,lp(-1,-2,0,0,0,0));
         root.addView(continueCard, lp(-1, -2, 0, 1, 0, 6));
 
         addDailyMoodCard(root);
         if(root.getChildCount()>0)root.getChildAt(root.getChildCount()-1).setTag("home_mood");
 
-        // Compact home statistics: clear label, centered number and a small illustration.
+        // Three balanced stat cards: crisp custom artwork, large value, short label.
         LinearLayout homeStats = new LinearLayout(this);
         homeStats.setOrientation(LinearLayout.HORIZONTAL);
         homeStats.setGravity(Gravity.CENTER_VERTICAL);
@@ -1707,49 +1706,44 @@ public class MainActivity extends Activity {
             LinearLayout statCard = new LinearLayout(this);
             statCard.setOrientation(LinearLayout.HORIZONTAL);
             statCard.setGravity(Gravity.CENTER_VERTICAL);
-            statCard.setPadding(dp(4), dp(4), dp(3), dp(4));
+            statCard.setPadding(dp(7), dp(7), dp(5), dp(7));
             GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                     isDarkAppearance()
-                            ? new int[]{0x997C7487, 0x77534D61}
-                            : new int[]{0xF4FFFFFF, 0xDDF8F2F5});
-            glass.setCornerRadius(dp(13));
-            glass.setStroke(dp(1), isDarkAppearance() ? 0x2EFFFFFF : 0x55FFFFFF);
+                            ? new int[]{0xAA77718D, 0x88544F68}
+                            : new int[]{0xFFFFFFFF, 0xFFECEAF8});
+            glass.setCornerRadius(dp(16));
+            glass.setStroke(dp(1), isDarkAppearance() ? 0x30FFFFFF : 0x80FFFFFF);
             statCard.setBackground(glass);
-            statCard.setForeground(null);
             statCard.setElevation(0f);
 
-            // Illustration first: keep the artwork on the left side of each compact card.
-            FrameLayout artSpace = new FrameLayout(this);
-            artSpace.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            artSpace.setClipChildren(true);
-            artSpace.setClipToPadding(true);
-            HomeStats3DView illustration = new HomeStats3DView(this, statIndex);
-            artSpace.addView(illustration, new FrameLayout.LayoutParams(-1, -1));
-            statCard.addView(artSpace, lp(28, 32, 0, 0, 2, 0));
+            HomeStatsIllustrationView illustration = new HomeStatsIllustrationView(this, statIndex);
+            statCard.addView(illustration, lp(38, 42, 0, 0, 6, 0));
 
-            TextView statLabel = text(statLabels[statIndex], 8, DARK, true);
-            statLabel.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-            statLabel.setMaxLines(2);
-            statLabel.setIncludeFontPadding(false);
-            statLabel.setLineSpacing(0, 0.96f);
-            statLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            statCard.addView(statLabel, new LinearLayout.LayoutParams(0, -1, 1.0f));
-
-            TextView statValue = text(String.valueOf(statValues[statIndex]), 14, DARK, true);
-            statValue.setGravity(Gravity.CENTER);
+            LinearLayout statWords = new LinearLayout(this);
+            statWords.setOrientation(LinearLayout.VERTICAL);
+            statWords.setGravity(Gravity.CENTER_VERTICAL);
+            TextView statValue = text(String.valueOf(statValues[statIndex]), 20, DARK, true);
             statValue.setIncludeFontPadding(false);
             statValue.setSingleLine(true);
-            statCard.addView(statValue, lp(22, -1, 0, 0, 0, 0));
+            statWords.addView(statValue, lp(-1, -2, 0, 0, 0, 2));
+            TextView statLabel = text(statLabels[statIndex], 9, MUTED, true);
+            statLabel.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            statLabel.setMaxLines(2);
+            statLabel.setIncludeFontPadding(false);
+            statLabel.setLineSpacing(0, 0.98f);
+            statLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            statWords.addView(statLabel, lp(-1, -2, 0, 0, 0, 0));
+            statCard.addView(statWords, new LinearLayout.LayoutParams(0, -1, 1f));
 
             statCard.setAlpha(0f);
-            statCard.setTranslationY(dp(5));
-            statCard.postDelayed(() -> statCard.animate().alpha(1f).translationY(0f).setDuration(220)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start(), statIndex * 45L);
-            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(70), 1f);
-            statLp.setMargins(dp(2), 0, dp(2), 0);
+            statCard.setTranslationY(dp(4));
+            statCard.postDelayed(() -> statCard.animate().alpha(1f).translationY(0f).setDuration(200)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start(), statIndex * 40L);
+            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(78), 1f);
+            statLp.setMargins(dp(3), 0, dp(3), 0);
             homeStats.addView(statCard, statLp);
         }
-        root.addView(homeStats, lp(-1, -2, 0, 0, 0, 6));
+        root.addView(homeStats, lp(-1, -2, 0, 0, 0, 7));
         homeStats.setTag("home_stats");
 
         // Weekly goal with a Monday-to-Sunday activity strip on the home screen.
