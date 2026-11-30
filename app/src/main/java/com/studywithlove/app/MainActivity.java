@@ -2011,7 +2011,7 @@ public class MainActivity extends Activity {
     private final Handler quizHandler = new Handler(Looper.getMainLooper());
     private Runnable quizTick;
     private boolean quizActive = false, quizTimed = true;
-    private int quizDifficulty = 0, quizScore = 0, quizStreak = 0, quizBestStreak = 0;
+    private int quizDifficulty = 0, quizScore = 0, quizStreak = 0, quizBestStreak = 0, quizRoundCorrect = 0;
     private int quizAnswer = 0, quizSeconds = 15, quizLevel = 1;
     private long quizDeadline = 0L;
     private TextView quizTimerLabel, quizQuestionLabel, quizScoreLabel, quizLevelLabel, quizStreakLabel;
@@ -2097,7 +2097,7 @@ public class MainActivity extends Activity {
         return tile;
     }
 
-    private int englishQuestionIndex=0,englishQuizScore=0,englishQuestionCount=0,englishBestStreak=0;
+    private int englishQuestionIndex=0,englishQuizScore=0,englishQuestionCount=0,englishBestStreak=0,englishRoundCorrect=0;
     private final List<Integer> englishQuestionOrder=new ArrayList<>();
     private final String[][][] englishWords={
         {{"Apple","Яблоко"},{"Book","Книга"},{"Window","Окно"},{"Morning","Утро"},{"Friend","Друг"},{"Water","Вода"},{"School","Школа"},{"Happy","Счастливый"},{"Always","Всегда"},{"Garden","Сад"},{"Family","Семья"},{"Yellow","Жёлтый"},{"Small","Маленький"},{"Beautiful","Красивый"},{"Mother","Мама"},{"Quickly","Быстро"},{"Bread","Хлеб"},{"Winter","Зима"},{"Teacher","Учитель"},{"Journey","Путешествие"},{"Pencil","Карандаш"},{"River","Река"},{"Cloud","Облако"},{"Breakfast","Завтрак"},{"Market","Рынок"},{"Picture","Картина"},{"Window","Окно"},{"Listen","Слушать"},{"Answer","Ответ"},{"Carefully","Осторожно"},{"Cousin","Двоюродный брат или сестра"},{"Village","Деревня"},{"Thirsty","Хотеть пить"},{"Borrow","Брать взаймы"},{"Choose","Выбирать"},{"Quiet","Тихий"},{"Useful","Полезный"},{"Laugh","Смеяться"},{"Behind","Позади"},{"Between","Между"},{"Early","Рано"},{"Strong","Сильный"},{"Healthy","Здоровый"},{"Travel","Путешествовать"},{"Weather","Погода"},{"Promise","Обещание"},{"Build","Строить"},{"Forget","Забывать"},{"Carry","Нести"},{"Different","Разный"},{"Airport","Аэропорт"},{"Arrive","Прибывать"},{"Autumn","Осень"},{"Basket","Корзина"},{"Become","Становиться"},{"Begin","Начинать"},{"Bottle","Бутылка"},{"Bright","Яркий"},{"Calendar","Календарь"},{"Camera","Камера"},{"Care","Забота"},{"Catch","Ловить"},{"Ceiling","Потолок"},{"Change","Менять"},{"Circle","Круг"},{"Clean","Чистый"},{"Climb","Взбираться"},{"Corner","Угол"},{"Country","Страна"},{"Dance","Танцевать"},{"Daughter","Дочь"},{"Decide","Решать"},{"Delicious","Вкусный"},{"Dream","Мечта"},{"During","Во время"},{"Enough","Достаточно"},{"Enjoy","Наслаждаться"},{"Excited","Взволнованный"},{"Explain","Объяснять"},{"Famous","Известный"},{"Finish","Заканчивать"},{"Follow","Следовать"},{"Forest","Лес"},{"Friendly","Дружелюбный"},{"Future","Будущее"},{"Guess","Догадываться"},{"Happen","Случаться"},{"Invite","Приглашать"},{"Kitchen","Кухня"},{"Learn","Учить"},{"Message","Сообщение"},{"Neighbour","Сосед"},{"Outside","Снаружи"},{"Remember","Помнить"},{"Return","Возвращаться"},{"Season","Время года"},{"Share","Делиться"},{"Together","Вместе"},{"Wonderful","Замечательный"}},
@@ -2131,7 +2131,7 @@ public class MainActivity extends Activity {
         Button back=button("←  К предметам",false);back.setOnClickListener(v->showQuizHub());root.addView(back,lp(-1,42,0,0,0,4));
     }
 
-    private void startEnglishQuiz(){stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;englishBestStreak=0;quizStreakLabel=null;quizLevel=1;englishQuestionIndex=0;englishQuestionCount=0;shuffleEnglishQuestionOrder();showEnglishQuizQuestion();}
+    private void startEnglishQuiz(){stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;englishBestStreak=0;englishRoundCorrect=0;quizStreakLabel=null;quizLevel=1;englishQuestionIndex=0;englishQuestionCount=0;shuffleEnglishQuestionOrder();showEnglishQuizQuestion();}
 
     private void showEnglishQuizQuestion(){
         currentScreen="english_quiz_game";if(englishQuestionOrder.isEmpty()||englishQuestionIndex>=englishQuestionOrder.size()){int previous=englishQuestionOrder.isEmpty()?-1:englishQuestionOrder.get(englishQuestionOrder.size()-1);shuffleEnglishQuestionOrder();if(englishQuestionOrder.size()>1&&englishQuestionOrder.get(0)==previous)java.util.Collections.swap(englishQuestionOrder,0,1);englishQuestionIndex=0;}String[] q=englishWords[quizDifficulty][englishQuestionOrder.get(englishQuestionIndex)];base("Уровень "+quizLevel+"  ·  "+(quizDifficulty==0?"Начальный":quizDifficulty==1?"Средний":"Продвинутый"),quizTimed?"Английский · с таймером":"Английский · без времени");
@@ -2171,9 +2171,9 @@ public class MainActivity extends Activity {
         if(streak>0&&streak%5==0){flame.animate().rotationBy(18f).setDuration(130).withEndAction(()->flame.animate().rotation(0f).setDuration(190).start()).start();label.setText("✨ "+streak+" подряд! Так держать! 🔥");}
     }
 
-    private void submitEnglishQuizAnswer(boolean correct){if(!quizActive)return;stopQuizTimer();englishQuestionCount++;if(!correct){endEnglishQuiz(false);return;}quizScore+=quizPointsForCorrectAnswer();englishBestStreak=Math.max(englishBestStreak,quizStreak);prefs.edit().putInt("english_quiz_total_correct",prefs.getInt("english_quiz_total_correct",0)+1).apply();if(quizScore>prefs.getInt("english_quiz_best",0)){prefs.edit().putInt("english_quiz_best",quizScore).apply();celebrate();}quizLevel=quizScore/50+1;unlockEnglishQuizAwards();englishQuestionIndex++;showEnglishQuizQuestion();animateQuizQuestionEntry();}
+    private void submitEnglishQuizAnswer(boolean correct){if(!quizActive)return;stopQuizTimer();englishQuestionCount++;if(!correct){endEnglishQuiz(false);return;}englishRoundCorrect++;quizScore+=quizPointsForCorrectAnswer();englishBestStreak=Math.max(englishBestStreak,quizStreak);prefs.edit().putInt("english_quiz_total_correct",prefs.getInt("english_quiz_total_correct",0)+1).apply();if(quizScore>prefs.getInt("english_quiz_best",0)){prefs.edit().putInt("english_quiz_best",quizScore).apply();celebrate();}quizLevel=quizScore/50+1;unlockEnglishQuizAwards();englishQuestionIndex++;showEnglishQuizQuestion();animateQuizQuestionEntry();}
 
-    private void endEnglishQuiz(boolean timeout){if(!quizActive)return;quizActive=false;stopQuizTimer();unlockEnglishQuizAwards();currentScreen="english_quiz_result";base(timeout?"Время вышло! ⏰":"Игра окончена",timeout?"Попробуешь ещё раз?":"Ошибки помогают учиться.");LinearLayout result=new LinearLayout(this);result.setOrientation(LinearLayout.VERTICAL);result.setGravity(Gravity.CENTER);result.setPadding(0,dp(12),0,dp(16));addText(result,"ТВОЙ РЕЗУЛЬТАТ",12,PINK,true);LinearLayout scoreLine=new LinearLayout(this);scoreLine.setGravity(Gravity.CENTER);TextView score=text(String.valueOf(quizScore),46,DARK,true);score.setGravity(Gravity.CENTER);TextView points=text("  ОЧКОВ",12,PINK,true);points.setGravity(Gravity.BOTTOM);scoreLine.addView(score);scoreLine.addView(points);result.addView(scoreLine,lp(-1,62,0,4,0,8));addText(result,"Правильных ответов: "+(quizScore/10),13,DARK,true);addText(result,"Достигнутый уровень: "+quizLevel,13,DARK,true);root.addView(result,lp(-1,-2,0,0,0,7));addQuizResultRecord(root,"english_quiz_best");Button retry=button("↻  Играть ещё раз",true);retry.setOnClickListener(v->startEnglishQuiz());root.addView(retry,lp(-1,50,0,0,0,7));Button awards=button("🏅  Достижения английского",false);awards.setOnClickListener(v->showEnglishQuizAchievements());root.addView(awards,lp(-1,46,0,0,0,5));}
+    private void endEnglishQuiz(boolean timeout){if(!quizActive)return;quizActive=false;stopQuizTimer();unlockEnglishQuizAwards();currentScreen="english_quiz_result";base(timeout?"Время вышло! ⏰":"Игра окончена",timeout?"Попробуешь ещё раз?":"Ошибки помогают учиться.");LinearLayout result=new LinearLayout(this);result.setOrientation(LinearLayout.VERTICAL);result.setGravity(Gravity.CENTER);result.setPadding(0,dp(12),0,dp(16));addText(result,"ТВОЙ РЕЗУЛЬТАТ",12,PINK,true);LinearLayout scoreLine=new LinearLayout(this);scoreLine.setGravity(Gravity.CENTER);TextView score=text(String.valueOf(quizScore),46,DARK,true);score.setGravity(Gravity.CENTER);TextView points=text("  ОЧКОВ",12,PINK,true);points.setGravity(Gravity.BOTTOM);scoreLine.addView(score);scoreLine.addView(points);result.addView(scoreLine,lp(-1,62,0,4,0,8));addText(result,"Правильных ответов: "+englishRoundCorrect,13,DARK,true);addText(result,"Достигнутый уровень: "+quizLevel,13,DARK,true);root.addView(result,lp(-1,-2,0,0,0,7));addQuizResultRecord(root,"english_quiz_best");Button retry=button("↻  Играть ещё раз",true);retry.setOnClickListener(v->startEnglishQuiz());root.addView(retry,lp(-1,50,0,0,0,7));Button awards=button("🏅  Достижения английского",false);awards.setOnClickListener(v->showEnglishQuizAchievements());root.addView(awards,lp(-1,46,0,0,0,5));}
 
     private void unlockEnglishQuizAwards(){int total=prefs.getInt("english_quiz_total_correct",0);int[] thresholds={1,5,10,25,50,100};for(int n:thresholds)if(total>=n)unlockQuizAward("english_award_correct_"+n);if(englishBestStreak>=5)unlockQuizAward("english_award_streak_5");if(englishBestStreak>=10)unlockQuizAward("english_award_streak_10");if(prefs.getInt("english_quiz_best",0)>=100)unlockQuizAward("english_award_score_100");if(quizDifficulty==2&&quizScore>=100)unlockQuizAward("english_award_advanced");if(total>=200)unlockQuizAward("english_award_correct_200");if(total>=500)unlockQuizAward("english_award_correct_500");if(englishBestStreak>=15)unlockQuizAward("english_award_streak_15");if(prefs.getInt("english_quiz_best",0)>=500)unlockQuizAward("english_award_score_500");if(quizDifficulty==2&&quizScore>=250)unlockQuizAward("english_award_advanced_250");}
 
@@ -2251,7 +2251,7 @@ public class MainActivity extends Activity {
     }
 
     private void startMathQuiz() {
-        stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;quizBestStreak=0;quizStreakLabel=null;quizLevel=1;
+        stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;quizBestStreak=0;quizRoundCorrect=0;quizStreakLabel=null;quizLevel=1;
         showMathQuizQuestion();
     }
 
@@ -2346,7 +2346,7 @@ public class MainActivity extends Activity {
         if(!quizActive)return;
         stopQuizTimer();
         if(answer!=quizAnswer){endMathQuiz(false);return;}
-        quizStreak++;quizScore+=quizPointsForCorrectAnswer();quizBestStreak=Math.max(quizBestStreak,quizStreak);animateQuizStreak();haptic(root,true);
+        quizStreak++;quizRoundCorrect++;quizScore+=quizPointsForCorrectAnswer();quizBestStreak=Math.max(quizBestStreak,quizStreak);animateQuizStreak();haptic(root,true);
         prefs.edit().putInt("quiz_total_correct",prefs.getInt("quiz_total_correct",0)+1).apply();
         if(quizScore>prefs.getInt("quiz_best_score",0)){prefs.edit().putInt("quiz_best_score",quizScore).apply();celebrate();}
         quizLevel=quizScore/50+1;
@@ -2367,7 +2367,7 @@ public class MainActivity extends Activity {
         TextView score=text(String.valueOf(quizScore),48,DARK,true);score.setGravity(Gravity.CENTER);
         TextView points=text("  ОЧКОВ",12,PINK,true);points.setGravity(Gravity.BOTTOM);
         scoreLine.addView(score);scoreLine.addView(points);result.addView(scoreLine,lp(-1,62,0,4,0,8));
-        addText(result,"Правильных ответов: "+(quizScore/10),14,DARK,true);
+        addText(result,"Правильных ответов: "+quizRoundCorrect,14,DARK,true);
         addText(result,"Достигнутый уровень: "+quizLevel,14,DARK,true);
         addText(result,"Лучшая серия: "+quizBestStreak,14,DARK,true);
         root.addView(result,lp(-1,-2,0,0,0,8));
