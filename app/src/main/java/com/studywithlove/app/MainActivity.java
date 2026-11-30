@@ -1664,34 +1664,26 @@ public class MainActivity extends Activity {
         final String chapterToResume = resumeChapter;
         final boolean hasResumeTopic = resumeFound;
 
-        // Refined progress panel: concise hierarchy and less vertical waste.
+        // Large illustrated progress card, matching the approved blue-lavender concept.
         LinearLayout continueCard = card();
-        continueCard.setPadding(dp(17), dp(15), dp(17), dp(15));
-        continueCard.setBackground(homePanel(0xFF9D91D4, 22, isDarkAppearance() ? 0.13f : 0.075f));
+        continueCard.setOrientation(LinearLayout.HORIZONTAL);
+        continueCard.setGravity(Gravity.CENTER_VERTICAL);
+        continueCard.setPadding(dp(5), dp(8), dp(14), dp(8));
+        continueCard.setBackground(homePanel(0xFF8D9FE8, 23, isDarkAppearance() ? 0.16f : 0.10f));
         continueCard.setElevation(0f);
-        TextView progressCaption=text("ТВОЙ ПРОГРЕСС",11,0xFF8D82C2,true);
-        continueCard.addView(progressCaption,lp(-1,-2,0,0,0,4));
-        TextView encouragement=text("Каждый урок приближает к цели",19,DARK,true);
-        encouragement.setMaxLines(2);
-        encouragement.setLineSpacing(dp(1),1.0f);
-        continueCard.addView(encouragement,lp(-1,-2,0,0,0,8));
-        LinearLayout overallHead = new LinearLayout(this);
-        overallHead.setGravity(Gravity.CENTER_VERTICAL);
-        overallHead.addView(text("Учебный план", 13, DARK, true),
-                new LinearLayout.LayoutParams(0, dp(22), 1f));
-        overallHead.addView(text(overall + "%", 19, 0xFF8275B8, true));
-        continueCard.addView(overallHead, lp(-1, 25, 0, 0, 0, 3));
-        ProgressBar overallBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        overallBar.setMax(100);
-        overallBar.setProgress(overall);
-        if (Build.VERSION.SDK_INT >= 21) {
-            overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF9184C9));
-            overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
-        }
-        continueCard.addView(overallBar, lp(-1, 6, 0, 0, 0, 5));
-        TextView completedLabel=text(completedTopics + " из " + totalTopics + " тем завершено",12,MUTED,false);
-        continueCard.addView(completedLabel,lp(-1,-2,0,0,0,0));
-        root.addView(continueCard, lp(-1, -2, 0, 1, 0, 6));
+        continueCard.addView(new HomePanelArtView(this,0),lp(104,dp(112),0,0,dp(7),0));
+        LinearLayout progressWords=new LinearLayout(this);progressWords.setOrientation(LinearLayout.VERTICAL);progressWords.setGravity(Gravity.CENTER_VERTICAL);
+        TextView progressCaption=text("ТВОЙ ПРОГРЕСС",10,0xFF7775B8,true);progressWords.addView(progressCaption,lp(-1,-2,0,0,0,3));
+        TextView encouragement=text("Продолжай в том же духе!",18,DARK,true);encouragement.setMaxLines(2);encouragement.setLineSpacing(dp(1),1f);progressWords.addView(encouragement,lp(-1,-2,0,0,0,7));
+        LinearLayout overallHead=new LinearLayout(this);overallHead.setGravity(Gravity.CENTER_VERTICAL);
+        overallHead.addView(text("Учебный план",12,DARK,true),new LinearLayout.LayoutParams(0,dp(22),1f));
+        overallHead.addView(text(overall+"%",18,0xFF6559C5,true));progressWords.addView(overallHead,lp(-1,dp(23),0,0,0,3));
+        ProgressBar overallBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);overallBar.setMax(100);overallBar.setProgress(overall);
+        if(Build.VERSION.SDK_INT>=21){overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF8278EE));overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x337C83D8));}
+        progressWords.addView(overallBar,lp(-1,dp(6),0,0,0,4));
+        TextView completedLabel=text(completedTopics+" из "+totalTopics+" тем завершено",11,MUTED,false);progressWords.addView(completedLabel,lp(-1,-2,0,0,0,0));
+        continueCard.addView(progressWords,new LinearLayout.LayoutParams(0,-2,1f));
+        root.addView(continueCard,lp(-1,dp(128),0,1,0,7));continueCard.setTag("home_progress");
 
         addDailyMoodCard(root);
         if(root.getChildCount()>0)root.getChildAt(root.getChildCount()-1).setTag("home_mood");
@@ -1813,22 +1805,14 @@ public class MainActivity extends Activity {
         root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 8));
         weeklyCard.setTag("home_weekly");
 
-        LinearLayout aiCard = card();
-        aiCard.setOrientation(LinearLayout.HORIZONTAL);
-        aiCard.setGravity(Gravity.CENTER_VERTICAL);
-        aiCard.setPadding(dp(14), dp(10), dp(14), dp(10));
-        aiCard.setBackground(homePanel(0xFFB9A5E8, 20, isDarkAppearance() ? 0.18f : 0.11f));
-        TextView aiIcon = text("✧", 28, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true);
-        aiIcon.setGravity(Gravity.CENTER);
-        aiCard.addView(aiIcon, lp(42, 44, 0, 0, 10, 0));
-        LinearLayout aiWords = new LinearLayout(this);
-        aiWords.setOrientation(LinearLayout.VERTICAL);
-        addText(aiWords, "Есть вопросы по теме?", 15, DARK, true);
-        addText(aiWords, "Спроси ИИ-помощника", 12, MUTED, false);
-        aiCard.addView(aiWords, new LinearLayout.LayoutParams(0, -2, 1f));
-        aiCard.addView(text("›", 27, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true));
-        aiCard.setOnClickListener(v -> launchAiTutor());
-        root.addView(aiCard, lp(-1, -2, 0, 0, 0, 8));aiCard.setTag("home_ai");
+        LinearLayout aiCard=card();aiCard.setOrientation(LinearLayout.HORIZONTAL);aiCard.setGravity(Gravity.CENTER_VERTICAL);
+        aiCard.setPadding(dp(5),dp(7),dp(13),dp(7));aiCard.setBackground(homePanel(0xFF9B91E8,22,isDarkAppearance()?0.20f:0.14f));aiCard.setElevation(0f);
+        aiCard.addView(new HomePanelArtView(this,2),lp(94,dp(104),0,0,dp(8),0));
+        LinearLayout aiWords=new LinearLayout(this);aiWords.setOrientation(LinearLayout.VERTICAL);aiWords.setGravity(Gravity.CENTER_VERTICAL);
+        addText(aiWords,"AI-ПОМОЩНИК",10,0xFF7064C8,true);addText(aiWords,"Задай любой вопрос",16,DARK,true);addText(aiWords,"о своей учёбе",12,MUTED,false);
+        aiCard.addView(aiWords,new LinearLayout.LayoutParams(0,-2,1f));
+        TextView aiOpen=text("Открыть",13,0xFFFFFFFF,true);aiOpen.setGravity(Gravity.CENTER);aiOpen.setPadding(dp(15),dp(10),dp(15),dp(10));aiOpen.setBackground(shape(0xFF7565E8,28,0));aiCard.addView(aiOpen,lp(-2,dp(42),0,0,0,0));
+        aiCard.setOnClickListener(v->launchAiTutor());root.addView(aiCard,lp(-1,dp(116),0,0,0,9));aiCard.setTag("home_ai");
 
         addHomeFeatureGrid(root);
 
@@ -1855,56 +1839,59 @@ public class MainActivity extends Activity {
         animateHomeCascade();
     }
 
-    private void addHomeFeatureGrid(LinearLayout parent){
-        String[] titles={"Мой цветочек","Атмосфера","Планировщик","Достижения","Напарник","Викторина"};
-        String[] details={"Расти вместе с успехами","Настройся на учёбу","Планируй свой день","Отмечай свои победы","Учитесь вместе","Проверь свои знания"};
-        String[] symbols={"✿","☾","▦","✧","♡","❖"};
-        int[] iconColors={0xFFB477D1,0xFF8B79D8,0xFF688FD1,0xFFD5A34D,0xFF7B9BCB,0xFF9A82D4};
-        Runnable[] actions={this::showFlower,this::showAtmosphere,this::showPlanner,this::showAchievements,this::showStudyBuddy,this::showQuizHub};
-        LinearLayout grid=new LinearLayout(this);grid.setOrientation(LinearLayout.VERTICAL);
-        grid.setClipChildren(false);grid.setClipToPadding(false);
-        for(int rowIndex=0;rowIndex<3;rowIndex++){
-            LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);row.setClipChildren(false);row.setClipToPadding(false);
-            for(int col=0;col<2;col++){
-                final int index=rowIndex*2+col;
-                LinearLayout tile=card();tile.setOrientation(LinearLayout.HORIZONTAL);tile.setGravity(Gravity.CENTER_VERTICAL);
-                tile.setPadding(dp(7),dp(7),dp(7),dp(7));
-                tile.setBackground(homePanel(iconColors[index],20,isDarkAppearance()?0.16f:0.075f));
-                tile.setElevation(0f);
-                FrameLayout iconPlate=new FrameLayout(this);
-                GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                        new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.18f),blendColors(iconColors[index],0xFF554477,0.10f)});
-                iconBg.setShape(GradientDrawable.RECTANGLE);
-                iconPlate.setBackground(iconBg);
-                iconBg.setCornerRadius(dp(14));
-                iconPlate.setBackground(iconBg);
-                HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index,iconColors[index]);
-                iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
-                iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                tile.addView(iconPlate,lp(48,48,0,0,9,0));
-                LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);
-                words.setGravity(Gravity.CENTER_VERTICAL);
-                TextView title=text(titles[index],12,DARK,true);
-                title.setMaxLines(2);
-                title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                title.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-                title.setLineSpacing(0,0.98f);
-                words.addView(title,lp(-1,-2,0,0,0,3));
-                TextView subtitle=text(details[index],9,MUTED,false);
-                subtitle.setMaxLines(2);subtitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-
-                words.addView(subtitle,lp(-1,-2,0,0,0,0));
-                tile.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
-                tile.setContentDescription(titles[index]+". "+details[index]);
-                tile.setFocusable(true);tile.setOnClickListener(v->animateLessonTap(tile,actions[index]));
-                LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(92),1f);
-                cardLp.setMargins(dp(3),dp(3),dp(3),dp(3));
-                row.addView(tile,cardLp);
-            }
-            grid.addView(row,new LinearLayout.LayoutParams(-1,dp(98)));
+private class HomePanelArtView extends View {
+        private final android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final int kind;
+        HomePanelArtView(Context c,int kind){super(c);this.kind=kind;setLayerType(View.LAYER_TYPE_SOFTWARE,null);setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);}
+        private void fill(android.graphics.Canvas c,int color){p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(color);p.setShader(null);p.clearShadowLayer();}
+        private void grad(android.graphics.Canvas c,float l,float t,float r,float b,float radius,int a,int z){
+            p.setStyle(android.graphics.Paint.Style.FILL);p.setShader(new android.graphics.LinearGradient(l,t,r,b,a,z,android.graphics.Shader.TileMode.CLAMP));p.setShadowLayer(dp(3),0,dp(2),0x26000000);c.drawRoundRect(l,t,r,b,radius,radius,p);p.setShader(null);p.clearShadowLayer();
         }
-        parent.addView(grid,lp(-1,-2,0,0,0,16));grid.setTag("home_emotions");
+        private void line(android.graphics.Canvas c,float sw,int color,float... xy){p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(sw);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setStrokeJoin(android.graphics.Paint.Join.ROUND);p.setColor(color);p.setShader(null);p.clearShadowLayer();android.graphics.Path path=new android.graphics.Path();path.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)path.lineTo(xy[i],xy[i+1]);c.drawPath(path,p);}
+        @Override protected void onDraw(android.graphics.Canvas c){
+            super.onDraw(c);float w=getWidth(),h=getHeight();if(w<=0||h<=0)return;
+            c.save();c.scale(w/112f,h/104f);
+            p.setShader(new android.graphics.RadialGradient(55,49,53,new int[]{0xBFFFFFFF,0x55B9C8FF,0x00A9B9F0},null,android.graphics.Shader.TileMode.CLAMP));c.drawCircle(55,49,53,p);p.setShader(null);
+            if(kind==0){
+                grad(c,15,63,98,83,7,0xFFF9FCFF,0xFFB9CCF5);grad(c,22,49,91,68,7,0xFFFFFFFF,0xFFCAD8F8);grad(c,28,34,84,53,7,0xFFF9FCFF,0xFFB9C9F0);
+                line(c,2.2f,0xFF6C7FC1,28,35,28,22,84,22,84,35);line(c,2.2f,0xFF6C7FC1,22,51,22,39,91,39,91,51);
+                p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(0xFF4559A5);android.graphics.Path cap=new android.graphics.Path();cap.moveTo(22,31);cap.lineTo(55,15);cap.lineTo(91,31);cap.lineTo(56,45);cap.close();c.drawPath(cap,p);
+                p.setColor(0xFF687DCA);c.drawRect(53,43,58,58,p);c.drawCircle(58,59,2.5f,p);
+                p.setColor(0x558DA7E8);c.drawOval(9,83,102,97,p);
+            }else if(kind==1){
+                p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(7);p.setColor(0x446C83E6);c.drawCircle(54,50,34,p);p.setStrokeWidth(6);p.setColor(0xFF8199F3);c.drawCircle(54,50,24,p);p.setColor(0xFFB3C2FF);c.drawCircle(54,50,13,p);
+                p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(0xFF4B5CC1);android.graphics.Path arrow=new android.graphics.Path();arrow.moveTo(53,51);arrow.lineTo(82,22);arrow.lineTo(91,13);arrow.lineTo(88,30);arrow.lineTo(58,57);arrow.close();c.drawPath(arrow,p);c.drawCircle(54,50,5,p);
+                p.setColor(0x667A8FEA);c.drawCircle(54,50,42,p);
+            }else{
+                p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(0x448D9BF0);c.drawCircle(55,49,43,p);
+                grad(c,27,48,83,98,18,0xFFFFFFFF,0xFFB7C9F5);
+                grad(c,23,18,87,68,20,0xFFFDFEFF,0xFFB9C9F5);
+                grad(c,31,28,79,56,12,0xFF273B70,0xFF17264E);
+                p.setShader(new android.graphics.LinearGradient(35,29,75,54,0xFFB4E5FF,0xFF6A9BEA,android.graphics.Shader.TileMode.CLAMP));c.drawRoundRect(35,31,43,42,4,4,p);c.drawRoundRect(66,31,74,42,4,4,p);p.setShader(null);
+                p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(5);p.setColor(0xFFE7F0FF);c.drawArc(12,31,34,58,110,140,false,p);c.drawArc(76,31,98,58,290,140,false,p);
+                p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(0xFF9AB8F4);c.drawCircle(55,74,3,p);
+            }
+            c.restore();
+        }
+    }
+
+        private void addHomeFeatureGrid(LinearLayout parent){
+        String[] titles={"Цветочек","Атмосфера","Планировщик","Достижения","Напарник"};
+        int[] iconColors={0xFF8D8BE0,0xFF719FCB,0xFF8199E6,0xFF9A88D8,0xFF789BCB};
+        Runnable[] actions={this::showFlower,this::showAtmosphere,this::showPlanner,this::showAchievements,this::showStudyBuddy};
+        TextView heading=text("БЫСТРЫЙ ДОСТУП",17,DARK,true);parent.addView(heading,lp(-1,-2,0,2,0,5));
+        HorizontalScrollView horizontal=new HorizontalScrollView(this);horizontal.setHorizontalScrollBarEnabled(false);horizontal.setFillViewport(false);horizontal.setClipToPadding(false);
+        LinearLayout grid=new LinearLayout(this);grid.setOrientation(LinearLayout.HORIZONTAL);grid.setClipChildren(false);grid.setClipToPadding(false);
+        for(int index=0;index<titles.length;index++){
+            LinearLayout tile=card();tile.setOrientation(LinearLayout.VERTICAL);tile.setGravity(Gravity.CENTER);tile.setPadding(dp(5),dp(7),dp(5),dp(6));
+            tile.setBackground(homePanel(iconColors[index],19,isDarkAppearance()?0.16f:0.09f));tile.setElevation(0f);
+            FrameLayout plate=new FrameLayout(this);GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.22f),blendColors(iconColors[index],0xFF514A8C,0.12f)});bg.setCornerRadius(dp(18));plate.setBackground(bg);
+            plate.addView(new HomeFeatureArtView(this,index,iconColors[index]),new FrameLayout.LayoutParams(-1,-1));tile.addView(plate,lp(48,48,0,0,0,4));
+            TextView title=text(titles[index],10,DARK,true);title.setGravity(Gravity.CENTER);title.setMaxLines(2);title.setEllipsize(android.text.TextUtils.TruncateAt.END);tile.addView(title,lp(-1,dp(28),0,0,0,0));
+            tile.setContentDescription(titles[index]);tile.setFocusable(true);tile.setOnClickListener(v->animateLessonTap(tile,actions[index]));
+            LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(91),1f);cp.setMargins(dp(3),0,dp(3),0);grid.addView(tile,cp);
+        }
+        horizontal.addView(grid,new HorizontalScrollView.LayoutParams(-1,-2));parent.addView(horizontal,lp(-1,-2,0,0,0,12));grid.setTag("home_emotions");
     }
 
     private int homeFeatureAccent(){
@@ -1977,14 +1964,14 @@ public class MainActivity extends Activity {
     }
 
     private void reorderHomeBlocks(){
-        if(root==null)return;String[] defaults={"mood","stats","weekly","ai","emotions","planner","reminders"};String saved=prefs.getString("home_block_order","mood,stats,weekly,ai,emotions,planner,reminders");List<String> order=new ArrayList<>();for(String key:saved.split(","))if(java.util.Arrays.asList(defaults).contains(key)&&!order.contains(key))order.add(key);for(String key:defaults)if(!order.contains(key))order.add(key);order.remove("reminders");order.add("reminders");Map<String,List<View>> groups=new LinkedHashMap<>();for(String key:defaults)groups.put(key,new ArrayList<View>());int first=-1;for(int i=0;i<root.getChildCount();i++){Object tag=root.getChildAt(i).getTag();if(tag instanceof String&&((String)tag).startsWith("home_")){String key=((String)tag).substring(5);if(groups.containsKey(key)){if(first<0)first=i;groups.get(key).add(root.getChildAt(i));}}}if(first<0)return;for(List<View> group:groups.values())for(View v:group)root.removeView(v);int at=Math.min(first,root.getChildCount());for(String key:order)for(View v:groups.get(key))root.addView(v,at++);
+        if(root==null)return;String[] defaults={"stats","progress","weekly","ai","mood","emotions","planner","reminders"};String saved=prefs.getString("home_block_order","stats,progress,weekly,ai,mood,emotions,planner,reminders");List<String> order=new ArrayList<>();for(String key:saved.split(","))if(java.util.Arrays.asList(defaults).contains(key)&&!order.contains(key))order.add(key);for(String key:defaults)if(!order.contains(key))order.add(key);order.remove("reminders");order.add("reminders");Map<String,List<View>> groups=new LinkedHashMap<>();for(String key:defaults)groups.put(key,new ArrayList<View>());int first=-1;for(int i=0;i<root.getChildCount();i++){Object tag=root.getChildAt(i).getTag();if(tag instanceof String&&((String)tag).startsWith("home_")){String key=((String)tag).substring(5);if(groups.containsKey(key)){if(first<0)first=i;groups.get(key).add(root.getChildAt(i));}}}if(first<0)return;for(List<View> group:groups.values())for(View v:group)root.removeView(v);int at=Math.min(first,root.getChildCount());for(String key:order)for(View v:groups.get(key))root.addView(v,at++);
     }
     private void showHomeBlockOrderDialog(){
-        final String[] keys={"mood","stats","weekly","ai","emotions","planner","reminders"};
-        final String[] names={"Настроение","Статистика","Недельная цель","Карточка ИИ","Плитки эмоций","План на день","Напоминания"};
-        final String[] prefKeys={"home_show_mood","home_show_stats","home_show_weekly","home_show_ai","home_show_emotions","home_show_planner","home_show_reminders"};
+        final String[] keys={"stats","progress","weekly","ai","mood","emotions","planner","reminders"};
+        final String[] names={"Статистика","Твой прогресс","Недельная цель","Карточка ИИ","Настроение","Быстрый доступ","План на день","Напоминания"};
+        final String[] prefKeys={"home_show_stats","home_show_progress","home_show_weekly","home_show_ai","home_show_mood","home_show_emotions","home_show_planner","home_show_reminders"};
         List<String> order=new ArrayList<>();
-        for(String key:prefs.getString("home_block_order","mood,stats,weekly,ai,emotions,planner,reminders").split(","))if(java.util.Arrays.asList(keys).contains(key)&&!order.contains(key))order.add(key);
+        for(String key:prefs.getString("home_block_order","stats,progress,weekly,ai,mood,emotions,planner,reminders").split(","))if(java.util.Arrays.asList(keys).contains(key)&&!order.contains(key))order.add(key);
         for(String key:keys)if(!order.contains(key))order.add(key);
         Map<String,Boolean> visibility=new HashMap<>();
         for(int i=0;i<keys.length;i++)visibility.put(keys[i],prefs.getBoolean(prefKeys[i],true));
@@ -2016,8 +2003,8 @@ public class MainActivity extends Activity {
     }
     private void applyHomeBlockVisibility(){
         if(root==null)return;
-        String[] keys={"home_mood","home_stats","home_weekly","home_ai","home_emotions","home_planner","home_reminders"};
-        String[] prefsKeys={"home_show_mood","home_show_stats","home_show_weekly","home_show_ai","home_show_emotions","home_show_planner","home_show_reminders"};
+        String[] keys={"home_stats","home_progress","home_weekly","home_ai","home_mood","home_emotions","home_planner","home_reminders"};
+        String[] prefsKeys={"home_show_stats","home_show_progress","home_show_weekly","home_show_ai","home_show_mood","home_show_emotions","home_show_planner","home_show_reminders"};
         for(int i=0;i<keys.length;i++)for(int j=0;j<root.getChildCount();j++){View child=root.getChildAt(j);if(keys[i].equals(child.getTag()))child.setVisibility(prefs.getBoolean(prefsKeys[i],true)?View.VISIBLE:View.GONE);}
     }
 
