@@ -2325,12 +2325,19 @@ public class MainActivity extends Activity {
         sx.start();sy.start();quizStreakLabel.animate().alpha(1f).setDuration(180).start();
     }
 
+    private String buildMathExplanation(int a,int b,int operation,int answer) {
+        if(operation==0)return "Сложи числа: "+a+" + "+b+" = "+answer+".";
+        if(operation==1)return "Вычти второе число из первого: "+a+" − "+b+" = "+answer+".";
+        if(operation==2)return "Умножение — это повторное сложение: "+a+" × "+b+" = "+answer+".";
+        return "Проверь деление умножением: "+b+" × "+answer+" = "+a+". Значит, "+a+" ÷ "+b+" = "+answer+".";
+    }
+
     private void showMathQuizQuestion() {
         currentScreen="math_quiz";
         int[] problem=makeQuizProblem();quizAnswer=problem[3];
         String sign=problem[2]==0?"+":problem[2]==1?"−":problem[2]==2?"×":"÷";
         lastMathQuestionText=problem[0]+" "+sign+" "+problem[1];lastMathCorrectAnswer=quizAnswer;lastMathUserAnswer=-1;
-        lastMathExplanation=problem[2]==0?"Сложение: прибавь второе число к первому.":problem[2]==1?"Вычитание: найди разницу между числами.":problem[2]==2?"Умножение: сложи первое число само с собой столько раз, сколько показывает второе.":"Деление: раздели первое число на второе.";
+        lastMathExplanation=buildMathExplanation(problem[0],problem[1],problem[2],quizAnswer);
         base("Уровень "+quizLevel+"  ·  "+quizDifficultyName(),"Режим: "+quizModeName()+(quizTimed?" · реши до окончания времени":" · решай в своём темпе"));
         LinearLayout top=card();top.setPadding(dp(15),dp(12),dp(15),dp(12));
         LinearLayout topLine=new LinearLayout(this);topLine.setGravity(Gravity.CENTER_VERTICAL);
