@@ -1776,9 +1776,7 @@ public class MainActivity extends Activity {
             weeklyBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF9184C9));
             weeklyBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
         }
-        weeklyBar.setMinHeight(0);
         weeklyBar.setMinimumHeight(0);
-        weeklyBar.setMaxHeight(dp(5));
         weeklyBar.setPadding(0, 0, 0, 0);
         weeklyCard.addView(weeklyBar, lp(-1, 5, 0, 5, 0, 2));
         LinearLayout daysRow = new LinearLayout(this);
