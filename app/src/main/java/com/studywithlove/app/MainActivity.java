@@ -1856,55 +1856,53 @@ public class MainActivity extends Activity {
     }
 
     private void addHomeFeatureGrid(LinearLayout parent){
-        String[] titles={"Мой цветочек","Атмосфера","Планировщик","Достижения","Напарник","Викторина"};
+        String[] titles={"Цветочек","Атмосфера","Планер","Награды","Напарник","Викторина"};
+        String[] accessibilityTitles={"Мой цветочек","Атмосфера","Планировщик","Достижения","Напарник","Викторина"};
         String[] details={"Расти вместе с успехами","Настройся на учёбу","Планируй свой день","Отмечай свои победы","Учитесь вместе","Проверь свои знания"};
-        String[] symbols={"✿","☾","▦","✧","♡","❖"};
         int[] iconColors={0xFFB477D1,0xFF8B79D8,0xFF688FD1,0xFFD5A34D,0xFF7B9BCB,0xFF9A82D4};
         Runnable[] actions={this::showFlower,this::showAtmosphere,this::showPlanner,this::showAchievements,this::showStudyBuddy,this::showQuizHub};
-        LinearLayout grid=new LinearLayout(this);grid.setOrientation(LinearLayout.VERTICAL);
-        grid.setClipChildren(false);grid.setClipToPadding(false);
-        for(int rowIndex=0;rowIndex<3;rowIndex++){
-            LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);row.setClipChildren(false);row.setClipToPadding(false);
-            for(int col=0;col<2;col++){
-                final int index=rowIndex*2+col;
-                LinearLayout tile=card();tile.setOrientation(LinearLayout.HORIZONTAL);tile.setGravity(Gravity.CENTER_VERTICAL);
-                tile.setPadding(dp(7),dp(7),dp(7),dp(7));
-                tile.setBackground(homePanel(iconColors[index],20,isDarkAppearance()?0.16f:0.075f));
-                tile.setElevation(0f);
-                FrameLayout iconPlate=new FrameLayout(this);
-                GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                        new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.18f),blendColors(iconColors[index],0xFF554477,0.10f)});
-                iconBg.setShape(GradientDrawable.RECTANGLE);
-                iconPlate.setBackground(iconBg);
-                iconBg.setCornerRadius(dp(14));
-                iconPlate.setBackground(iconBg);
-                HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index,iconColors[index]);
-                iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
-                iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                tile.addView(iconPlate,lp(48,48,0,0,9,0));
-                LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);
-                words.setGravity(Gravity.CENTER_VERTICAL);
-                TextView title=text(titles[index],12,DARK,true);
-                title.setMaxLines(2);
-                title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                title.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-                title.setLineSpacing(0,0.98f);
-                words.addView(title,lp(-1,-2,0,0,0,3));
-                TextView subtitle=text(details[index],9,MUTED,false);
-                subtitle.setMaxLines(2);subtitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout row=new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setClipChildren(false);
+        row.setClipToPadding(false);
+        for(int index=0;index<6;index++){
+            LinearLayout tile=card();
+            tile.setOrientation(LinearLayout.VERTICAL);
+            tile.setGravity(Gravity.CENTER);
+            tile.setPadding(dp(2),dp(6),dp(2),dp(5));
+            tile.setBackground(homePanel(iconColors[index],15,isDarkAppearance()?0.16f:0.075f));
+            tile.setElevation(0f);
 
-                words.addView(subtitle,lp(-1,-2,0,0,0,0));
-                tile.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
-                tile.setContentDescription(titles[index]+". "+details[index]);
-                tile.setFocusable(true);tile.setOnClickListener(v->animateLessonTap(tile,actions[index]));
-                LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(92),1f);
-                cardLp.setMargins(dp(3),dp(3),dp(3),dp(3));
-                row.addView(tile,cardLp);
-            }
-            grid.addView(row,new LinearLayout.LayoutParams(-1,dp(98)));
+            FrameLayout iconPlate=new FrameLayout(this);
+            GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.18f),blendColors(iconColors[index],0xFF554477,0.10f)});
+            iconBg.setShape(GradientDrawable.RECTANGLE);
+            iconBg.setCornerRadius(dp(10));
+            iconPlate.setBackground(iconBg);
+            HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index,iconColors[index]);
+            iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
+            iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            tile.addView(iconPlate,lp(32,32,0,0,0,3));
+
+            TextView title=text(titles[index],8,DARK,true);
+            title.setGravity(Gravity.CENTER);
+            title.setMaxLines(2);
+            title.setMinLines(2);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            title.setIncludeFontPadding(false);
+            title.setLineSpacing(0,0.95f);
+            tile.addView(title,new LinearLayout.LayoutParams(-1,dp(22)));
+
+            tile.setContentDescription(accessibilityTitles[index]+". "+details[index]);
+            tile.setFocusable(true);
+            tile.setOnClickListener(v->animateLessonTap(tile,actions[index]));
+            LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(72),1f);
+            cardLp.setMargins(dp(2),dp(2),dp(2),dp(2));
+            row.addView(tile,cardLp);
         }
-        parent.addView(grid,lp(-1,-2,0,0,0,16));grid.setTag("home_emotions");
+        parent.addView(row,lp(-1,dp(76),0,0,0,12));
+        row.setTag("home_emotions");
     }
 
     private int homeFeatureAccent(){
