@@ -1,7 +1,7 @@
 <resources>
     <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#8070A8</item>
+        <item name="android:colorAccent">#71639B</item>
         <item name="android:statusBarColor">#F8F7FC</item>
         <item name="android:navigationBarColor">#F8F7FC</item>
         <item name="android:windowLightStatusBar">true</item>
@@ -10,8 +10,8 @@
     </style>
 
     <style name="AppAccentPink"><item name="android:colorAccent">#C97891</item></style>
-    <style name="AppAccentLavender"><item name="android:colorAccent">#8070A8</item></style>
-    <style name="AppAccentLilac"><item name="android:colorAccent">#8979B8</item></style>
+    <style name="AppAccentLavender"><item name="android:colorAccent">#71639B</item></style>
+    <style name="AppAccentLilac"><item name="android:colorAccent">#A18BCB</item></style>
     <style name="AppAccentMint"><item name="android:colorAccent">#659B86</item></style>
     <style name="AppAccentNight"><item name="android:colorAccent">#E39AB5</item></style>
     <style name="AppAccentWhite"><item name="android:colorAccent">#65758B</item></style>
@@ -23,7 +23,7 @@
     <style name="AppAccentRed"><item name="android:colorAccent">#B32635</item></style>
     <style name="AppAccentLv"><item name="android:colorAccent">#76502F</item></style>
     <style name="AppDialogLight" parent="@android:style/Theme.Material.Light.Dialog.Alert">
-        <item name="android:colorAccent">#8070A8</item>
+        <item name="android:colorAccent">#71639B</item>
         <item name="android:windowBackground">#FFFFFFFF</item>
         <item name="android:textColorPrimary">#292638</item>
         <item name="android:textColorSecondary">#858096</item>
