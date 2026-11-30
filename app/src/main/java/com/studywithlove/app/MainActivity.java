@@ -336,6 +336,11 @@ public class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::handleBackNavigation);
         }
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if(!prefs.getBoolean("theme_keys_v2_migrated",false)){
+            SharedPreferences.Editor themeMigration=prefs.edit();
+            if("pink".equals(prefs.getString("app_theme","")))themeMigration.putString("app_theme","lavender");
+            themeMigration.putBoolean("theme_keys_v2_migrated",true).apply();
+        }
         firebaseAnalytics = FirebaseAnalytics.getInstance(this);
         firebaseAnalytics.logEvent("app_open", null);
         // Сохраняем выбранную пользователем тему между версиями приложения.
