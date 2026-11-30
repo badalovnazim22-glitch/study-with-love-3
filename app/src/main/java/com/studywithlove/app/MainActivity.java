@@ -1746,17 +1746,29 @@ public class MainActivity extends Activity {
         root.addView(homeStats, lp(-1, -2, 0, 0, 0, 7));
         homeStats.setTag("home_stats");
 
-        // Weekly goal with a Monday-to-Sunday activity strip on the home screen.
+        // Weekly activity: one clear goal line, compact progress track and seven day markers.
         int weeklyGoal = prefs.getInt("weekly_goal_minutes", 300);
         int weeklyDone = weeklyMinutesLast7Days();
+        int weeklyPercent = weeklyGoal <= 0 ? 0 : Math.min(100, weeklyDone * 100 / weeklyGoal);
         LinearLayout weeklyCard = card();
-        weeklyCard.setBackground(homePanel(PINK, 24, isDarkAppearance() ? 0.09f : 0.045f));
+        weeklyCard.setBackground(homePanel(0xFF9D91D4, 21, isDarkAppearance() ? 0.12f : 0.07f));
         weeklyCard.setElevation(0f);
-        weeklyCard.setPadding(dp(13), dp(12), dp(13), dp(12));
-        addText(weeklyCard, "🎯  ЦЕЛЬ НЕДЕЛИ", 11, PINK, true);
+        weeklyCard.setPadding(dp(14), dp(12), dp(14), dp(10));
+        LinearLayout weeklyHead = new LinearLayout(this);
+        weeklyHead.setGravity(Gravity.CENTER_VERTICAL);
+        weeklyHead.addView(text("НЕДЕЛЬНАЯ ЦЕЛЬ", 11, 0xFF8D82C2, true),
+                new LinearLayout.LayoutParams(0, dp(20), 1f));
+        weeklyHead.addView(text(weeklyPercent + "%", 13, 0xFF8275B8, true));
+        weeklyCard.addView(weeklyHead, lp(-1, 20, 0, 0, 0, 3));
         addText(weeklyCard, weeklyDone + " из " + weeklyGoal + " минут", 14, DARK, true);
-        addProgressLine(weeklyCard, "Твой недельный результат",
-                weeklyGoal <= 0 ? 0 : Math.min(100, weeklyDone * 100 / weeklyGoal));
+        ProgressBar weeklyBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        weeklyBar.setMax(100);
+        weeklyBar.setProgress(weeklyPercent);
+        if (Build.VERSION.SDK_INT >= 21) {
+            weeklyBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF9184C9));
+            weeklyBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
+        }
+        weeklyCard.addView(weeklyBar, lp(-1, 5, 0, 7, 0, 5));
         LinearLayout daysRow = new LinearLayout(this);
         daysRow.setOrientation(LinearLayout.HORIZONTAL);
         daysRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -1773,23 +1785,23 @@ public class MainActivity extends Activity {
             LinearLayout dayCell = new LinearLayout(this);
             dayCell.setOrientation(LinearLayout.VERTICAL);
             dayCell.setGravity(Gravity.CENTER);
-            TextView dayName = text(weekLabels[dayIndex], 10, isToday ? PINK : MUTED, true);
+            TextView dayName = text(weekLabels[dayIndex], 9, isToday ? 0xFF8275B8 : MUTED, true);
             dayName.setGravity(Gravity.CENTER);
-            dayCell.addView(dayName, lp(-1, 16, 0, 0, 0, 2));
-            if (isToday) dayCell.setBackground(homePanel(PINK, 12, isDarkAppearance() ? 0.24f : 0.14f));
-            TextView dayMark = text(dayMinutes > 0 ? "♥" : (isToday ? "●" : "·"),
-                    dayMinutes > 0 ? 18 : 17, (dayMinutes > 0 || isToday) ? PINK : MUTED, true);
+            dayCell.addView(dayName, lp(-1, 14, 0, 0, 0, 2));
+            if (isToday) dayCell.setBackground(homePanel(0xFF9D91D4, 10, isDarkAppearance() ? 0.22f : 0.13f));
+            TextView dayMark = text(dayMinutes > 0 ? "●" : "·",
+                    dayMinutes > 0 ? 15 : 14, dayMinutes > 0 ? 0xFF8D82C2 : MUTED, true);
             dayMark.setGravity(Gravity.CENTER);
-            dayCell.addView(dayMark, lp(-1, 22, 0, 0, 0, 0));
-            TextView minutesLabel = text(dayMinutes > 0 ? dayMinutes + "м" : "—",
-                    10, MUTED, false);
+            dayCell.addView(dayMark, lp(-1, 18, 0, 0, 0, 0));
+            TextView minutesLabel = text(dayMinutes > 0 ? dayMinutes + "м" : "—", 9, MUTED, false);
             minutesLabel.setGravity(Gravity.CENTER);
-            dayCell.addView(minutesLabel, lp(-1, 14, 0, 0, 0, 0));
-            daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(64), 1f));
+            dayCell.addView(minutesLabel, lp(-1, 13, 0, 0, 0, 0));
+            daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(49), 1f));
             weekDay.add(Calendar.DAY_OF_YEAR, 1);
         }
-        weeklyCard.addView(daysRow, lp(-1, 64, 0, 7, 0, 0));
-        root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 8));weeklyCard.setTag("home_weekly");
+        weeklyCard.addView(daysRow, lp(-1, 49, 0, 5, 0, 0));
+        root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 8));
+        weeklyCard.setTag("home_weekly");
 
         LinearLayout aiCard = card();
         aiCard.setOrientation(LinearLayout.HORIZONTAL);
