@@ -1239,7 +1239,7 @@ public class MainActivity extends Activity {
         addText(profile,"ФОРМА ОБРАЩЕНИЯ",11,PINK,true);
         String gender=prefs.getString("profile_gender","female");LinearLayout genderRow=new LinearLayout(this);genderRow.setOrientation(LinearLayout.HORIZONTAL);
         Button female=button("Девушка","female".equals(gender)),male=button("Парень","male".equals(gender));
-        genderRow.addView(female,new LinearLayout.LayoutParams(0,dp(62),1f));genderRow.addView(male,new LinearLayout.LayoutParams(0,dp(48),1f));
+        genderRow.addView(female,new LinearLayout.LayoutParams(0,dp(48),1f));genderRow.addView(male,new LinearLayout.LayoutParams(0,dp(48),1f));
         female.setOnClickListener(v->{prefs.edit().putString("profile_gender","female").apply();showSettings();});
         male.setOnClickListener(v->{prefs.edit().putString("profile_gender","male").apply();showSettings();});
         profile.addView(genderRow,lp(-1,48,0,4,0,8));
@@ -1904,7 +1904,7 @@ public class MainActivity extends Activity {
             tile.setFocusable(true);
             final Runnable featureAction=actions[index];
             tile.setOnClickListener(v->animateLessonTap(tile,featureAction));
-            LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(48),1f);
+            LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(62),1f);
             cardLp.setMargins(dp(1),0,dp(1),0);
             row.addView(tile,cardLp);
         }
