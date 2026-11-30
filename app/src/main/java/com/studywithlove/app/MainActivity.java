@@ -145,7 +145,7 @@ public class MainActivity extends Activity {
     }
     public static volatile boolean activityVisible=false;
     private static volatile MainActivity foregroundActivity;
-    private int BG = 0xFFFFF9F7, PINK = 0xFFC97891, PALE = 0xFFFCEEF2, DARK = 0xFF3F3439, MUTED = 0xFF75666D;
+    private int BG = 0xFFF8F7FC, PINK = 0xFF8070A8, PALE = 0xFFF0EDFA, DARK = 0xFF292638, MUTED = 0xFF858096;
     private int progressMonthOffset = 0;
     private LinearLayout progressCalendarHost;
     private LinearLayout root;
@@ -524,7 +524,7 @@ public class MainActivity extends Activity {
         } else if (step == 3) {
             addText(page,"Выбери тему приложения",25,DARK,true);
             addText(page,"Можно выбрать светлое или тёмное оформление.",14,MUTED,false);
-            String[][] choices={{"pink","☀  Светлая"},{"night","☾  Тёмная"}};
+            String[][] choices={{"pink","Лавандовая"},{"lavender","Сиреневая"},{"mint","Мятная"},{"white","Белая"},{"night","Ночная"}};
             for(String[] c:choices){
                 Button option=button((theme.equals(c[0])?"✓  ":"")+c[1],theme.equals(c[0]));
                 page.addView(option,lp(-1,64,0,14,0,4));
@@ -582,12 +582,9 @@ public class MainActivity extends Activity {
     private boolean isDarkWelcome(String theme){return "night".equals(theme);}
     
     private void applyWelcomeTheme(String theme) {
-        if ("night".equals(theme)) { BG=0xFF17151D; PINK=0xFFE39AB5; PALE=0xFF302735; DARK=0xFFF4EAF0; MUTED=0xFFC8BDC8; }
-        else if ("lavender".equals(theme)) { BG=0xFFF8F7FC; PINK=0xFF8070A8; PALE=0xFFF0EDFA; DARK=0xFF292638; MUTED=0xFF858096; }
-        else if ("mint".equals(theme)) { BG=0xFFF5FAF7; PINK=0xFF659B86; PALE=0xFFEAF5EF; DARK=0xFF34443D; MUTED=0xFF60786B; }
-        else if ("white".equals(theme)) { BG=0xFFF7F8FA; PINK=0xFF65758B; PALE=0xFFE9EDF2; DARK=0xFF303844; MUTED=0xFF65717F; }
-        else { BG=0xFFFFF9F7; PINK=0xFFC97891; PALE=0xFFFCEEF2; DARK=0xFF3F3439; MUTED=0xFF75666D; }
-        if (getWindow()!=null) { getWindow().setStatusBarColor(BG); getWindow().setNavigationBarColor(BG); }
+        ThemePalette palette=ThemePalette.resolveTheme(this,prefs,theme);
+        BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;
+        if(getWindow()!=null){getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);}
     }
 
     private void loadChapters() {
@@ -1255,7 +1252,7 @@ public class MainActivity extends Activity {
         
         String[] names={"Лавандовая","Сиреневая","Мятная","Ночная","Белая","Кофейная","Золотая","Люкс","Небесная","Персиковая","Красная","LV"};
         String[] keys={"pink","lavender","mint","night","white","brown","gold","luxury","sky","peach","red","lv"};
-        int[] colors={0xFF8070A8,0xFF8979B8,0xFF659B86,0xFF302735,0xFFFFFFFF,0xFF8B6046,0xFFC49318,0xFF30251F,0xFF5D91B5,0xFFD88968,0xFFB32635,0xFFD9C19A};
+        int[] colors={0xFF8070A8,0xFF8979B8,0xFF659B86,0xFFE39AB5,0xFF65758B,0xFF8B6046,0xFFC49318,0xFFD6B36A,0xFF5D91B5,0xFFD88968,0xFFB32635,0xFF76502F};
         int paletteColumns = getResources().getConfiguration().screenWidthDp < 380 ? 2 : 3;
         LinearLayout palette=new LinearLayout(this);palette.setOrientation(LinearLayout.VERTICAL);
         String activeTheme=prefs.getString("app_theme","pink");
@@ -1266,7 +1263,7 @@ public class MainActivity extends Activity {
                 LinearLayout option=new LinearLayout(this);option.setGravity(Gravity.CENTER_VERTICAL);option.setPadding(dp(6),dp(4),dp(3),dp(4));
                 option.setBackground(shape(selected?blendColors(PALE,BG,0.12f):themeSurfaceColor(PALE),12,selected?PINK:blendColors(PALE,BG,0.20f)));
                 TextView swatch=text(selected?"✓":"",11,onAccentTextColor(color),true);swatch.setGravity(Gravity.CENTER);
-                GradientDrawable swatchBg=new GradientDrawable();swatchBg.setColor(color);swatchBg.setCornerRadius(dp(50));if(selected)swatchBg.setStroke(dp(2),PINK);swatch.setBackground(swatchBg);
+                GradientDrawable swatchBg=new GradientDrawable();swatchBg.setColor(color);swatchBg.setCornerRadius(dp(50));swatchBg.setStroke(dp(selected?2:1),selected?PINK:(color==0xFFFFFFFF?0xFF9AA3AF:blendColors(color,BG,0.18f)));swatch.setBackground(swatchBg);
                 option.addView(swatch,lp(25,25,0,0,5,0));TextView labelView=text(label,11,DARK,true);labelView.setSingleLine(true);labelView.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 option.addView(labelView,new LinearLayout.LayoutParams(0,dp(28),1f));
                 LinearLayout.LayoutParams optionLp=new LinearLayout.LayoutParams(0,dp(42),1f);optionLp.setMargins(dp(2),dp(2),dp(2),dp(2));paletteRow.addView(option,optionLp);
@@ -1462,51 +1459,38 @@ public class MainActivity extends Activity {
     }
 
     private void updateSystemBarIcons() {
-        if (Build.VERSION.SDK_INT >= 23 && getWindow() != null) {
-            String t=prefs==null?"pink":prefs.getString("app_theme","pink");
-            boolean darkIcons=!("night".equals(t)||"luxury".equals(t)||("custom".equals(t)&&!"light".equals(prefs.getString("custom_theme_background","light")))||("system".equals(t)&&(getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES));
-            if (Build.VERSION.SDK_INT >= 30) {
-                android.view.WindowInsetsController c=getWindow().getInsetsController();
-                if(c!=null){int flags=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS; c.setSystemBarsAppearance(darkIcons?flags:0,flags);}
-            } else {
-                getWindow().getDecorView().setSystemUiVisibility(darkIcons?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR:0);
-            }
+        if(Build.VERSION.SDK_INT<23||getWindow()==null)return;
+        boolean lightIcons=!ThemePalette.resolve(this,prefs).dark;
+        if(Build.VERSION.SDK_INT>=30){
+            android.view.WindowInsetsController controller=getWindow().getInsetsController();
+            if(controller!=null){int flags=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+                if(Build.VERSION.SDK_INT>=26)flags|=android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                controller.setSystemBarsAppearance(lightIcons?flags:0,flags);}
+        }else{
+            View decor=getWindow().getDecorView();
+            int flags=decor.getSystemUiVisibility();
+            flags&=~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if(Build.VERSION.SDK_INT>=26)flags&=~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            if(lightIcons){flags|=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;if(Build.VERSION.SDK_INT>=26)flags|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;}
+            decor.setSystemUiVisibility(flags);
         }
     }
 
     private int parseClockMinutes(String value,int fallback){try{String[] p=value.split(":");return Math.max(0,Math.min(1439,Integer.parseInt(p[0])*60+Integer.parseInt(p[1])));}catch(Exception e){return fallback;}}
     private void chooseClockPreference(String key,String title,String fallback){String value=prefs.getString(key,fallback);int hour=21,minute=0;try{String[] p=value.split(":");hour=Integer.parseInt(p[0]);minute=Integer.parseInt(p[1]);}catch(Exception ignored){}new TimePickerDialog(this,(view,h,m)->{prefs.edit().putString(key,String.format(Locale.US,"%02d:%02d",h,m)).apply();applySavedTheme();updateSystemBarIcons();showSettings();},hour,minute,true).show();}
     private void applySavedTheme() {
-        String theme = prefs == null ? "pink" : prefs.getString("app_theme", "pink");
-        if(prefs!=null && prefs.getBoolean("scheduled_dark_enabled",false)){Calendar now=Calendar.getInstance(AppTime.zone());int current=now.get(Calendar.HOUR_OF_DAY)*60+now.get(Calendar.MINUTE);int start=parseClockMinutes(prefs.getString("scheduled_dark_start","21:00"),1260),end=parseClockMinutes(prefs.getString("scheduled_dark_end","07:00"),420);if(start<=end?(current>=start&&current<end):(current>=start||current<end))theme="night";}
-        if ("system".equals(theme)) {
-            boolean darkMode=(getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;
-            if(Build.VERSION.SDK_INT>=31){try{int accent=getResources().getIdentifier("system_accent1_600","color","android"),bg=getResources().getIdentifier(darkMode?"system_neutral1_900":"system_neutral1_10","color","android"),surface=getResources().getIdentifier(darkMode?"system_neutral1_800":"system_neutral1_50","color","android"),fg=getResources().getIdentifier(darkMode?"system_neutral1_50":"system_neutral1_900","color","android");PINK=getResources().getColor(accent,getTheme());BG=getResources().getColor(bg,getTheme());PALE=getResources().getColor(surface,getTheme());DARK=getResources().getColor(fg,getTheme());MUTED=darkMode?0xFFBDB5C1:0xFF827A83;}catch(Exception e){BG=darkMode?0xFF17151D:0xFFFFF9F7;PINK=0xFFC97891;PALE=darkMode?0xFF302735:0xFFFCEEF2;DARK=darkMode?0xFFF4EAF0:0xFF3F3439;MUTED=darkMode?0xFFC8BDC8:0xFF75666D;}}
-            else if(darkMode){BG=0xFF17151D;PINK=0xFFE39AB5;PALE=0xFF302735;DARK=0xFFF4EAF0;MUTED=0xFFC8BDC8;}
-            else{BG=0xFFFFF9F7;PINK=0xFFC97891;PALE=0xFFFCEEF2;DARK=0xFF3F3439;MUTED=0xFF75666D;}
+        ThemePalette palette=ThemePalette.resolve(this,prefs);
+        BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;
+        applyAccentOverlay(palette.theme);
+        if(getWindow()!=null){
+            getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(BG));
+            getWindow().getDecorView().setBackgroundColor(BG);
+            getWindow().setStatusBarColor(BG);
+            getWindow().setNavigationBarColor(BG);
+            if(Build.VERSION.SDK_INT>=29){getWindow().setStatusBarContrastEnforced(false);getWindow().setNavigationBarContrastEnforced(false);}
+            if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(true);
+            updateSystemBarIcons();
         }
-        else if ("night".equals(theme)) { BG=0xFF17151D; PINK=0xFFE39AB5; PALE=0xFF302735; DARK=0xFFF4EAF0; MUTED=0xFFC8BDC8; }
-        else if ("lavender".equals(theme)) { BG=0xFFF8F7FC; PINK=0xFF8070A8; PALE=0xFFF0EDFA; DARK=0xFF292638; MUTED=0xFF858096; }
-        else if ("mint".equals(theme)) { BG=0xFFF5FAF7; PINK=0xFF659B86; PALE=0xFFEAF5EF; DARK=0xFF34443D; MUTED=0xFF60786B; }
-        else if ("white".equals(theme)) { BG=0xFFF7F8FA; PINK=0xFF65758B; PALE=0xFFE9EDF2; DARK=0xFF303844; MUTED=0xFF65717F; }
-        else if ("brown".equals(theme)) { BG=0xFFF7F1EA; PINK=0xFF8B6046; PALE=0xFFEDE0D2; DARK=0xFF49382E; MUTED=0xFF796657; }
-        else if ("gold".equals(theme)) { BG=0xFFFFF8DF; PINK=0xFFC49318; PALE=0xFFF5E2A6; DARK=0xFF49340B; MUTED=0xFF795B1E; }
-        else if ("luxury".equals(theme)) { BG=0xFF211B18; PINK=0xFFD6B36A; PALE=0xFF3A3028; DARK=0xFFF3E7D0; MUTED=0xFFC5B598; }
-        else if ("sky".equals(theme)) { BG=0xFFF1F8FC; PINK=0xFF5D91B5; PALE=0xFFE1EFF8; DARK=0xFF304656; MUTED=0xFF5E788A; }
-        else if ("peach".equals(theme)) { BG=0xFFFFF5EF; PINK=0xFFD88968; PALE=0xFFFBE5D9; DARK=0xFF513D34; MUTED=0xFF856C60; }
-        else if ("red".equals(theme)) { BG=0xFFFFF5F4; PINK=0xFFB32635; PALE=0xFFF8E2E3; DARK=0xFF4B2026; MUTED=0xFF81595E; }
-        else if ("lv".equals(theme)) { BG=0xFFF4E8D5; PINK=0xFF76502F; PALE=0xFFE7D2B3; DARK=0xFF3B281C; MUTED=0xFF76604A; }
-        else if ("custom".equals(theme)) {
-            String bg=prefs==null?"light":prefs.getString("custom_theme_background","light");
-            if("black".equals(bg)){BG=0xFF101114;PALE=0xFF202226;DARK=0xFFF2F2F4;MUTED=0xFFAAAAB2;}
-            else if("dark".equals(bg)){BG=0xFF292B30;PALE=0xFF383B42;DARK=0xFFF3F4F6;MUTED=0xFFB8BBC3;}
-            else{BG=0xFFF7F8FA;PALE=0xFFE9EDF2;DARK=0xFF303844;MUTED=0xFF65717F;}
-            PINK=prefs==null?0xFFC97891:prefs.getInt("app_accent_color",0xFFC97891);
-        }
-        else { BG=0xFFFFF9F7; PINK=0xFFC97891; PALE=0xFFFCEEF2; DARK=0xFF3F3439; MUTED=0xFF75666D; }
-        applyAccentOverlay(theme);
-        if (prefs != null && prefs.contains("app_accent_color")) PINK = prefs.getInt("app_accent_color", PINK);
-        if (getWindow() != null) { getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(BG)); getWindow().getDecorView().setBackgroundColor(BG); if(Build.VERSION.SDK_INT>=30){getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);getWindow().setDecorFitsSystemWindows(false);if(Build.VERSION.SDK_INT>=29){getWindow().setStatusBarContrastEnforced(false);getWindow().setNavigationBarContrastEnforced(false);}}else{getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);} updateSystemBarIcons(); }
     }
     private void showCustomThemeAccentPicker(){
         final String[] names={"Розовый","Лавандовый","Мятный","Голубой","Персиковый","Красный","Золотой","Графитовый"};
@@ -4159,8 +4143,9 @@ public class MainActivity extends Activity {
     private void polishDialog(android.app.AlertDialog dialog){
         if(dialog==null||dialog.getWindow()==null)return;
         android.view.Window window=dialog.getWindow();
-        int surface=isDarkAppearance()?0xFF292431:0xFFFFFCFD;
-        int outline=isDarkAppearance()?0xFF514454:0xFFF0DCE4;
+        ThemePalette palette=ThemePalette.resolve(this,prefs);
+        int surface=palette.surface;
+        int outline=palette.border;
         window.setBackgroundDrawable(shape(surface,24,outline));
         window.setDimAmount(0.30f);
         int width=Math.min(getResources().getDisplayMetrics().widthPixels-dp(36),dp(420));
@@ -5069,39 +5054,18 @@ public class MainActivity extends Activity {
                 c==0xFF9D777B||c==0xFF60786B||c==0xFF5E788A||c==0xFF856C60||
                 c==0xFF81595E||c==0xFF76604A||c==0xFF795B1E;
     }
-    private boolean isDarkAppearance(){String t=prefs==null?"pink":prefs.getString("app_theme","pink");String customBg=prefs==null?"light":prefs.getString("custom_theme_background","light");return "night".equals(t)||"luxury".equals(t)||("custom".equals(t)&&!"light".equals(customBg))||("system".equals(t)&&(getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES);}
+    private boolean isDarkAppearance(){return ThemePalette.resolve(this,prefs).dark;}
     private LinearLayout card() {
         LinearLayout l=new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
         l.setPadding(dp(18),dp(16),dp(18),dp(16));
-        String theme=prefs==null?"pink":prefs.getString("app_theme","pink");
-        boolean night=isDarkAppearance();
-        int surface,border;
-        switch(theme){
-            case "system": surface=isDarkAppearance()?blendColors(PALE,BG,0.28f):0xFFFFFFFF;border=blendColors(PINK,BG,isDarkAppearance()?0.55f:0.82f);break;
-            case "night": surface=0xFF25212B;border=0xFF403541;break;
-            case "luxury": surface=0xFF30251F;border=0xFF78613D;break;
-            case "lavender": surface=night?0xFF25212B:0xFFFFFFFF;border=night?0xFF403541:0xFFE5E1EF;break;
-            case "mint": surface=night?0xFF252B28:0xFFFEFFFE;border=night?0xFF3C5147:0xFFDCEBE2;break;
-            case "white": surface=night?0xFF252A32:0xFFFFFFFF;border=night?0xFF414B58:0xFFDCE1E8;break;
-            case "brown": surface=night?0xFF302720:0xFFFFFCF7;border=night?0xFF594535:0xFFE1D0BE;break;
-            case "gold": surface=night?0xFF302A1D:0xFFFFFBEA;border=night?0xFF665329:0xFFD9B64B;break;
-            case "sky": surface=night?0xFF202B33:0xFFFFFFFF;border=night?0xFF3A5262:0xFFD4E5F0;break;
-            case "peach": surface=night?0xFF30251F:0xFFFFFCF9;border=night?0xFF654638:0xFFF0D2C4;break;
-            case "red": surface=night?0xFF302124:0xFFFFFCFC;border=night?0xFF5A343A:0xFFECC9CC;break;
-            case "lv": surface=night?0xFF30281F:0xFFFFF9EF;border=night?0xFF68553B:0xFFC6A779;break;
-            default: surface=night?0xFF30232A:0xFFFFFFFF;border=night?0xFF60404E:0xFFF4DCE5;break;
-        }
-        // Единый стиль карточек приложения: мягкий фирменный градиент как на главной,
-        // без обводки и без изменения размеров, отступов или расположения.
-        int tint=isDarkAppearance()?0xFFB9A5E8:PINK;
-        float tintStrength=isDarkAppearance()?0.105f:0.052f;
-        GradientDrawable bg=(GradientDrawable)homePanel(tint,24,tintStrength);
-        if(Build.VERSION.SDK_INT>=21)l.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x1E000000|(PINK&0x00FFFFFF)),bg,shape(surface,24,0)));
+        ThemePalette palette=ThemePalette.resolve(this,prefs);
+        GradientDrawable bg=(GradientDrawable)homePanel(palette.accent,24,palette.dark?0.105f:0.052f);
+        if(Build.VERSION.SDK_INT>=21)l.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x1E000000|(palette.accent&0x00FFFFFF)),
+                bg,shape(palette.surface,24,0)));
         else l.setBackground(bg);
-        l.setElevation(0f);
-        l.setClipToOutline(Build.VERSION.SDK_INT >= 21);
-        l.setFocusable(false);
+        l.setElevation(0f);l.setClipToOutline(Build.VERSION.SDK_INT>=21);l.setFocusable(false);
         return l;
     }
     private void addText(LinearLayout parent, String value, int size, int color, boolean bold) { TextView t = text(value, size, color, bold); parent.addView(t, lp(-1, -2, 0, 0, 0, 5)); }
