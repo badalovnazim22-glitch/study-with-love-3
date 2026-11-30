@@ -902,10 +902,10 @@ public class MainActivity extends Activity {
         LinearLayout brandRow = new LinearLayout(this);
         brandRow.setGravity(Gravity.CENTER_VERTICAL);
         brandRow.setPadding(dp(12), dp(7), dp(8), dp(7));
-        brandRow.setBackground(shape(themeSurfaceColor(0xFFFCEEF2), 30, 0));
+        GradientDrawable brandSurface=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xFFF0EFFB,0xFFECEBFA});brandSurface.setCornerRadius(dp(30));brandRow.setBackground(brandSurface);
         TextView flower = text("✿", 16, PINK, true);
         brandRow.addView(flower, lp(24, 24, 0, 0, 7, 0));
-        TextView brand = text("STUDY WITH LOVE", 9, PINK, true);
+        TextView brand = text("STUDY WITH LOVE", 10, PINK, true);
         brand.setLetterSpacing(0.10f);
         brandRow.addView(brand, new LinearLayout.LayoutParams(0, dp(24), 1f));
         if (currentScreen.equals("home")) {
@@ -951,7 +951,7 @@ public class MainActivity extends Activity {
                 }
                 root.addView(titleRow,lp(-1,40,0,0,0,10));
             } else {
-                TextView h = text(title, 23, DARK, true);
+                TextView h = text("⭐  " + title, 23, DARK, true);
                 h.setLetterSpacing(-0.02f);
                 root.addView(h, lp(-1, -2, 0, 0, 0, 6));
             }
@@ -1027,7 +1027,7 @@ public class MainActivity extends Activity {
         GradientDrawable navBg=new GradientDrawable();
         navBg.setColor(isDarkAppearance()?0xF5211E29:0xF5FFFFFF);
         navBg.setCornerRadius(dp(30));
-        navBg.setStroke(dp(1),isDarkAppearance()?0x55393442:0x55ECEAF2);
+        navBg.setStroke(dp(1),isDarkAppearance()?0x55393442:0x33DAD7F0);
         bar.setBackground(navBg);
         bar.setElevation(dp(10));
         bar.setClipToOutline(true);
@@ -1039,7 +1039,7 @@ public class MainActivity extends Activity {
             boolean selected=key.equals(active);
             android.widget.FrameLayout item=new android.widget.FrameLayout(this);
             item.setBackground(selected
-                ?shape(adjustColor(PINK,0.88f),24,0)
+                ?shape("home".equals(currentScreen)?0xFF7665C8:adjustColor(PINK,0.88f),24,0)
                 :shape(0x00FFFFFF,24,0));
 
             // Иконка и подпись собраны в одну высокую мягкую капсулу активной вкладки.
@@ -1615,6 +1615,9 @@ public class MainActivity extends Activity {
         int remaining = Math.max(0, dailyGoal - dailyDone);
         String homeSubtitle = returningAfterGap ? "Рада тебя видеть. Давай начнём с малого. · До цели " + remaining + " мин."
                 : (currentStreak() > 0 ? "🔥 Серия: " + currentStreak() + " " + dayWord(currentStreak()) : "Начни новую серию сегодня") + " · Осталось " + remaining + " мин. до цели дня";
+        int savedBg=BG,savedAccent=PINK,savedPale=PALE,savedDark=DARK,savedMuted=MUTED;
+        boolean referencePalette="pink".equals(prefs.getString("app_theme","pink"));
+        if(referencePalette){BG=0xFFF7F7FD;PINK=0xFF7665C8;PALE=0xFFF0EFFB;DARK=0xFF292B49;MUTED=0xFF77778F;}
         base(greetingTitle, homeSubtitle);
 
         int totalTopics = 0, completedTopics = 0;
@@ -1843,6 +1846,7 @@ public class MainActivity extends Activity {
         reorderHomeBlocks();
         applyHomeBlockVisibility();
         animateHomeCascade();
+        BG=savedBg;PINK=savedAccent;PALE=savedPale;DARK=savedDark;MUTED=savedMuted;
     }
 
 private class HomePanelArtView extends View {
@@ -1972,14 +1976,14 @@ private class HomePanelArtView extends View {
     }
 
     private void reorderHomeBlocks(){
-        if(root==null)return;String[] defaults={"mood","stats","weekly","ai","progress","emotions","planner","reminders"};String saved=prefs.getString("home_block_order","mood,stats,weekly,ai,progress,emotions,planner,reminders");List<String> order=new ArrayList<>();for(String key:saved.split(","))if(java.util.Arrays.asList(defaults).contains(key)&&!order.contains(key))order.add(key);for(String key:defaults)if(!order.contains(key))order.add(key);order.remove("reminders");order.add("reminders");Map<String,List<View>> groups=new LinkedHashMap<>();for(String key:defaults)groups.put(key,new ArrayList<View>());int first=-1;for(int i=0;i<root.getChildCount();i++){Object tag=root.getChildAt(i).getTag();if(tag instanceof String&&((String)tag).startsWith("home_")){String key=((String)tag).substring(5);if(groups.containsKey(key)){if(first<0)first=i;groups.get(key).add(root.getChildAt(i));}}}if(first<0)return;for(List<View> group:groups.values())for(View v:group)root.removeView(v);int at=Math.min(first,root.getChildCount());for(String key:order)for(View v:groups.get(key))root.addView(v,at++);
+        if(root==null)return;String[] defaults={"stats","weekly","ai","progress","emotions","mood","planner","reminders"};String saved=prefs.getString("home_block_order","stats,weekly,ai,progress,emotions,mood,planner,reminders");if("mood,stats,weekly,ai,progress,emotions,planner,reminders".equals(saved))saved="stats,weekly,ai,progress,emotions,mood,planner,reminders";List<String> order=new ArrayList<>();for(String key:saved.split(","))if(java.util.Arrays.asList(defaults).contains(key)&&!order.contains(key))order.add(key);for(String key:defaults)if(!order.contains(key))order.add(key);order.remove("reminders");order.add("reminders");Map<String,List<View>> groups=new LinkedHashMap<>();for(String key:defaults)groups.put(key,new ArrayList<View>());int first=-1;for(int i=0;i<root.getChildCount();i++){Object tag=root.getChildAt(i).getTag();if(tag instanceof String&&((String)tag).startsWith("home_")){String key=((String)tag).substring(5);if(groups.containsKey(key)){if(first<0)first=i;groups.get(key).add(root.getChildAt(i));}}}if(first<0)return;for(List<View> group:groups.values())for(View v:group)root.removeView(v);int at=Math.min(first,root.getChildCount());for(String key:order)for(View v:groups.get(key))root.addView(v,at++);
     }
     private void showHomeBlockOrderDialog(){
-        final String[] keys={"mood","stats","weekly","ai","progress","emotions","planner","reminders"};
-        final String[] names={"Настроение","Статистика","Недельная цель","Карточка ИИ","Твой прогресс","Быстрый доступ","План на день","Напоминания"};
-        final String[] prefKeys={"home_show_mood","home_show_stats","home_show_weekly","home_show_ai","home_show_progress","home_show_emotions","home_show_planner","home_show_reminders"};
+        final String[] keys={"stats","weekly","ai","progress","emotions","mood","planner","reminders"};
+        final String[] names={"Статистика","Недельная цель","Карточка ИИ","Твой прогресс","Быстрый доступ","Настроение","План на день","Напоминания"};
+        final String[] prefKeys={"home_show_stats","home_show_weekly","home_show_ai","home_show_progress","home_show_emotions","home_show_mood","home_show_planner","home_show_reminders"};
         List<String> order=new ArrayList<>();
-        for(String key:prefs.getString("home_block_order","mood,stats,weekly,ai,progress,emotions,planner,reminders").split(","))if(java.util.Arrays.asList(keys).contains(key)&&!order.contains(key))order.add(key);
+        for(String key:prefs.getString("home_block_order","stats,weekly,ai,progress,emotions,mood,planner,reminders").split(","))if(java.util.Arrays.asList(keys).contains(key)&&!order.contains(key))order.add(key);
         for(String key:keys)if(!order.contains(key))order.add(key);
         Map<String,Boolean> visibility=new HashMap<>();
         for(int i=0;i<keys.length;i++)visibility.put(keys[i],prefs.getBoolean(prefKeys[i],true));
