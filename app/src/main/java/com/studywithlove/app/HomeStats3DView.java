@@ -41,8 +41,8 @@ public final class HomeStats3DView extends TextureView implements Choreographer.
         this.animationType = type;
         this.modelResource = type == 0 ? R.raw.home_stats_flame
                 : type == 1 ? R.raw.home_stats_books : R.raw.home_stats_trophy;
+        // TextureView cannot draw a background drawable; transparency is configured via setOpaque(false).
         setOpaque(false);
-        setBackgroundColor(Color.TRANSPARENT);
         setLayerType(View.LAYER_TYPE_HARDWARE, null);
         addOnAttachStateChangeListener(new OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) {
