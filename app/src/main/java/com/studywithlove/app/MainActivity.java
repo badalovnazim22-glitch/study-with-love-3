@@ -2131,13 +2131,15 @@ public class MainActivity extends Activity {
 
     private void saveEnglishReviewWord(String[] word){
         java.util.Set<String> saved=new java.util.HashSet<>(prefs.getStringSet("english_review_words",new java.util.HashSet<>()));
+        java.util.Set<String> mastered=new java.util.HashSet<>(prefs.getStringSet("english_mastered_words",new java.util.HashSet<>()));
         String encoded=word[0]+"|||"+word[1];
+        mastered.removeIf(item->item.split(java.util.regex.Pattern.quote("|||"),2)[0].equalsIgnoreCase(word[0]));
         int errors=englishReviewErrorCount(word[0]);
         SharedPreferences.Editor editor=prefs.edit().putInt(englishReviewErrorKey(word[0]),Math.min(99,errors+1));
         editor.putInt(englishReviewStageKey(word[0]),0);
         editor.putLong(englishReviewDueKey(word[0]),System.currentTimeMillis());
         saved.add(encoded);
-        editor.putStringSet("english_review_words",saved).apply();
+        editor.putStringSet("english_review_words",saved).putStringSet("english_mastered_words",mastered).apply();
     }
 
     private void removeEnglishReviewWord(String encoded){
@@ -2165,7 +2167,14 @@ public class MainActivity extends Activity {
             editor.putLong(englishReviewDueKey(word),System.currentTimeMillis()+10L*60L*1000L);
         }else{
             int stage=prefs.getInt(englishReviewStageKey(word),0);
-            if(stage>=4){removeEnglishReviewWord(encoded);return;}
+            if(stage>=4){
+                java.util.Set<String> mastered=new java.util.HashSet<>(prefs.getStringSet("english_mastered_words",new java.util.HashSet<>()));
+                mastered.add(encoded);
+                prefs.edit().putStringSet("english_mastered_words",mastered).apply();
+                removeEnglishReviewWord(encoded);
+                showEnglishReview();
+                return;
+            }
             long[] intervals={1L,3L,7L,14L};
             editor.putInt(englishReviewStageKey(word),stage+1);
             editor.putLong(englishReviewDueKey(word),System.currentTimeMillis()+intervals[stage]*24L*60L*60L*1000L);
@@ -2222,7 +2231,10 @@ public class MainActivity extends Activity {
     private void showEnglishQuiz(){
         stopQuizTimer();quizActive=false;currentScreen="english_quiz";base("Английский 🇬🇧","");
         addQuizRecordCard(root,"english_quiz_best","english_quiz_total_correct","английском");
-        int reviewCount=prefs.getStringSet("english_review_words",new java.util.HashSet<>()).size();Button reviewButton=button("Повторить ошибки · "+reviewCount,false);reviewButton.setOnClickListener(v->showEnglishReview());root.addView(reviewButton,lp(-1,42,0,0,0,9));
+        int masteredCount=prefs.getStringSet("english_mastered_words",new java.util.HashSet<>()).size();
+        int reviewCount=prefs.getStringSet("english_review_words",new java.util.HashSet<>()).size();
+        addText(root,"ВЫУЧЕНО СЛОВ · "+masteredCount+"     К ПОВТОРЕНИЮ · "+reviewCount,11,MUTED,true);
+        Button reviewButton=button("Повторить ошибки · "+reviewCount,false);reviewButton.setOnClickListener(v->showEnglishReview());root.addView(reviewButton,lp(-1,42,0,0,0,9));
         addText(root,"РЕЖИМ ИГРЫ",12,PINK,true);
         FrameLayout track=new FrameLayout(this);track.setBackground(shape(PALE,18,0));View mark=new View(this);mark.setBackground(shape(PINK,15,0));FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(0,dp(36),Gravity.START|Gravity.CENTER_VERTICAL);mp.leftMargin=dp(3);track.addView(mark,mp);
         LinearLayout labels=new LinearLayout(this);labels.setOrientation(LinearLayout.HORIZONTAL);TextView timed=text("⏱ С таймером",13,quizTimed?0xFFFFFFFF:DARK,true);TextView free=text("☁ Без времени",13,quizTimed?DARK:0xFFFFFFFF,true);timed.setGravity(Gravity.CENTER);free.setGravity(Gravity.CENTER);labels.addView(timed,new LinearLayout.LayoutParams(0,dp(42),1f));labels.addView(free,new LinearLayout.LayoutParams(0,dp(42),1f));track.addView(labels,new FrameLayout.LayoutParams(-1,-1));
