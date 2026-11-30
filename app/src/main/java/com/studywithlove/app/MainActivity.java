@@ -586,7 +586,7 @@ public class MainActivity extends Activity {
         else if ("lavender".equals(theme)) { BG=0xFFF8F7FC; PINK=0xFF8070A8; PALE=0xFFF0EDFA; DARK=0xFF292638; MUTED=0xFF858096; }
         else if ("mint".equals(theme)) { BG=0xFFF5FAF7; PINK=0xFF659B86; PALE=0xFFEAF5EF; DARK=0xFF34443D; MUTED=0xFF60786B; }
         else if ("white".equals(theme)) { BG=0xFFF7F8FA; PINK=0xFF65758B; PALE=0xFFE9EDF2; DARK=0xFF303844; MUTED=0xFF65717F; }
-        else { BG=0xFFFFF9F7; PINK=0xFFC97891; PALE=0xFFFCEEF2; DARK=0xFF3F3439; MUTED=0xFF75666D; }
+        else { BG=0xFFF5F7FB; PINK=0xFF829BCB; PALE=0xFFEAF0F8; DARK=0xFF30394B; MUTED=0xFF747C8D; }
         if (getWindow()!=null) { getWindow().setStatusBarColor(BG); getWindow().setNavigationBarColor(BG); }
     }
 
@@ -1485,6 +1485,7 @@ public class MainActivity extends Activity {
             else if(darkMode){BG=0xFF17151D;PINK=0xFFE39AB5;PALE=0xFF302735;DARK=0xFFF4EAF0;MUTED=0xFFC8BDC8;}
             else{BG=0xFFFFF9F7;PINK=0xFFC97891;PALE=0xFFFCEEF2;DARK=0xFF3F3439;MUTED=0xFF75666D;}
         }
+        else if ("pink".equals(theme)) { BG=0xFFF5F7FB; PINK=0xFF829BCB; PALE=0xFFEAF0F8; DARK=0xFF30394B; MUTED=0xFF747C8D; }
         else if ("night".equals(theme)) { BG=0xFF17151D; PINK=0xFFE39AB5; PALE=0xFF302735; DARK=0xFFF4EAF0; MUTED=0xFFC8BDC8; }
         else if ("lavender".equals(theme)) { BG=0xFFF8F7FC; PINK=0xFF8070A8; PALE=0xFFF0EDFA; DARK=0xFF292638; MUTED=0xFF858096; }
         else if ("mint".equals(theme)) { BG=0xFFF5FAF7; PINK=0xFF659B86; PALE=0xFFEAF5EF; DARK=0xFF34443D; MUTED=0xFF60786B; }
@@ -1581,6 +1582,7 @@ public class MainActivity extends Activity {
         }
         moodCard.addView(choices, lp(-1, 36, 0, 0, 0, 0));
         host.addView(moodCard, lp(-1, -2, 0, 0, 0, 12));
+        moodCard.setTag("home_mood");
     }
 
     private android.graphics.drawable.Drawable homePanel(int tint, int radius, float tintStrength) {
@@ -1598,8 +1600,7 @@ public class MainActivity extends Activity {
         StudyWidgetProvider.updateAll(this);
         String displayName = prefs.getString("display_name", "Друг");
         int hourNow = Calendar.getInstance(AppTime.zone()).get(Calendar.HOUR_OF_DAY);
-        String avatar = prefs.getString("onboarding_avatar", "");
-        String greetingTitle = (!prefs.getBoolean("mascot_enabled",true)||avatar.isEmpty() ? "" : avatar + "  ") + (hourNow < 12 ? "Доброе утро, " + displayName : hourNow < 18 ? "Добрый день, " + displayName : "Как прошёл день, " + displayName + "?");
+        String greetingTitle = hourNow < 12 ? "Доброе утро, " + displayName : hourNow < 18 ? "Добрый день, " + displayName : "Как прошёл день, " + displayName + "?";
         String lastStudy = prefs.getString("last_study_date", "");
         boolean returningAfterGap = !lastStudy.isEmpty() && !todayKey().equals(lastStudy) && !isYesterday(lastStudy);
         int dailyGoal = prefs.getInt("daily_goal_minutes", 15);
@@ -1686,7 +1687,6 @@ public class MainActivity extends Activity {
         root.addView(continueCard, lp(-1, -2, 0, 1, 0, 6));
 
         addDailyMoodCard(root);
-        if(root.getChildCount()>0)root.getChildAt(root.getChildCount()-1).setTag("home_mood");
 
         // Compact editorial statistics: one number, one label, no decorative illustrations.
         LinearLayout homeStats = new LinearLayout(this);
@@ -1813,7 +1813,7 @@ public class MainActivity extends Activity {
         reminder.setOnClickListener(v -> showReminderSettings());
         root.addView(reminder, lp(-1, dp(38), 0, 2, 0, 1));reminder.setTag("home_reminders");
 
-        TextView made = text("Сделано с любовью ♡", 11, DARK, false);
+        TextView made = text("Твой ритм. Твой прогресс.", 10, MUTED, false);
         made.setGravity(Gravity.CENTER);
         root.addView(made, lp(-1, 24, 0, 2, 0, 0));
         reorderHomeBlocks();
@@ -1842,7 +1842,7 @@ public class MainActivity extends Activity {
                 tile.setElevation(0f);
                 FrameLayout iconPlate=new FrameLayout(this);
                 iconPlate.setBackground(shape(isDarkAppearance()?0xFF3B4053:blendColors(iconColors[index],0xFFFFFFFF,0.87f),12,0));
-                TextView iconGlyph=text(new String[]{"✿","◌","▦","✧","∞","✓"}[index],20,
+                TextView iconGlyph=text(new String[]{"01","02","03","04","05","06"}[index],20,
                         isDarkAppearance()?0xFFC8C5E6:iconColors[index],true);
                 iconGlyph.setGravity(Gravity.CENTER);
                 iconPlate.addView(iconGlyph,new FrameLayout.LayoutParams(-1,-1));
