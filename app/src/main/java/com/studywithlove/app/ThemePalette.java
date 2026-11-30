@@ -34,7 +34,11 @@ public final class ThemePalette {
     }
 
     public static ThemePalette resolve(Context context,SharedPreferences prefs) {
-        String theme=effectiveTheme(context,prefs);
+        return resolveTheme(context,prefs,effectiveTheme(context,prefs));
+    }
+
+    public static ThemePalette resolveTheme(Context context,SharedPreferences prefs,String requestedTheme) {
+        String theme=requestedTheme==null?"pink":requestedTheme;
         boolean systemDark=(context.getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
         int bg=0xFFF8F7FC,accent=0xFF8070A8,soft=0xFFF0EDFA,ink=0xFF292638,muted=0xFF858096,surface=0xFFFFFFFF,border=0xFFE5E1EF;
         switch(theme) {
