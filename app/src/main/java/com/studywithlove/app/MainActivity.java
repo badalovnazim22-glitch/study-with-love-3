@@ -1543,7 +1543,7 @@ public class MainActivity extends Activity {
         private void addDailyMoodCard(LinearLayout host) {
         LinearLayout moodCard = card();
         moodCard.setPadding(dp(13), dp(10), dp(13), dp(10));
-        addText(moodCard, "КАК ТЫ СЕБЯ ЧУВСТВУЕШЬ?", 12, PINK, true);
+        addText(moodCard, "КАК ТЫ СЕБЯ ЧУВСТВУЕШЬ?", 11, isDarkAppearance()?0xFFC5B9F0:0xFF7776B8, true);
         TextView hint = text("Выбери настроение — подскажу, с чего начать.", 12, MUTED, false);
         moodCard.addView(hint, lp(-1, -2, 0, 2, 0, 7));
         String[] faces = {"😴", "😌", "🙂", "😊", "⚡"};
@@ -1561,11 +1561,11 @@ public class MainActivity extends Activity {
             option.setGravity(Gravity.CENTER);
             option.setPadding(dp(2), dp(4), dp(2), dp(4));
             boolean active = selected.equals(String.valueOf(i));
-            option.setBackground(shape(active ? PALE : 0x00FFFFFF, 14, active ? PINK : 0));
+            option.setBackground(shape(active ? (isDarkAppearance()?0xFF34324B:0xFFECEBFA) : 0x00FFFFFF, 14, active ? (isDarkAppearance()?0xFF9D91D4:0xFFAAA2DA) : 0));
             TextView face = text(faces[i], 22, DARK, false);
             face.setGravity(Gravity.CENTER);
             option.addView(face, lp(-1, 32, 0, 0, 0, 1));
-            TextView label = text(names[i], 10, active ? PINK : MUTED, active);
+            TextView label = text(names[i], 10, active ? (isDarkAppearance()?0xFFD7CFF8:0xFF7776B8) : MUTED, active);
             label.setGravity(Gravity.CENTER);
             label.setMaxLines(1);
             option.addView(label, lp(-1, 20, 0, 0, 0, 0));
@@ -1818,7 +1818,7 @@ public class MainActivity extends Activity {
         aiCard.setGravity(Gravity.CENTER_VERTICAL);
         aiCard.setPadding(dp(14), dp(10), dp(14), dp(10));
         aiCard.setBackground(homePanel(0xFFB9A5E8, 20, isDarkAppearance() ? 0.18f : 0.11f));
-        TextView aiIcon = text("✧", 28, PINK, true);
+        TextView aiIcon = text("✧", 28, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true);
         aiIcon.setGravity(Gravity.CENTER);
         aiCard.addView(aiIcon, lp(42, 44, 0, 0, 10, 0));
         LinearLayout aiWords = new LinearLayout(this);
@@ -1826,7 +1826,7 @@ public class MainActivity extends Activity {
         addText(aiWords, "Есть вопросы по теме?", 15, DARK, true);
         addText(aiWords, "Спроси ИИ-помощника", 12, MUTED, false);
         aiCard.addView(aiWords, new LinearLayout.LayoutParams(0, -2, 1f));
-        aiCard.addView(text("›", 27, PINK, true));
+        aiCard.addView(text("›", 27, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true));
         aiCard.setOnClickListener(v -> launchAiTutor());
         root.addView(aiCard, lp(-1, -2, 0, 0, 0, 8));aiCard.setTag("home_ai");
 
@@ -1837,13 +1837,13 @@ public class MainActivity extends Activity {
         reminder.setOrientation(LinearLayout.HORIZONTAL);
         reminder.setGravity(Gravity.CENTER_VERTICAL);
         reminder.setPadding(dp(8), dp(2), dp(7), dp(2));
-        reminder.setBackground(homePanel(PINK, 15, isDarkAppearance() ? 0.10f : 0.055f));
+        reminder.setBackground(homePanel(0xFF8F91CF, 15, isDarkAppearance() ? 0.12f : 0.065f));
         LinearLayout reminderWords = new LinearLayout(this);
         reminderWords.setOrientation(LinearLayout.VERTICAL);
-        addText(reminderWords, "НАПОМИНАНИЯ", 8, PINK, true);
+        addText(reminderWords, "НАПОМИНАНИЯ", 8, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true);
         addText(reminderWords, reminderSummary(), 9, DARK, false);
         reminder.addView(reminderWords, new LinearLayout.LayoutParams(0, -2, 1f));
-        reminder.addView(text("›", 19, PINK, true), lp(20, 24, 2, 0, 0, 0));
+        reminder.addView(text("›", 19, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true), lp(20, 24, 2, 0, 0, 0));
         reminder.setOnClickListener(v -> showReminderSettings());
         root.addView(reminder, lp(-1, dp(30), 0, 2, 0, 1));reminder.setTag("home_reminders");
 
@@ -1870,20 +1870,19 @@ public class MainActivity extends Activity {
                 final int index=rowIndex*2+col;
                 LinearLayout tile=card();tile.setOrientation(LinearLayout.HORIZONTAL);tile.setGravity(Gravity.CENTER_VERTICAL);
                 tile.setPadding(dp(7),dp(7),dp(7),dp(7));
-                int accent=homeFeatureAccent();
-                tile.setBackground(homePanel(accent,20,isDarkAppearance()?0.18f:0.085f));
+                tile.setBackground(homePanel(iconColors[index],20,isDarkAppearance()?0.16f:0.075f));
                 tile.setElevation(0f);
                 FrameLayout iconPlate=new FrameLayout(this);
                 GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                         new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.18f),blendColors(iconColors[index],0xFF554477,0.10f)});
-                iconBg.setShape(GradientDrawable.OVAL);
+                iconBg.setShape(GradientDrawable.RECTANGLE);
                 iconPlate.setBackground(iconBg);
-                iconBg.setCornerRadius(dp(15));
+                iconBg.setCornerRadius(dp(14));
                 iconPlate.setBackground(iconBg);
                 HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index,iconColors[index]);
                 iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
                 iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                tile.addView(iconPlate,lp(46,54,0,0,8,0));
+                tile.addView(iconPlate,lp(48,48,0,0,9,0));
                 LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);
                 words.setGravity(Gravity.CENTER_VERTICAL);
                 TextView title=text(titles[index],12,DARK,true);
@@ -1899,11 +1898,11 @@ public class MainActivity extends Activity {
                 tile.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
                 tile.setContentDescription(titles[index]+". "+details[index]);
                 tile.setFocusable(true);tile.setOnClickListener(v->animateLessonTap(tile,actions[index]));
-                LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(94),1f);
+                LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(92),1f);
                 cardLp.setMargins(dp(3),dp(3),dp(3),dp(3));
                 row.addView(tile,cardLp);
             }
-            grid.addView(row,new LinearLayout.LayoutParams(-1,dp(100)));
+            grid.addView(row,new LinearLayout.LayoutParams(-1,dp(98)));
         }
         parent.addView(grid,lp(-1,-2,0,0,0,16));grid.setTag("home_emotions");
     }
@@ -1918,7 +1917,7 @@ public class MainActivity extends Activity {
             case "luxury":case "brown":return 0xFFC39A68;
             case "gold":return 0xFFC6A34B;
             case "system":return isDarkAppearance()?0xFFB7A2E8:0xFF8D91C8;
-            default:return PINK;
+            default:return 0xFF8C91CF;
         }
     }
 
