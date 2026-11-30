@@ -411,12 +411,12 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void showWelcome() { renderWelcomeStep(0, "", "neutral", "lavender", "Математика", 15, 0); }
+    private void showWelcome() { renderWelcomeStep(0, "", "neutral", "lavender", "Математика", 15, 1); }
 
     private void renderWelcomeStep(int step, String name, String address, String theme, String focus, int minutes, int slide) {
         currentScreen = "welcome";
         applyWelcomeTheme(theme);
-        int[] liveAccents={0xFFC97891,0xFF8979B8,0xFF659B86,0xFF5D91B5,0xFFD88968,0xFFC49318};
+        int[] liveAccents={0xFFC97891,0xFF8070A8,0xFF659B86,0xFF5D91B5,0xFFD88968,0xFFC49318};
         if(step==4) PINK=liveAccents[Math.max(0,Math.min(liveAccents.length-1,slide))];
         base("", "");
         root.setPadding(dp(20), dp(16), dp(20), dp(18));
@@ -536,8 +536,8 @@ public class MainActivity extends Activity {
         } else if (step == 4) {
             addText(page,"Выбери цвет акцента",25,DARK,true);
             addText(page,"Он сразу применяется к кнопкам и деталям.",14,MUTED,false);
-            int[] accents={0xFFC97891,0xFF8979B8,0xFF659B86,0xFF5D91B5,0xFFD88968,0xFFC49318};
-            String[] names={"Розовый","Лиловый","Мятный","Голубой","Персик","Золотой"};
+            int[] accents={0xFFC97891,0xFF8070A8,0xFF659B86,0xFF5D91B5,0xFFD88968,0xFFC49318};
+            String[] names={"Розовый","Лавандовый","Мятный","Голубой","Персик","Золотой"};
             int accentIndex=Math.max(0,Math.min(accents.length-1,slide));
             LinearLayout preview=card();preview.setPadding(dp(14),dp(12),dp(14),dp(12));preview.setBackground(shape(PALE,20,PINK));
             addText(preview,"Предпросмотр",14,DARK,true);
