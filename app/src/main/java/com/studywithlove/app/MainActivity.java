@@ -152,6 +152,7 @@ public class MainActivity extends Activity {
     private ScrollView activeScrollView;
     private int pendingSettingsScrollY=0;
     private String currentScreen = "home";
+    private String appliedThemeKey = "";
     private String renderedScreen = "";
     private final List<String> screenHistory = new ArrayList<>();
     private boolean navigatingBack = false;
@@ -1480,6 +1481,7 @@ public class MainActivity extends Activity {
     private void chooseClockPreference(String key,String title,String fallback){String value=prefs.getString(key,fallback);int hour=21,minute=0;try{String[] p=value.split(":");hour=Integer.parseInt(p[0]);minute=Integer.parseInt(p[1]);}catch(Exception ignored){}new TimePickerDialog(dialogContext(),(view,h,m)->{prefs.edit().putString(key,String.format(Locale.US,"%02d:%02d",h,m)).apply();applySavedTheme();updateSystemBarIcons();showSettings();},hour,minute,true).show();}
     private void applySavedTheme() {
         ThemePalette palette=ThemePalette.resolve(this,prefs);
+        appliedThemeKey=palette.theme;
         BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;
         applyAccentOverlay(palette.theme);
         if(getWindow()!=null){
@@ -3442,7 +3444,7 @@ public class MainActivity extends Activity {
     // App usage is tracked separately; only an explicit study action records a study day.
     private void saveForegroundUsage() { appUsageStartedElapsed=0L; }
 
-    @Override protected void onResume() { super.onResume(); foregroundActivity=this; AppUpdater.resumePendingInstall(this); activityVisible=true; appUsageStartedElapsed=SystemClock.elapsedRealtime(); if(prefs!=null){int pendingReminder=prefs.getInt("pending_reminder_id",-1);long pendingAt=prefs.getLong("pending_reminder_at",0L);if(pendingReminder>0){prefs.edit().putLong("reminder_opened_at_"+pendingReminder,System.currentTimeMillis()).remove("pending_reminder_id").remove("pending_reminder_at").apply();}if(pinWasBackgrounded&&!prefs.getString("app_pin_hash","").isEmpty()){pinWasBackgrounded=false;showPinLockDialog();}boolean wasDark=isDarkAppearance();applySavedTheme();updateSystemBarIcons();if(wasDark!=isDarkAppearance())showScreenByKey(currentScreen);if(scheduledThemeTick!=null)settingsHandler.removeCallbacks(scheduledThemeTick);scheduledThemeTick=new Runnable(){public void run(){if(isFinishing())return;boolean before=isDarkAppearance();applySavedTheme();if(before!=isDarkAppearance()){updateSystemBarIcons();showScreenByKey(currentScreen);}settingsHandler.postDelayed(this,60000L);}};settingsHandler.postDelayed(scheduledThemeTick,60000L);updateAchievementDates();scheduleReminders(this);rescheduleFutureLetterReminders(this);WeeklyReportReceiver.schedule(this);WeeklyBackupReceiver.schedule(this);StudyWidgetProvider.updateAll(this);if(prefs.getBoolean("timer_finish_prompt_pending",false)){prefs.edit().putBoolean("timer_finish_prompt_pending",false).apply();showTimerFinishPrompt();}} }
+    @Override protected void onResume() { super.onResume(); foregroundActivity=this; AppUpdater.resumePendingInstall(this); activityVisible=true; appUsageStartedElapsed=SystemClock.elapsedRealtime(); if(prefs!=null){int pendingReminder=prefs.getInt("pending_reminder_id",-1);long pendingAt=prefs.getLong("pending_reminder_at",0L);if(pendingReminder>0){prefs.edit().putLong("reminder_opened_at_"+pendingReminder,System.currentTimeMillis()).remove("pending_reminder_id").remove("pending_reminder_at").apply();}if(pinWasBackgrounded&&!prefs.getString("app_pin_hash","").isEmpty()){pinWasBackgrounded=false;showPinLockDialog();}String previousTheme=appliedThemeKey;applySavedTheme();updateSystemBarIcons();if(!previousTheme.equals(appliedThemeKey))showScreenByKey(currentScreen);if(scheduledThemeTick!=null)settingsHandler.removeCallbacks(scheduledThemeTick);scheduledThemeTick=new Runnable(){public void run(){if(isFinishing())return;String before=appliedThemeKey;applySavedTheme();if(!before.equals(appliedThemeKey)){updateSystemBarIcons();showScreenByKey(currentScreen);}settingsHandler.postDelayed(this,60000L);}};settingsHandler.postDelayed(scheduledThemeTick,60000L);updateAchievementDates();scheduleReminders(this);rescheduleFutureLetterReminders(this);WeeklyReportReceiver.schedule(this);WeeklyBackupReceiver.schedule(this);StudyWidgetProvider.updateAll(this);if(prefs.getBoolean("timer_finish_prompt_pending",false)){prefs.edit().putBoolean("timer_finish_prompt_pending",false).apply();showTimerFinishPrompt();}} }
     @Override protected void onPause() { if(scheduledThemeTick!=null)settingsHandler.removeCallbacks(scheduledThemeTick);if(!pinDialogVisible&&!prefs.getString("app_pin_hash","").isEmpty()){pinUnlocked=false;pinWasBackgrounded=true;}if(foregroundActivity==this)foregroundActivity=null;activityVisible=false;saveForegroundUsage();appUsageStartedElapsed=0L;super.onPause(); }
 
     private void showMessage() {
