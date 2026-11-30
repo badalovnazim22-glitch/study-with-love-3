@@ -1861,10 +1861,12 @@ public class MainActivity extends Activity {
         String[] details={"Настройся на учёбу","Планируй свой день","Отмечай свои победы","Учитесь вместе","Проверь свои знания"};
         int[] iconColors={0xFF8B79D8,0xFF688FD1,0xFFD5A34D,0xFF7B9BCB,0xFF9A82D4};
         Runnable[] actions={this::showAtmosphere,this::showPlanner,this::showAchievements,this::showStudyBuddy,this::showQuizHub};
+        LinearLayout quickAccessGroup=new LinearLayout(this);
+        quickAccessGroup.setOrientation(LinearLayout.VERTICAL);
         TextView quickAccessTitle=text(translate("БЫСТРЫЙ ДОСТУП"),10,MUTED,true);
         quickAccessTitle.setLetterSpacing(0.08f);
         quickAccessTitle.setPadding(dp(2),0,0,0);
-        parent.addView(quickAccessTitle,lp(-1,dp(18),0,0,0,2));
+        quickAccessGroup.addView(quickAccessTitle,lp(-1,dp(18),0,0,0,2));
         LinearLayout row=new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -1906,8 +1908,9 @@ public class MainActivity extends Activity {
             cardLp.setMargins(0,0,dp(2),0);
             row.addView(tile,cardLp);
         }
-        parent.addView(row,lp(-1,dp(48),0,0,0,3));
-        row.setTag("home_emotions");
+        quickAccessGroup.addView(row,lp(-1,dp(48),0,0,0,3));
+        quickAccessGroup.setTag("home_emotions");
+        parent.addView(quickAccessGroup,lp(-1,-2,0,0,0,3));
     }
 
     private int homeFeatureAccent(){
