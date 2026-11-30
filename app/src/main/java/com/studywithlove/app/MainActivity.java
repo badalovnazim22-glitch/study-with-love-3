@@ -1662,26 +1662,34 @@ public class MainActivity extends Activity {
         final String chapterToResume = resumeChapter;
         final boolean hasResumeTopic = resumeFound;
 
-        // Large illustrated progress card, matching the approved blue-lavender concept.
+        // Compact progress summary: text-first, no decorative illustration.
         LinearLayout continueCard = card();
-        continueCard.setOrientation(LinearLayout.HORIZONTAL);
-        continueCard.setGravity(Gravity.CENTER_VERTICAL);
-        continueCard.setPadding(dp(5), dp(8), dp(14), dp(8));
-        continueCard.setBackground(homePanel(0xFF8D9FE8, 23, isDarkAppearance() ? 0.16f : 0.10f));
+        continueCard.setOrientation(LinearLayout.VERTICAL);
+        continueCard.setPadding(dp(16), dp(13), dp(16), dp(13));
+        continueCard.setBackground(homePanel(0xFF8D9FE8, 21, isDarkAppearance() ? 0.16f : 0.10f));
         continueCard.setElevation(0f);
-        continueCard.addView(new HomePanelArtView(this,0),lp(88,92,0,0,5,0));
-        LinearLayout progressWords=new LinearLayout(this);progressWords.setOrientation(LinearLayout.VERTICAL);progressWords.setGravity(Gravity.CENTER_VERTICAL);
-        TextView progressCaption=text("ТВОЙ ПРОГРЕСС",10,0xFF7775B8,true);progressWords.addView(progressCaption,lp(-1,-2,0,0,0,3));
-        TextView encouragement=text("Продолжай в том же духе!",18,DARK,true);encouragement.setMaxLines(2);encouragement.setLineSpacing(dp(1),1f);progressWords.addView(encouragement,lp(-1,-2,0,0,0,7));
-        LinearLayout overallHead=new LinearLayout(this);overallHead.setGravity(Gravity.CENTER_VERTICAL);
-        overallHead.addView(text("Учебный план",12,DARK,true),new LinearLayout.LayoutParams(0,dp(22),1f));
-        overallHead.addView(text(overall+"%",18,0xFF6559C5,true));progressWords.addView(overallHead,lp(-1,dp(23),0,0,0,3));
-        ProgressBar overallBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);overallBar.setMax(100);overallBar.setProgress(overall);
-        if(Build.VERSION.SDK_INT>=21){overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF8278EE));overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x337C83D8));}
-        progressWords.addView(overallBar,lp(-1,dp(6),0,0,0,4));
-        TextView completedLabel=text(completedTopics+" из "+totalTopics+" тем завершено",11,MUTED,false);progressWords.addView(completedLabel,lp(-1,-2,0,0,0,0));
-        continueCard.addView(progressWords,new LinearLayout.LayoutParams(0,-2,1f));
-        root.addView(continueCard,lp(-1,108,0,1,0,7));continueCard.setTag("home_progress");
+        LinearLayout progressTop = new LinearLayout(this);
+        progressTop.setGravity(Gravity.CENTER_VERTICAL);
+        TextView progressCaption = text("ТВОЙ ПРОГРЕСС", 10, 0xFF7775B8, true);
+        progressTop.addView(progressCaption, new LinearLayout.LayoutParams(0, dp(18), 1f));
+        progressTop.addView(text(overall + "%", 17, 0xFF6559C5, true));
+        continueCard.addView(progressTop, lp(-1, dp(20), 0, 0, 0, 5));
+        TextView encouragement = text("Каждый шаг приближает к цели!", 15, DARK, true);
+        encouragement.setMaxLines(1);
+        encouragement.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        continueCard.addView(encouragement, lp(-1, -2, 0, 0, 0, 8));
+        ProgressBar overallBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        overallBar.setMax(100);
+        overallBar.setProgress(overall);
+        if (Build.VERSION.SDK_INT >= 21) {
+            overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF8278EE));
+            overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x337C83D8));
+        }
+        continueCard.addView(overallBar, lp(-1, dp(7), 0, 0, 0, 6));
+        TextView completedLabel = text(completedTopics + " из " + totalTopics + " тем завершено", 11, MUTED, false);
+        continueCard.addView(completedLabel, lp(-1, -2, 0, 0, 0, 0));
+        root.addView(continueCard, lp(-1, -2, 0, 1, 0, 7));
+        continueCard.setTag("home_progress");
 
         // Three balanced stat cards: crisp custom artwork, large value, short label.
         LinearLayout homeStats = new LinearLayout(this);
