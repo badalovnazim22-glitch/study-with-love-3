@@ -2199,20 +2199,27 @@ public class MainActivity extends Activity {
             return priority!=0?priority:Long.compare(ad,bd);
         });
         int dueCount=0;
-        for(String encoded:words){String[] pair=encoded.split(java.util.regex.Pattern.quote("|||"),2);if(pair.length==2&&prefs.getLong(englishReviewDueKey(pair[0]),0L)<=now)dueCount++;}
-        addText(root,"К ПОВТОРЕНИЮ · "+words.size()+" · ПОРА ПОВТОРИТЬ · "+dueCount,12,PINK,true);
-        if(words.isEmpty()){LinearLayout empty=card();empty.setPadding(dp(16),dp(18),dp(16),dp(18));addText(empty,"Пока нет слов для повторения",15,DARK,true);addText(empty,"Ошибочные ответы будут автоматически попадать сюда.",12,MUTED,false);root.addView(empty,lp(-1,-2,0,8,0,8));}
         for(String encoded:words){
             String[] pair=encoded.split(java.util.regex.Pattern.quote("|||"),2);if(pair.length!=2)continue;
             String word=pair[0];
-            LinearLayout item=card();item.setOrientation(LinearLayout.VERTICAL);item.setPadding(dp(14),dp(11),dp(12),dp(11));
-            addText(item,word,17,DARK,true);
+            LinearLayout item=card();
+            item.setOrientation(LinearLayout.VERTICAL);
+            item.setGravity(Gravity.TOP);
+            item.setPadding(dp(14),dp(10),dp(14),dp(10));
+            TextView wordLabel=text(word,19,DARK,true);
+            wordLabel.setVisibility(View.VISIBLE);
+            item.addView(wordLabel,new LinearLayout.LayoutParams(-1,dp(27)));
             int errors=englishReviewErrorCount(word);
             long due=prefs.getLong(englishReviewDueKey(word),0L);
-            String status=due<=now?"Пора повторить": "Следующее повторение: "+android.text.format.DateFormat.format("dd.MM",due);
-            addText(item,errors+" "+(errors==1?"ошибка":"ошибок")+" · "+status,10,PINK,true);
-            TextView translation=text(pair[1],13,MUTED,false);translation.setVisibility(View.GONE);item.addView(translation,lp(-1,-2,0,5,0,0));
-            LinearLayout actions=new LinearLayout(this);actions.setOrientation(LinearLayout.HORIZONTAL);
+            String status=due<=now?"Пора повторить":"Следующее повторение: "+android.text.format.DateFormat.format("dd.MM",due);
+            TextView meta=text(errors+" "+(errors==1?"ошибка":"ошибок")+" · "+status,11,MUTED,true);
+            meta.setVisibility(View.VISIBLE);
+            item.addView(meta,new LinearLayout.LayoutParams(-1,dp(22)));
+            TextView translation=text(pair[1],13,DARK,false);
+            translation.setVisibility(View.GONE);
+            item.addView(translation,new LinearLayout.LayoutParams(-1,dp(22)));
+            LinearLayout actions=new LinearLayout(this);
+            actions.setOrientation(LinearLayout.HORIZONTAL);
             Button reveal=button("Показать",false);reveal.setTextSize(12);
             Button forgotten=button("Не помню",false);forgotten.setTextSize(11);forgotten.setVisibility(View.GONE);
             Button remembered=button("Помню",false);remembered.setTextSize(11);remembered.setVisibility(View.GONE);
@@ -2222,8 +2229,8 @@ public class MainActivity extends Activity {
             actions.addView(reveal,new LinearLayout.LayoutParams(0,dp(36),1f));
             actions.addView(forgotten,new LinearLayout.LayoutParams(0,dp(36),1f));
             actions.addView(remembered,new LinearLayout.LayoutParams(0,dp(36),1f));
-            item.addView(actions,lp(-1,36,0,8,0,0));
-            root.addView(item,lp(-1,-2,0,0,0,7));
+            item.addView(actions,new LinearLayout.LayoutParams(-1,dp(36)));
+            root.addView(item,lp(-1,dp(132),0,0,0,8));
         }
         Button back=button("← К английскому",false);back.setOnClickListener(v->showEnglishQuiz());root.addView(back,lp(-1,44,0,10,0,0));
     }
