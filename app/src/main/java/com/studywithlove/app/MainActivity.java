@@ -1683,7 +1683,7 @@ public class MainActivity extends Activity {
         progressWords.addView(overallBar,lp(-1,dp(6),0,0,0,4));
         TextView completedLabel=text(completedTopics+" из "+totalTopics+" тем завершено",11,MUTED,false);progressWords.addView(completedLabel,lp(-1,-2,0,0,0,0));
         continueCard.addView(progressWords,new LinearLayout.LayoutParams(0,-2,1f));
-        root.addView(continueCard,lp(-1,128,0,1,0,7));continueCard.setTag("home_progress");
+        root.addView(continueCard,lp(-1,144,0,1,0,7));continueCard.setTag("home_progress");
 
         addDailyMoodCard(root);
         if(root.getChildCount()>0)root.getChildAt(root.getChildCount()-1).setTag("home_mood");
@@ -1803,10 +1803,10 @@ public class MainActivity extends Activity {
             TextView minutesLabel = text(dayMinutes > 0 ? dayMinutes + "м" : "—", 9, MUTED, false);
             minutesLabel.setGravity(Gravity.CENTER);
             dayCell.addView(minutesLabel, lp(-1, 13, 0, 0, 0, 0));
-            daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(42), 1f));
+            daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(46), 1f));
             weekDay.add(Calendar.DAY_OF_YEAR, 1);
         }
-        weeklyContent.addView(daysRow, lp(-1, 42, 0, 1, 0, 0));
+        weeklyContent.addView(daysRow, lp(-1, 46, 0, 1, 0, 0));
         weeklyCard.addView(weeklyContent,new LinearLayout.LayoutParams(0,-2,1f));
         root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 8));
         weeklyCard.setTag("home_weekly");
@@ -1894,10 +1894,10 @@ private class HomePanelArtView extends View {
             LinearLayout tile=card();tile.setOrientation(LinearLayout.VERTICAL);tile.setGravity(Gravity.CENTER);tile.setPadding(dp(5),dp(7),dp(5),dp(6));
             tile.setBackground(homePanel(iconColors[index],19,isDarkAppearance()?0.16f:0.09f));tile.setElevation(0f);
             FrameLayout plate=new FrameLayout(this);GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.22f),blendColors(iconColors[index],0xFF514A8C,0.12f)});bg.setCornerRadius(dp(18));plate.setBackground(bg);
-            plate.addView(new HomeFeatureArtView(this,index,iconColors[index]),new FrameLayout.LayoutParams(-1,-1));tile.addView(plate,lp(48,48,0,0,0,4));
-            TextView title=text(titles[index],10,DARK,true);title.setGravity(Gravity.CENTER);title.setMaxLines(2);title.setEllipsize(android.text.TextUtils.TruncateAt.END);tile.addView(title,lp(-1,28,0,0,0,0));
+            plate.addView(new HomeFeatureArtView(this,index,iconColors[index]),new FrameLayout.LayoutParams(-1,-1));tile.addView(plate,lp(58,58,0,0,0,5));
+            TextView title=text(titles[index],11,DARK,true);title.setGravity(Gravity.CENTER);title.setMaxLines(2);title.setEllipsize(android.text.TextUtils.TruncateAt.END);tile.addView(title,lp(-1,28,0,0,0,0));
             tile.setContentDescription(titles[index]);tile.setFocusable(true);tile.setOnClickListener(v->animateLessonTap(tile,actions[featureIndex]));
-            LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(dp(66),dp(91));cp.setMargins(dp(3),0,dp(3),0);grid.addView(tile,cp);
+            LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(dp(82),dp(112));cp.setMargins(dp(3),0,dp(3),0);grid.addView(tile,cp);
         }
         horizontal.addView(grid,new HorizontalScrollView.LayoutParams(-1,-2));section.addView(horizontal,lp(-1,-2,0,0,0,12));parent.addView(section,lp(-1,-2,0,0,0,0));
     }
@@ -1976,8 +1976,8 @@ private class HomePanelArtView extends View {
     }
     private void showHomeBlockOrderDialog(){
         final String[] keys={"mood","stats","weekly","ai","progress","emotions","planner","reminders"};
-        final String[] names={"Статистика","Твой прогресс","Недельная цель","Карточка ИИ","Настроение","Быстрый доступ","План на день","Напоминания"};
-        final String[] prefKeys={"home_show_stats","home_show_progress","home_show_weekly","home_show_ai","home_show_mood","home_show_emotions","home_show_planner","home_show_reminders"};
+        final String[] names={"Настроение","Статистика","Недельная цель","Карточка ИИ","Твой прогресс","Быстрый доступ","План на день","Напоминания"};
+        final String[] prefKeys={"home_show_mood","home_show_stats","home_show_weekly","home_show_ai","home_show_progress","home_show_emotions","home_show_planner","home_show_reminders"};
         List<String> order=new ArrayList<>();
         for(String key:prefs.getString("home_block_order","mood,stats,weekly,ai,progress,emotions,planner,reminders").split(","))if(java.util.Arrays.asList(keys).contains(key)&&!order.contains(key))order.add(key);
         for(String key:keys)if(!order.contains(key))order.add(key);
