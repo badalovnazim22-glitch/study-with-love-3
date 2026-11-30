@@ -1754,7 +1754,7 @@ public class MainActivity extends Activity {
         weeklyCard.setOrientation(LinearLayout.HORIZONTAL);
         weeklyCard.setGravity(Gravity.CENTER_VERTICAL);
         weeklyCard.setPadding(dp(5),dp(7),dp(12),dp(7));
-        weeklyCard.addView(new HomePanelArtView(this,1),lp(88,96,0,0,dp(7),0));
+        weeklyCard.addView(new HomePanelArtView(this,1),lp(88,96,0,0,7,0));
         LinearLayout weeklyContent=new LinearLayout(this);weeklyContent.setOrientation(LinearLayout.VERTICAL);weeklyContent.setGravity(Gravity.CENTER_VERTICAL);
         weeklyCard.setBackground(homePanel(0xFF9D91D4, 21, isDarkAppearance() ? 0.12f : 0.07f));
         weeklyCard.setElevation(0f);
@@ -1807,6 +1807,7 @@ public class MainActivity extends Activity {
             weekDay.add(Calendar.DAY_OF_YEAR, 1);
         }
         weeklyContent.addView(daysRow, lp(-1, 42, 0, 1, 0, 0));
+        weeklyCard.addView(weeklyContent,new LinearLayout.LayoutParams(0,-2,1f));
         root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 8));
         weeklyCard.setTag("home_weekly");
 
@@ -1816,7 +1817,7 @@ public class MainActivity extends Activity {
         LinearLayout aiWords=new LinearLayout(this);aiWords.setOrientation(LinearLayout.VERTICAL);aiWords.setGravity(Gravity.CENTER_VERTICAL);
         addText(aiWords,"AI-ПОМОЩНИК",10,0xFF7064C8,true);addText(aiWords,"Задай любой вопрос",16,DARK,true);addText(aiWords,"о своей учёбе",12,MUTED,false);
         aiCard.addView(aiWords,new LinearLayout.LayoutParams(0,-2,1f));
-        TextView aiOpen=text("Открыть",13,0xFFFFFFFF,true);aiOpen.setGravity(Gravity.CENTER);aiOpen.setPadding(dp(15),dp(10),dp(15),dp(10));aiOpen.setBackground(shape(0xFF7565E8,28,0));aiCard.addView(aiOpen,lp(-2,dp(42),0,0,0,0));
+        TextView aiOpen=text("Открыть",13,0xFFFFFFFF,true);aiOpen.setGravity(Gravity.CENTER);aiOpen.setPadding(dp(15),dp(10),dp(15),dp(10));aiOpen.setBackground(shape(0xFF7565E8,28,0));aiCard.addView(aiOpen,lp(-2,42,0,0,0,0));
         aiCard.setOnClickListener(v->launchAiTutor());root.addView(aiCard,lp(-1,116,0,0,0,9));aiCard.setTag("home_ai");
 
         addHomeFeatureGrid(root);
