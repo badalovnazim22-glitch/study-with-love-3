@@ -60,12 +60,13 @@ jobs:
         shell: bash
         run: |
           curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
-          ANDROID_CLI_BIN="$(find "$HOME" -type f -path '*/.android/bin/android' -print -quit)"
-          if [ -z "$ANDROID_CLI_BIN" ] || [ ! -x "$ANDROID_CLI_BIN" ]; then
-            echo "::error::Android CLI installation did not produce an executable."
+          ANDROID_CLI_BIN="$HOME/.local/bin/android"
+          if [ ! -x "$ANDROID_CLI_BIN" ]; then
+            echo "::error::Android CLI was not found at $ANDROID_CLI_BIN."
+            find "$HOME/.local" -maxdepth 4 -type f -name android -print || true
             exit 1
           fi
-          echo "$(dirname "$ANDROID_CLI_BIN")" >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$ANDROID_CLI_BIN" --version
 
       - name: Install Android platform and build tools
