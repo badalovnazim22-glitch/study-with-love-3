@@ -1861,7 +1861,7 @@ public class MainActivity extends Activity {
             LinearLayout tile=card();
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER);
-            tile.setPadding(dp(1),dp(4),dp(1),dp(3));
+            tile.setPadding(dp(1),dp(5),dp(1),dp(4));
             tile.setBackground(homePanel(iconColors[index],9,isDarkAppearance()?0.16f:0.075f));
             tile.setElevation(0f);
 
@@ -1874,26 +1874,26 @@ public class MainActivity extends Activity {
             HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index+1,iconColors[index]);
             iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
             iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            tile.addView(iconPlate,lp(28,28,0,0,0,2));
+            tile.addView(iconPlate,lp(34,34,0,0,0,3));
 
-            TextView title=text(titles[index],8,DARK,true);
+            TextView title=text(titles[index],9,DARK,true);
             title.setGravity(Gravity.CENTER);
             title.setMaxLines(2);
             title.setMinLines(2);
             title.setEllipsize(android.text.TextUtils.TruncateAt.END);
             title.setIncludeFontPadding(false);
             title.setLineSpacing(0,0.95f);
-            tile.addView(title,new LinearLayout.LayoutParams(-1,dp(22)));
+            tile.addView(title,new LinearLayout.LayoutParams(-1,dp(26)));
 
             tile.setContentDescription(accessibilityTitles[index]+". "+details[index]);
             tile.setFocusable(true);
             final Runnable featureAction=actions[index];
             tile.setOnClickListener(v->animateLessonTap(tile,featureAction));
-            LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(62),1f);
+            LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(78),1f);
             cardLp.setMargins(dp(1),0,dp(1),0);
             row.addView(tile,cardLp);
         }
-        quickAccessGroup.addView(row,lp(-1,62,0,0,0,5));
+        quickAccessGroup.addView(row,lp(-1,78,0,0,0,5));
         quickAccessGroup.setTag("home_emotions");
         parent.addView(quickAccessGroup,lp(-1,-2,0,0,0,3));
     }
