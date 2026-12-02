@@ -21,8 +21,8 @@ android {
         applicationId 'com.studywithlove.app'
         minSdk 23
         targetSdk 35
-        versionCode 343
-        versionName '5.234'
+        versionCode 344
+        versionName '5.235'
         // Launcher icon refresh: minimalist graphite and ivory book
     }
 
