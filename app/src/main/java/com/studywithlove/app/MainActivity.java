@@ -727,7 +727,7 @@ public class MainActivity extends Activity {
         chart.setViewPortOffsets(dp(2), dp(4), dp(2), dp(22));
 
         BarDataSet dataSet = new BarDataSet(entries, "");
-        dataSet.setColor(0xFF9184C9);
+        dataSet.setColor(PINK);
         dataSet.setDrawValues(periodDays == 7);
         dataSet.setValueTextSize(9f);
         dataSet.setValueTextColor(MUTED);
@@ -760,7 +760,9 @@ public class MainActivity extends Activity {
         chart.getAxisLeft().setAxisMaximum(Math.max(35f, maxDailyMinutes * 1.38f));
         chart.getAxisLeft().setDrawLabels(false);
         chart.getAxisLeft().setDrawAxisLine(false);
-        chart.getAxisLeft().setDrawGridLines(false);
+        chart.getAxisLeft().setDrawGridLines(true);
+        chart.getAxisLeft().setGridColor(blendColors(BG, PINK, isDarkAppearance() ? 0.22f : 0.12f));
+        chart.getAxisLeft().setGridLineWidth(0.7f);
         chart.getAxisRight().setEnabled(false);
         chart.animateY(420);
         container.addView(chart, lp(-1, periodDays == 7 ? 116 : 142, 0, 3, 0, 8));
@@ -776,7 +778,7 @@ public class MainActivity extends Activity {
             metric.setOrientation(LinearLayout.VERTICAL);
             metric.setGravity(Gravity.CENTER);
             metric.setPadding(dp(5), dp(9), dp(5), dp(9));
-            metric.setBackground(shape(0xFFF0EDFA, 13, 0));
+            metric.setBackground(shape(themeSurfaceColor(PALE), 13, 0));
             TextView value = text(metricValues[i], 16, DARK, true);
             value.setGravity(Gravity.CENTER);
             metric.addView(value, lp(-1, -2, 0, 0, 0, 3));
@@ -802,7 +804,7 @@ public class MainActivity extends Activity {
             goalHeader.setGravity(Gravity.CENTER_VERTICAL);
             TextView goalTitle = text("НЕДЕЛЬНАЯ ЦЕЛЬ", 9, MUTED, true);
             goalHeader.addView(goalTitle, new LinearLayout.LayoutParams(0, -2, 1f));
-            goalHeader.addView(text(Math.min(100, goalPercent) + "%", 12, 0xFF9184C9, true));
+            goalHeader.addView(text(Math.min(100, goalPercent) + "%", 12, PINK, true));
             goalSummary.addView(goalHeader, lp(-1, -2, 0, 0, 0, 5));
             addText(goalSummary, periodMinutes + " из " + weeklyGoal + " минут"
                     + (remainingGoal > 0 ? " · осталось " + remainingGoal + " мин" : " · цель выполнена"), 10, DARK, true);
@@ -3629,7 +3631,13 @@ public class MainActivity extends Activity {
         }
     }
 
-    private int totalStudyMinutes() { return prefs.getInt("focus_total_minutes",0); }
+    /** Reads persisted daily focus totals defensively for statistics and calendar views. */
+    private int studyMinutesForDate(String dateKey) {
+        if (prefs == null || dateKey == null || !dateKey.matches("\\d{4}-\\d{2}-\\d{2}")) return 0;
+        return Math.max(0, prefs.getInt("focus_minutes_" + dateKey, 0));
+    }
+
+    private int totalStudyMinutes() { return Math.max(0, prefs.getInt("focus_total_minutes",0)); }
 
     private void showPomodoro() {
         currentScreen="pomodoro";
@@ -5011,7 +5019,7 @@ public class MainActivity extends Activity {
             testTrendChart.setPinchZoom(false);
             testTrendChart.setViewPortOffsets(dp(2),dp(3),dp(2),dp(20));
             BarDataSet trendSet=new BarDataSet(testTrendEntries,"");
-            trendSet.setColor(0xFF9184C9);
+            trendSet.setColor(PINK);
             trendSet.setDrawValues(false);
             trendSet.setHighLightAlpha(0);
             BarData trendData=new BarData(trendSet);
@@ -5035,7 +5043,9 @@ public class MainActivity extends Activity {
             testTrendChart.getAxisLeft().setAxisMaximum(100f);
             testTrendChart.getAxisLeft().setDrawLabels(false);
             testTrendChart.getAxisLeft().setDrawAxisLine(false);
-            testTrendChart.getAxisLeft().setDrawGridLines(false);
+            testTrendChart.getAxisLeft().setDrawGridLines(true);
+            testTrendChart.getAxisLeft().setGridColor(blendColors(BG, PINK, isDarkAppearance() ? 0.22f : 0.12f));
+            testTrendChart.getAxisLeft().setGridLineWidth(0.7f);
             testTrendChart.getAxisRight().setEnabled(false);
             testTrendChart.animateY(350);
             testStats.addView(testTrendChart,lp(-1,dp(112),0,3,0,5));
