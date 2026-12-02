@@ -1898,52 +1898,44 @@ public class MainActivity extends Activity {
         private final android.graphics.Paint paint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final int kind,accent;
         HomeFeatureArtView(Context context,int kind,int accent){super(context);this.kind=kind;this.accent=accent;setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
-        private void fill(android.graphics.Canvas c,int color){paint.setStyle(android.graphics.Paint.Style.FILL);paint.setColor(color);paint.setShader(null);paint.setShadowLayer(0,0,0,0);}
-        private void gradient(android.graphics.Canvas c,int a,int b,float top,float bottom){paint.setStyle(android.graphics.Paint.Style.FILL);paint.setShader(new android.graphics.LinearGradient(0,top,getWidth(),bottom,a,b,android.graphics.Shader.TileMode.CLAMP));paint.setShadowLayer(dp(3),0,dp(2),0x26000000);}
-        private void stroke(int color,float width){paint.setShader(null);paint.setStyle(android.graphics.Paint.Style.STROKE);paint.setStrokeWidth(width);paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);paint.setColor(color);paint.setShadowLayer(0,0,0,0);}
+        private void line(int color,float width){
+            paint.setShader(null);paint.setStyle(android.graphics.Paint.Style.STROKE);
+            paint.setStrokeWidth(width);paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);paint.setColor(color);
+        }
         @Override protected void onDraw(android.graphics.Canvas canvas){
             super.onDraw(canvas);float w=getWidth(),h=getHeight();if(w<=0||h<=0)return;
-            int light=blendColors(accent,0xFFFFFFFF,0.34f),deep=blendColors(accent,0xFF29213F,0.30f);
-            paint.setShader(new android.graphics.RadialGradient(w*.48f,h*.48f,w*.52f,new int[]{blendColors(accent,0xFFFFFFFF,0.76f),blendColors(accent,0xFFFFFFFF,0.91f),0x00FFFFFF},null,android.graphics.Shader.TileMode.CLAMP));
-            canvas.drawCircle(w*.49f,h*.49f,w*.48f,paint);paint.setShader(null);
-            canvas.save();canvas.translate(w*.5f,h*.5f);canvas.scale(w/66f,h/72f);
-            if(kind==0){
-                stroke(deep,2.4f);android.graphics.Path stem=new android.graphics.Path();stem.moveTo(0,24);stem.cubicTo(-3,35,4,44,0,55);canvas.drawPath(stem,paint);
-                fill(canvas,blendColors(accent,0xFF6FAD82,0.35f));android.graphics.Path leaf=new android.graphics.Path();leaf.moveTo(-1,42);leaf.cubicTo(-20,28,-24,43,-3,48);leaf.close();canvas.drawPath(leaf,paint);
-                fill(canvas,blendColors(accent,0xFF6FAD82,0.20f));leaf.reset();leaf.moveTo(1,49);leaf.cubicTo(18,34,25,47,3,55);leaf.close();canvas.drawPath(leaf,paint);
-                for(int i=0;i<6;i++){canvas.save();canvas.rotate(i*60);gradient(canvas,0xFFFFFFFF,light,-24,8);canvas.drawOval(-5,-27,5,-10,paint);canvas.restore();}
-                fill(canvas,deep);canvas.drawCircle(0,-18,5,paint);fill(canvas,0xFFFFE6A8);canvas.drawCircle(-1,-19,2.1f,paint);
-            }else if(kind==1){
-                stroke(blendColors(accent,0xFFFFFFFF,0.12f),2.8f);
-                for(int i=0;i<3;i++)canvas.drawArc(-23-i*5,-20-i*5,23+i*5,20+i*5,-52,104,false,paint);
-                fill(canvas,blendColors(accent,0xFFFFFFFF,0.25f));canvas.drawCircle(0,0,10,paint);
-                fill(canvas,light);canvas.drawCircle(0,0,5,paint);
-                fill(canvas,0xBFFFFFFF);canvas.drawCircle(-17,-22,2.3f,paint);canvas.drawCircle(21,19,1.8f,paint);
-                stroke(deep,2.2f);canvas.drawArc(-10,-9,10,9,200,140,false,paint);
+            int ink=blendColors(accent,0xFF34384A,0.18f);
+            canvas.save();canvas.translate(w*.5f,h*.5f);canvas.scale(w/48f,h/48f);
+            if(kind==1){
+                // Sound: restrained headphones with two sound waves.
+                line(ink,2.5f);canvas.drawArc(-14,-15,14,17,185,170,false,paint);
+                canvas.drawRoundRect(-17,-3,-11,10,3,3,paint);canvas.drawRoundRect(11,-3,17,10,3,3,paint);
+                line(accent,2.1f);canvas.drawArc(-22,-11,-17,11,-70,140,false,paint);
+                canvas.drawArc(17,-11,22,11,-70,140,false,paint);
             }else if(kind==2){
-                gradient(canvas,0xFFFFFFFF,light,-29,31);canvas.drawRoundRect(-23,-29,23,29,7,7,paint);
-                fill(canvas,deep);canvas.drawRoundRect(-23,-29,23,-17,7,7,paint);
-                fill(canvas,0xFFFFFFFF);for(int i=0;i<3;i++)for(int j=0;j<3;j++)canvas.drawRoundRect(-15+j*11,-10+i*11,-11+j*11,-6+i*11,1.5f,1.5f,paint);
-                stroke(accent,2.5f);android.graphics.Path check=new android.graphics.Path();check.moveTo(-3,7);check.lineTo(1,11);check.lineTo(9,2);canvas.drawPath(check,paint);
-                fill(canvas,blendColors(accent,0xFFFFFFFF,0.48f));canvas.drawCircle(19,-25,4,paint);
+                // Planner: clean calendar outline and binding.
+                line(ink,2.5f);canvas.drawRoundRect(-17,-15,17,17,4,4,paint);
+                canvas.drawLine(-17,-7,17,-7,paint);canvas.drawLine(-9,-19,-9,-11,paint);canvas.drawLine(9,-19,9,-11,paint);
+                line(accent,2.2f);canvas.drawLine(-9,1,-3,7,paint);canvas.drawLine(-3,7,9,-5,paint);
             }else if(kind==3){
-                gradient(canvas,0xFFFFFFFF,deep,-24,27);android.graphics.Path cup=new android.graphics.Path();cup.moveTo(-17,-22);cup.lineTo(17,-22);cup.lineTo(13,1);cup.quadTo(0,17,-13,1);cup.close();canvas.drawPath(cup,paint);
-                stroke(accent,3);canvas.drawArc(-27,-21,-10,5,265,190,false,paint);canvas.drawArc(10,-21,27,5,85,190,false,paint);
-                fill(canvas,light);canvas.drawRoundRect(-3,12,3,22,2,2,paint);canvas.drawRoundRect(-13,22,13,27,3,3,paint);
-                fill(canvas,0xFFFFE7A8);android.graphics.Path star=new android.graphics.Path();for(int i=0;i<10;i++){double angle=-Math.PI/2+i*Math.PI/5;float r=i%2==0?7:3;float x=(float)Math.cos(angle)*r,y=(float)Math.sin(angle)*r-7;if(i==0)star.moveTo(x,y);else star.lineTo(x,y);}star.close();canvas.drawPath(star,paint);
+                // Rewards: simple outlined medal and star.
+                line(ink,2.5f);canvas.drawCircle(0,-5,11,paint);
+                android.graphics.Path ribbon=new android.graphics.Path();ribbon.moveTo(-7,5);ribbon.lineTo(-11,19);ribbon.lineTo(-1,14);ribbon.lineTo(0,7);ribbon.moveTo(7,5);ribbon.lineTo(11,19);ribbon.lineTo(1,14);
+                canvas.drawPath(ribbon,paint);
+                line(accent,2.2f);android.graphics.Path star=new android.graphics.Path();
+                for(int i=0;i<10;i++){double a=-Math.PI/2+i*Math.PI/5;float rr=i%2==0?5:2.2f;float x=(float)Math.cos(a)*rr,y=(float)Math.sin(a)*rr-5;if(i==0)star.moveTo(x,y);else star.lineTo(x,y);}star.close();canvas.drawPath(star,paint);
             }else if(kind==4){
-                fill(canvas,blendColors(accent,0xFFFFFFFF,0.25f));canvas.drawCircle(-10,-13,12,paint);fill(canvas,deep);canvas.drawCircle(11,-11,11,paint);
-                gradient(canvas,light,deep,-2,31);canvas.drawOval(-29,0,7,31,paint);gradient(canvas,0xFFFFFFFF,light,-2,31);canvas.drawOval(-5,2,29,31,paint);
-                fill(canvas,0xBFFFFFFF);canvas.drawCircle(-14,-17,3,paint);canvas.drawCircle(8,-15,2.5f,paint);
-                stroke(accent,2);canvas.drawArc(-8,-4,9,12,20,140,false,paint);
+                // Study buddy: two minimal person outlines.
+                line(ink,2.5f);canvas.drawCircle(-7,-9,6,paint);canvas.drawCircle(8,-9,6,paint);
+                canvas.drawArc(-20,0,6,23,190,160,false,paint);canvas.drawArc(-6,0,20,23,190,160,false,paint);
+                line(accent,2.2f);canvas.drawArc(-7,3,7,19,200,140,false,paint);
             }else{
-                gradient(canvas,0xFFFFFFFF,light,-28,29);canvas.drawRoundRect(-23,-29,23,29,6,6,paint);
-                fill(canvas,deep);canvas.drawRoundRect(-23,-29,23,-20,6,6,paint);
-                fill(canvas,0xFFFFE6A8);canvas.drawCircle(0,-24,2,paint);
-                stroke(accent,3);canvas.drawCircle(0,1,13,paint);
-                fill(canvas,accent);canvas.drawCircle(0,-7,2.2f,paint);
-                stroke(deep,2.8f);canvas.drawArc(-7,-5,7,9,190,160,false,paint);
-                fill(canvas,blendColors(accent,0xFFFFFFFF,0.55f));canvas.drawCircle(17,-25,4,paint);
+                // Quiz: clipboard with a crisp check mark.
+                line(ink,2.5f);canvas.drawRoundRect(-14,-16,14,19,4,4,paint);
+                canvas.drawRoundRect(-6,-20,6,-12,2,2,paint);
+                line(accent,2.6f);canvas.drawLine(-7,2,-2,7,paint);canvas.drawLine(-2,7,8,-5,paint);
+                line(ink,1.8f);canvas.drawLine(-7,-6,7,-6,paint);
             }
             canvas.restore();
         }
