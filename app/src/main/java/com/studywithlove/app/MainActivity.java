@@ -2985,7 +2985,7 @@ public class MainActivity extends Activity {
                         set.setHighLightColor(PINK);
                         set.setDrawValues(true);
                         BarData data=new BarData(set);
-                        data.setBarWidth(0.56f);
+                        data.setBarWidth(0.28f);
                         chart.setData(data);
                         chart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
                         chart.getXAxis().setLabelCount(Math.min(7,labels.size()),false);
