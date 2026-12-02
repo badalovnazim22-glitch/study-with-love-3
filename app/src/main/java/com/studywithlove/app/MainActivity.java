@@ -4683,10 +4683,31 @@ public class MainActivity extends Activity {
         LinearLayout weeklyActivity = card();
         addWeeklyStudyChart(weeklyActivity);
         root.addView(weeklyActivity, lp(-1, -2, 0, 0, 0, 12));
-        int tests=0,correctAnswers=0,totalAnswers=0;List<String> testKeys=new ArrayList<>();for(String key:prefs.getAll().keySet())if(key.startsWith("test_result_"))testKeys.add(key);java.util.Collections.sort(testKeys,java.util.Collections.reverseOrder());for(String key:testKeys){try{org.json.JSONObject o=new org.json.JSONObject(prefs.getString(key,"{}"));tests++;correctAnswers+=o.optInt("score",0);totalAnswers+=o.optInt("total",0);}catch(Exception ignored){}}
+        int tests=0,correctAnswers=0,totalAnswers=0,validTests=0,sumTestPercent=0,bestTestPercent=-1,bestTestScore=0,bestTestTotal=0;
+        String bestTestTopic="—";
+        List<String> testKeys=new ArrayList<>();
+        for(String key:prefs.getAll().keySet())if(key.startsWith("test_result_"))testKeys.add(key);
+        java.util.Collections.sort(testKeys,java.util.Collections.reverseOrder());
+        for(String key:testKeys){
+            try{
+                org.json.JSONObject o=new org.json.JSONObject(prefs.getString(key,"{}"));
+                int score=Math.max(0,o.optInt("score",0)),testTotal=Math.max(0,o.optInt("total",0));
+                tests++;correctAnswers+=score;totalAnswers+=testTotal;
+                if(testTotal>0){
+                    int percent=Math.max(0,Math.min(100,Math.round(score*100f/testTotal)));
+                    validTests++;sumTestPercent+=percent;
+                    if(percent>bestTestPercent){bestTestPercent=percent;bestTestScore=score;bestTestTotal=testTotal;bestTestTopic=o.optString("topic","Тест").trim();if(bestTestTopic.isEmpty())bestTestTopic="Тест";}
+                }
+            }catch(Exception ignored){}
+        }
         LinearLayout testStats=card();addText(testStats,"📝  РЕЗУЛЬТАТЫ МИНИ-ТЕСТОВ",11,PINK,true);addText(testStats,"Пройдено: "+tests+" · Верных ответов: "+correctAnswers+" из "+totalAnswers,14,DARK,true);addProgressLine(testStats,"Точность ответов",totalAnswers==0?0:correctAnswers*100/totalAnswers);
+        if(validTests>0){
+            addText(testStats,"Средний результат попытки: "+(sumTestPercent/validTests)+"%",11,MUTED,false);
+            addText(testStats,"Лучший тест: "+bestTestTopic+" · "+bestTestScore+"/"+bestTestTotal+" ("+bestTestPercent+"%)",11,MUTED,false);
+        }
         java.util.LinkedHashMap<String,int[]> topicTotals=new java.util.LinkedHashMap<>();
         for(String key:testKeys){try{org.json.JSONObject o=new org.json.JSONObject(prefs.getString(key,"{}"));String topic=o.optString("topic","Тест").trim();if(topic.isEmpty())topic="Тест";int[] values=topicTotals.get(topic);if(values==null){values=new int[2];topicTotals.put(topic,values);}values[0]+=o.optInt("score",0);values[1]+=o.optInt("total",0);}catch(Exception ignored){}}
+        addText(testStats,"Тем с результатами: "+topicTotals.size(),11,MUTED,false);
         List<Map.Entry<String,int[]>> rankedTopics=new ArrayList<>(topicTotals.entrySet());
         java.util.Collections.sort(rankedTopics,(left,right)->Integer.compare(
                 right.getValue()[1]==0?0:right.getValue()[0]*100/right.getValue()[1],
