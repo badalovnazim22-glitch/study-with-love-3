@@ -787,6 +787,32 @@ public class MainActivity extends Activity {
             metrics.addView(metric, metricParams);
         }
         container.addView(metrics, lp(-1, -2, 0, 1, 0, 2));
+        int averageActiveDay = activeCount == 0 ? 0 : periodMinutes / activeCount;
+        addText(container, "В среднем за учебный день: " + averageActiveDay + " мин", 10, MUTED, false);
+        if (periodDays == 7) {
+            int weeklyGoal = Math.max(1, prefs == null ? 300 : prefs.getInt("weekly_goal_minutes", 300));
+            int goalPercent = periodMinutes * 100 / weeklyGoal;
+            int remainingGoal = Math.max(0, weeklyGoal - periodMinutes);
+            LinearLayout goalSummary = new LinearLayout(this);
+            goalSummary.setOrientation(LinearLayout.VERTICAL);
+            goalSummary.setPadding(dp(11), dp(9), dp(11), dp(9));
+            goalSummary.setBackground(shape(isDarkAppearance() ? 0xFF302B38 : 0xFFF4F1FA, 14, 0));
+            LinearLayout goalHeader = new LinearLayout(this);
+            goalHeader.setGravity(Gravity.CENTER_VERTICAL);
+            TextView goalTitle = text("НЕДЕЛЬНАЯ ЦЕЛЬ", 9, MUTED, true);
+            goalHeader.addView(goalTitle, new LinearLayout.LayoutParams(0, -2, 1f));
+            goalHeader.addView(text(Math.min(100, goalPercent) + "%", 12, 0xFF9184C9, true));
+            goalSummary.addView(goalHeader, lp(-1, -2, 0, 0, 0, 5));
+            addText(goalSummary, periodMinutes + " из " + weeklyGoal + " минут"
+                    + (remainingGoal > 0 ? " · осталось " + remainingGoal + " мин" : " · цель выполнена"), 10, DARK, true);
+            ProgressBar goalBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+            goalBar.setIndeterminate(false);
+            goalBar.setMax(100);
+            goalBar.setProgress(Math.min(100, goalPercent));
+            goalBar.setProgressDrawable(roundedAchievementProgress(isDarkAppearance() ? 0xFF514650 : 0xFFECE6F4, 0xFF9184C9));
+            goalSummary.addView(goalBar, lp(-1, 7, 0, 6, 0, 0));
+            container.addView(goalSummary, lp(-1, -2, 0, 2, 0, 5));
+        }
         addText(container, periodMinutes > 0
                 ? "Лучший день: " + bestDayDate + " · " + maxDailyMinutes + " мин"
                 : "Пока нет данных о времени занятий за этот период", 10, MUTED, false);
