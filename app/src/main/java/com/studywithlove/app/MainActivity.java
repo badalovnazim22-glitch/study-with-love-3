@@ -657,6 +657,14 @@ public class MainActivity extends Activity {
         int activeCount = 0;
         int weeklyMinutes = 0;
         int maxDailyMinutes = 0;
+        Calendar previousDay = Calendar.getInstance(AppTime.zone());
+        previousDay.add(Calendar.DAY_OF_YEAR, -13);
+        int previousWeekMinutes = 0;
+        for (int i = 0; i < 7; i++) {
+            String previousKey = keyFormat.format(previousDay.getTime());
+            previousWeekMinutes += Math.max(0, prefs == null ? 0 : prefs.getInt("focus_minutes_" + previousKey, 0));
+            previousDay.add(Calendar.DAY_OF_YEAR, 1);
+        }
         for (int i = 0; i < 7; i++) {
             String key = keyFormat.format(day.getTime());
             boolean active = activeDays.contains(key);
@@ -743,6 +751,13 @@ public class MainActivity extends Activity {
         }
         container.addView(metrics, lp(-1, -2, 0, 1, 0, 2));
         addText(container, "Лучший день: " + maxDailyMinutes + " мин · данные за последние 7 дней", 10, MUTED, false);
+        int weeklyDifference = weeklyMinutes - previousWeekMinutes;
+        String comparison = previousWeekMinutes == 0
+                ? "Сравнение появится после следующей недели"
+                : (weeklyDifference > 0 ? "На " + weeklyDifference + " мин больше прошлой недели"
+                : weeklyDifference < 0 ? "На " + Math.abs(weeklyDifference) + " мин меньше прошлой недели"
+                : "Столько же, сколько на прошлой неделе");
+        addText(container, comparison, 10, MUTED, false);
     }
 
     private static String todayKey() {
