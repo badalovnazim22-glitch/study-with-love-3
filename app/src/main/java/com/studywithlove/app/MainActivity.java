@@ -4732,6 +4732,29 @@ public class MainActivity extends Activity {
         lines.add("Текущая серия: "+currentStreak+" дн.");
         lines.add("Самая длинная серия: "+longestStreak+" дн.");
         lines.add("");
+        int current30Minutes=0,previous30Minutes=0,current30Active=0,previous30Active=0;
+        Calendar current30Day=(Calendar)today.clone();
+        current30Day.add(Calendar.DAY_OF_YEAR,-29);
+        Calendar previous30Day=(Calendar)today.clone();
+        previous30Day.add(Calendar.DAY_OF_YEAR,-59);
+        for(int i=0;i<30;i++){
+            String currentKey=keyFormat.format(current30Day.getTime());
+            String previousKey=keyFormat.format(previous30Day.getTime());
+            current30Minutes+=Math.max(0,prefs.getInt("focus_minutes_"+currentKey,0));
+            previous30Minutes+=Math.max(0,prefs.getInt("focus_minutes_"+previousKey,0));
+            if(studyDays.contains(currentKey))current30Active++;
+            if(studyDays.contains(previousKey))previous30Active++;
+            current30Day.add(Calendar.DAY_OF_YEAR,1);
+            previous30Day.add(Calendar.DAY_OF_YEAR,1);
+        }
+        int monthlyDifference=current30Minutes-previous30Minutes;
+        int monthlyActiveDifference=current30Active-previous30Active;
+        lines.add("");
+        lines.add("СРАВНЕНИЕ ЗА 30 ДНЕЙ");
+        lines.add("Последние 30 дней: "+current30Minutes+" мин · "+current30Active+" активных дней");
+        lines.add("Предыдущие 30 дней: "+previous30Minutes+" мин · "+previous30Active+" активных дней");
+        lines.add("Изменение времени: "+(monthlyDifference>0?"+":"")+monthlyDifference+" мин"+(previous30Minutes>0?" ("+(monthlyDifference>0?"+":"")+(monthlyDifference*100/previous30Minutes)+"%)":""));
+        lines.add("Изменение активных дней: "+(monthlyActiveDifference>0?"+":"")+monthlyActiveDifference+" дн.");
         lines.add("СРАВНЕНИЕ УЧЕБНОГО ВРЕМЕНИ");
         lines.add("Последние 7 дней: "+weeklyMinutes+" мин · цель "+weeklyGoal+" мин ("+Math.min(100,weeklyMinutes*100/weeklyGoal)+"%)");
         lines.add("Предыдущие 7 дней: "+previousWeekMinutes+" мин");
