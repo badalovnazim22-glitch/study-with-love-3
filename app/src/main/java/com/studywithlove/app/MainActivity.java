@@ -775,11 +775,17 @@ public class MainActivity extends Activity {
         container.addView(metrics, lp(-1, -2, 0, 1, 0, 2));
         addText(container, "Лучший день: " + maxDailyMinutes + " мин · последние " + periodDays + " дней", 10, MUTED, false);
         int difference = periodMinutes - previousPeriodMinutes;
-        String comparison = previousPeriodMinutes == 0
-                ? "Сравнение появится после накопления данных за предыдущий период"
-                : (difference > 0 ? "На " + difference + " мин больше предыдущих " + periodDays + " дней"
-                : difference < 0 ? "На " + Math.abs(difference) + " мин меньше предыдущих " + periodDays + " дней"
-                : "Столько же, сколько за предыдущие " + periodDays + " дней");
+        String comparison;
+        if (previousPeriodMinutes == 0) {
+            comparison = "Сравнение появится после накопления данных за предыдущий период";
+        } else {
+            int changePercent = Math.round(Math.abs(difference) * 100f / previousPeriodMinutes);
+            comparison = difference > 0
+                    ? "На " + difference + " мин (+" + changePercent + "%) больше предыдущих " + periodDays + " дней"
+                    : difference < 0
+                    ? "На " + Math.abs(difference) + " мин (-" + changePercent + "%) меньше предыдущих " + periodDays + " дней"
+                    : "Столько же, сколько за предыдущие " + periodDays + " дней";
+        }
         addText(container, comparison, 10, MUTED, false);
 
         // A compact week-by-week breakdown makes the 30-day view easier to compare.
