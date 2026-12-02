@@ -153,6 +153,7 @@ public class MainActivity extends Activity {
     private int BG = 0xFFF8F7FC, PINK = 0xFF8070A8, PALE = 0xFFF0EDFA, DARK = 0xFF292638, MUTED = 0xFF858096;
     private int progressMonthOffset = 0;
     private LinearLayout progressCalendarHost;
+    private LinearLayout statsCalendarHost;
     private LinearLayout root;
     private ScrollView activeScrollView;
     private int pendingSettingsScrollY=0;
@@ -4916,6 +4917,7 @@ public class MainActivity extends Activity {
         for(Map.Entry<String,List<String>> entry:chapters.entrySet())for(String topic:entry.getValue()){if(!isTopicInExamScope(entry.getKey(),topic))continue;total++;if(topicProgressForChapter(entry.getKey(),topic)==100)completed++;}LinearLayout summary=card();addText(summary,"📚  ИЗУЧЕНИЕ",12,PINK,true);addText(summary,completed+" из "+total+" тем завершено",22,DARK,true);
         addProgressLine(summary,"Общий прогресс",total==0?0:completed*100/total);Set<String> days=prefs.getStringSet("study_days",new TreeSet<String>());TextView studyDays=text("Учебных дней: 0",14,MUTED,false);summary.addView(studyDays);animateNumber(studyDays,days.size()," учебных дней");
         TextView totalTime=text("Всего времени: 0 мин",14,MUTED,false);summary.addView(totalTime);animateNumber(totalTime,totalStudyMinutes()," мин всего");addText(summary,"Завершённых занятий: "+(prefs.getBoolean("exam_topic_filter_enabled",false)?completed:prefs.getInt("done_count",0)),14,MUTED,false);root.addView(summary,lp(-1,-2,0,0,0,12));
+        statsCalendarHost=new LinearLayout(this);statsCalendarHost.setOrientation(LinearLayout.VERTICAL);root.addView(statsCalendarHost,lp(-1,-2,0,0,0,10));renderStudyHeatmapCalendar();
         LinearLayout weeklyActivity = card();
         addWeeklyStudyChart(weeklyActivity);
         root.addView(weeklyActivity, lp(-1, -2, 0, 0, 0, 12));
@@ -5044,7 +5046,6 @@ public class MainActivity extends Activity {
         }
         for(int i=0;i<Math.min(3,testKeys.size());i++){try{org.json.JSONObject o=new org.json.JSONObject(prefs.getString(testKeys.get(i),"{}"));addText(testStats,o.optString("topic","Тест")+" · "+o.optInt("score",0)+"/"+o.optInt("total",0),11,MUTED,false);}catch(Exception ignored){}}
         root.addView(testStats,lp(-1,-2,0,0,0,12));
-        renderStudyHeatmapCalendar();
         Calendar c=Calendar.getInstance(AppTime.zone());LinearLayout week=card();addText(week,"ПОСЛЕДНИЕ 7 ДНЕЙ",12,PINK,true);
         SimpleDateFormat statsDateKey=new SimpleDateFormat("yyyy-MM-dd",Locale.US);statsDateKey.setTimeZone(AppTime.zone());SimpleDateFormat statsDayLabel=new SimpleDateFormat("EEE, d MMM",new Locale("ru"));statsDayLabel.setTimeZone(AppTime.zone());for(int i=6;i>=0;i--){Calendar day=(Calendar)c.clone();day.add(Calendar.DAY_OF_YEAR,-i);String date=statsDateKey.format(day.getTime());int mins=prefs.getInt("focus_minutes_"+date,0);addProgressLine(week,statsDayLabel.format(day.getTime())+" · "+mins+" мин",Math.min(100,mins*2));}
         root.addView(week,lp(-1,-2,0,0,0,12));
@@ -5091,7 +5092,7 @@ public class MainActivity extends Activity {
         View todayDot=new View(this);todayDot.setBackground(shape(0xFFFFE3EC,20,PINK));legend.addView(todayDot,lp(9,9,0,0,6,0));
         TextView todayLabel=text("Сегодня",10,MUTED,false);legend.addView(todayLabel,lp(-2,-2,0,0,0,0));
         box.addView(legend,lp(-1,18,0,2,0,0));
-        root.addView(box,lp(-1,-2,0,0,0,10));
+        if(statsCalendarHost!=null){statsCalendarHost.removeAllViews();statsCalendarHost.addView(box,lp(-1,-2,0,0,0,0));}
     }
     private void showFocusMode(){
         currentScreen="focus_mode";base("Режим концентрации","Подготовь спокойное место и начни короткий фокус-сеанс");
