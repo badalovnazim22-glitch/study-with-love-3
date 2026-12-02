@@ -4696,7 +4696,7 @@ public class MainActivity extends Activity {
             }catch(Exception ignored){}
         }
         if(allAttempts>0){
-            csv.append("Итого по тестам;;;").append(' ;').append(allCorrect).append(';').append(allQuestions).append(';').append(Math.round(allCorrect*100f/allQuestions)).append(';').append(allAttempts).append("\r\n");
+            csv.append("Итого по тестам;;;").append(';').append(allCorrect).append(';').append(allQuestions).append(';').append(Math.round(allCorrect*100f/allQuestions)).append(';').append(allAttempts).append("\r\n");
             for(Map.Entry<String,int[]> entry:topicSummary.entrySet()){
                 int[] values=entry.getValue();
                 csv.append("Сводка по теме;;").append(csvField(entry.getKey())).append(";;").append(values[0]).append(';').append(values[1]).append(';').append(Math.round(values[0]*100f/values[1])).append(';').append(values[2]).append("\r\n");
