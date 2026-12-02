@@ -640,37 +640,59 @@ public class MainActivity extends Activity {
 
     /** Seven-day activity chart based on real completed-study dates, not app visits. */
     private void addWeeklyStudyChart(LinearLayout container) {
-        TextView caption = text("АКТИВНОСТЬ ЗА 7 ДНЕЙ", 10, MUTED, true);
+        int periodDays = prefs == null ? 7 : prefs.getInt("stats_activity_period_days", 7);
+        if (periodDays != 30) periodDays = 7;
+
+        LinearLayout periodRow = new LinearLayout(this);
+        periodRow.setOrientation(LinearLayout.HORIZONTAL);
+        periodRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView caption = text("УЧЕБНАЯ АКТИВНОСТЬ", 10, MUTED, true);
         caption.setLetterSpacing(0.08f);
-        container.addView(caption, lp(-1, -2, 0, 0, 0, 2));
+        periodRow.addView(caption, new LinearLayout.LayoutParams(0, -2, 1f));
+        String[] periodLabels = {"7 дней", "30 дней"};
+        int[] periodValues = {7, 30};
+        for (int i = 0; i < periodValues.length; i++) {
+            final int selectedPeriod = periodValues[i];
+            TextView chip = text(periodLabels[i], 10, periodDays == selectedPeriod ? PINK : MUTED, true);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(dp(11), dp(7), dp(11), dp(7));
+            chip.setBackground(shape(periodDays == selectedPeriod ? 0xFFF0EDFA : Color.TRANSPARENT, 12, 0));
+            chip.setOnClickListener(v -> {
+                if (prefs != null) prefs.edit().putInt("stats_activity_period_days", selectedPeriod).apply();
+                showDetailedStats();
+            });
+            LinearLayout.LayoutParams chipParams = lp(-2, -2, i == 0 ? 0 : 5, 0, 0, 0);
+            periodRow.addView(chip, chipParams);
+        }
+        container.addView(periodRow, lp(-1, -2, 0, 0, 0, 3));
 
         Set<String> activeDays = prefs == null ? new TreeSet<String>()
                 : new TreeSet<>(prefs.getStringSet("study_days", new TreeSet<String>()));
         Calendar day = Calendar.getInstance(AppTime.zone());
-        day.add(Calendar.DAY_OF_YEAR, -6);
+        day.add(Calendar.DAY_OF_YEAR, -(periodDays - 1));
         SimpleDateFormat keyFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         keyFormat.setTimeZone(AppTime.zone());
-        SimpleDateFormat labelFormat = new SimpleDateFormat("EE", new Locale("ru"));
+        SimpleDateFormat labelFormat = new SimpleDateFormat(periodDays == 7 ? "EE" : "d", new Locale("ru"));
         labelFormat.setTimeZone(AppTime.zone());
         List<BarEntry> entries = new ArrayList<>();
         List<String> labels = new ArrayList<>();
         int activeCount = 0;
-        int weeklyMinutes = 0;
+        int periodMinutes = 0;
         int maxDailyMinutes = 0;
         Calendar previousDay = Calendar.getInstance(AppTime.zone());
-        previousDay.add(Calendar.DAY_OF_YEAR, -13);
-        int previousWeekMinutes = 0;
-        for (int i = 0; i < 7; i++) {
+        previousDay.add(Calendar.DAY_OF_YEAR, -(periodDays * 2 - 1));
+        int previousPeriodMinutes = 0;
+        for (int i = 0; i < periodDays; i++) {
             String previousKey = keyFormat.format(previousDay.getTime());
-            previousWeekMinutes += Math.max(0, prefs == null ? 0 : prefs.getInt("focus_minutes_" + previousKey, 0));
+            previousPeriodMinutes += Math.max(0, prefs == null ? 0 : prefs.getInt("focus_minutes_" + previousKey, 0));
             previousDay.add(Calendar.DAY_OF_YEAR, 1);
         }
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < periodDays; i++) {
             String key = keyFormat.format(day.getTime());
             boolean active = activeDays.contains(key);
             int minutes = Math.max(0, prefs == null ? 0 : prefs.getInt("focus_minutes_" + key, 0));
             if (active) activeCount++;
-            weeklyMinutes += minutes;
+            periodMinutes += minutes;
             maxDailyMinutes = Math.max(maxDailyMinutes, minutes);
             entries.add(new BarEntry(i, minutes));
             labels.add(labelFormat.format(day.getTime()));
@@ -691,7 +713,7 @@ public class MainActivity extends Activity {
 
         BarDataSet dataSet = new BarDataSet(entries, "");
         dataSet.setColor(0xFF9184C9);
-        dataSet.setDrawValues(true);
+        dataSet.setDrawValues(periodDays == 7);
         dataSet.setValueTextSize(9f);
         dataSet.setValueTextColor(MUTED);
         dataSet.setValueFormatter(new com.github.mikephil.charting.formatter.ValueFormatter() {
@@ -701,7 +723,7 @@ public class MainActivity extends Activity {
         });
         dataSet.setHighLightAlpha(0);
         BarData data = new BarData(dataSet);
-        data.setBarWidth(0.46f);
+        data.setBarWidth(periodDays == 7 ? 0.46f : 0.62f);
         chart.setData(data);
 
         XAxis xAxis = chart.getXAxis();
@@ -709,7 +731,7 @@ public class MainActivity extends Activity {
         xAxis.setDrawAxisLine(false);
         xAxis.setDrawGridLines(false);
         xAxis.setGranularity(1f);
-        xAxis.setLabelCount(7);
+        xAxis.setLabelCount(periodDays == 7 ? 7 : 10, false);
         xAxis.setTextSize(9f);
         xAxis.setTextColor(MUTED);
         xAxis.setValueFormatter(new com.github.mikephil.charting.formatter.ValueFormatter() {
@@ -726,13 +748,14 @@ public class MainActivity extends Activity {
         chart.getAxisLeft().setDrawGridLines(false);
         chart.getAxisRight().setEnabled(false);
         chart.animateY(420);
-        container.addView(chart, lp(-1, 116, 0, 3, 0, 8));
+        container.addView(chart, lp(-1, periodDays == 7 ? 116 : 142, 0, 3, 0, 8));
 
+        int averageMinutes = periodMinutes / periodDays;
         LinearLayout metrics = new LinearLayout(this);
         metrics.setOrientation(LinearLayout.HORIZONTAL);
         metrics.setGravity(Gravity.CENTER_VERTICAL);
-        String[] metricValues = {weeklyMinutes + " мин", activeCount + "/7", (weeklyMinutes / 7) + " мин"};
-        String[] metricLabels = {"ЗА НЕДЕЛЮ", "АКТИВНЫЕ ДНИ", "В СРЕДНЕМ"};
+        String[] metricValues = {periodMinutes + " мин", activeCount + "/" + periodDays, averageMinutes + " мин"};
+        String[] metricLabels = {"ВСЕГО", "АКТИВНЫЕ ДНИ", "В СРЕДНЕМ"};
         for (int i = 0; i < metricValues.length; i++) {
             LinearLayout metric = new LinearLayout(this);
             metric.setOrientation(LinearLayout.VERTICAL);
@@ -750,13 +773,13 @@ public class MainActivity extends Activity {
             metrics.addView(metric, metricParams);
         }
         container.addView(metrics, lp(-1, -2, 0, 1, 0, 2));
-        addText(container, "Лучший день: " + maxDailyMinutes + " мин · данные за последние 7 дней", 10, MUTED, false);
-        int weeklyDifference = weeklyMinutes - previousWeekMinutes;
-        String comparison = previousWeekMinutes == 0
-                ? "Сравнение появится после следующей недели"
-                : (weeklyDifference > 0 ? "На " + weeklyDifference + " мин больше прошлой недели"
-                : weeklyDifference < 0 ? "На " + Math.abs(weeklyDifference) + " мин меньше прошлой недели"
-                : "Столько же, сколько на прошлой неделе");
+        addText(container, "Лучший день: " + maxDailyMinutes + " мин · последние " + periodDays + " дней", 10, MUTED, false);
+        int difference = periodMinutes - previousPeriodMinutes;
+        String comparison = previousPeriodMinutes == 0
+                ? "Сравнение появится после накопления данных за предыдущий период"
+                : (difference > 0 ? "На " + difference + " мин больше предыдущих " + periodDays + " дней"
+                : difference < 0 ? "На " + Math.abs(difference) + " мин меньше предыдущих " + periodDays + " дней"
+                : "Столько же, сколько за предыдущие " + periodDays + " дней");
         addText(container, comparison, 10, MUTED, false);
     }
 
