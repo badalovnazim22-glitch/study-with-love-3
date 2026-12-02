@@ -1053,7 +1053,8 @@ public class MainActivity extends Activity {
             NavigationIconView icon=new NavigationIconView(this,i,selected?0xFFFFFFFF:MUTED);
             icon.setContentDescription(translate(labels[i]));
             android.widget.FrameLayout.LayoutParams iconParams=
-                new android.widget.FrameLayout.LayoutParams(dp(29),dp(29),Gravity.CENTER);
+                new android.widget.FrameLayout.LayoutParams(dp(25),dp(25),Gravity.CENTER);
+            iconSlot.setTranslationY(dp(3));
             iconSlot.addView(icon,iconParams);
             item.addView(iconSlot,new android.widget.FrameLayout.LayoutParams(-1,-1));
             item.setContentDescription(labels[i]);
@@ -1393,7 +1394,7 @@ public class MainActivity extends Activity {
         String installedVersion="—";
         try { installedVersion=getPackageManager().getPackageInfo(getPackageName(),0).versionName; } catch(Exception ignored) {}
 
-        LinearLayout updateStatus=new LinearLayout(this);updateStatus.setOrientation(LinearLayout.VERTICAL);updateStatus.setPadding(dp(14),dp(13),dp(14),dp(13));updateStatus.setBackground(shape(themeSurfaceColor(PALE),18,0));
+        LinearLayout updateStatus=new LinearLayout(this);updateStatus.setOrientation(LinearLayout.VERTICAL);updateStatus.setPadding(dp(14),dp(13),dp(14),dp(13));updateStatus.setBackground(shape(Color.WHITE,20,0));
         LinearLayout updateTop=new LinearLayout(this);updateTop.setGravity(Gravity.CENTER_VERTICAL);
         TextView updateIcon=text("✓",22,0xFFFFFFFF,true);updateIcon.setGravity(Gravity.CENTER);GradientDrawable updateIconBg=new GradientDrawable();updateIconBg.setColor(PINK);updateIconBg.setShape(GradientDrawable.OVAL);updateIcon.setBackground(updateIconBg);updateTop.addView(updateIcon,lp(42,42,0,0,11,0));
         LinearLayout updateWords=new LinearLayout(this);updateWords.setOrientation(LinearLayout.VERTICAL);TextView updateTitle=text(translate("Обновлений пока нет"),15,DARK,true);updateWords.addView(updateTitle,lp(-1,-2,0,0,0,3));TextView updateSubtitle=text(translate("Установлена последняя версия"),12,MUTED,false);updateWords.addView(updateSubtitle,lp(-1,-2,0,0,0,0));updateTop.addView(updateWords,new LinearLayout.LayoutParams(0,-2,1f));
@@ -1402,7 +1403,7 @@ public class MainActivity extends Activity {
         updates.addView(updateStatus,lp(-1,-2,0,7,0,4));
 
         Button checkUpdates=button("Проверить обновление",false);
-        checkUpdates.setBackground(shape(themeSurfaceColor(blendColors(PINK,BG,0.88f)),16,0));
+        checkUpdates.setBackground(shape(Color.WHITE,18,0));
         if(Build.VERSION.SDK_INT>=21)checkUpdates.setBackgroundTintList(null);
         checkUpdates.setTextColor(Color.BLACK);
         checkUpdates.setTypeface(Typeface.create(selectedFontFamily(),Typeface.BOLD));
@@ -1414,6 +1415,8 @@ public class MainActivity extends Activity {
         ShimmerFrameLayout updateShimmer=new ShimmerFrameLayout(this);
         updateShimmer.setShimmer(new Shimmer.ColorHighlightBuilder().setBaseColor(0x55FFFFFF).setHighlightColor(0xE6FFFFFF).setDuration(1250).setDirection(Shimmer.Direction.LEFT_TO_RIGHT).build());
         updateShimmer.setClipToPadding(false);
+        updateShimmer.setBackground(shape(Color.WHITE,18,0));
+        updateShimmer.setClipToOutline(true);
         updateShimmer.addView(checkUpdates,new FrameLayout.LayoutParams(-1,dp(46)));
         checkUpdates.setOnClickListener(v->{updateShimmer.startShimmer();checkUpdates.setText(translate("Проверяем наличие обновлений…"));checkUpdates.setEnabled(false);AppUpdater.checkAndOffer(this,()->{if(!isFinishing()&&!isDestroyed()){updateShimmer.stopShimmer();checkUpdates.setText(translate("Проверить обновление"));checkUpdates.setEnabled(true);}});});
         updates.addView(updateShimmer,lp(-1,48,0,2,0,0));
@@ -1698,7 +1701,7 @@ public class MainActivity extends Activity {
             statCard.setElevation(0f);
 
             HomeStatsIllustrationView illustration = new HomeStatsIllustrationView(this, statIndex);
-            statCard.addView(illustration, lp(42, 46, 0, 0, 3, 0));
+            statCard.addView(illustration, lp(50, 52, 0, 0, 3, 0));
 
             LinearLayout statWords = new LinearLayout(this);
             statWords.setOrientation(LinearLayout.VERTICAL);
@@ -1862,7 +1865,7 @@ public class MainActivity extends Activity {
             HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index+1,iconColors[index]);
             iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
             iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            tile.addView(iconPlate,lp(34,34,0,0,0,3));
+            tile.addView(iconPlate,lp(40,40,0,0,0,3));
 
             TextView title=text(titles[index],9,DARK,true);
             title.setGravity(Gravity.CENTER);
@@ -3371,6 +3374,14 @@ public class MainActivity extends Activity {
         if (timerPauseButton != null) timerPauseButton.setEnabled(false);
     }
 
+    /** Decorative flowers and hearts are reserved for the feminine profile. */
+    private String profileDecorations(String value){
+        if(value==null||!isMaleProfile())return value;
+        return value.replace("🌸","").replace("🌷","").replace("🌹","").replace("🌺","")
+                .replace("🌻","").replace("🌼","").replace("💐","").replace("🪷","")
+                .replace("❤️","").replace("💗","").replace("💕","").replace("💖","")
+                .replace("💞","").replace("💓","").replace("💘","").replace("♥","").replace("♡","");
+    }
     private boolean isMaleProfile(){return prefs!=null && "male".equals(prefs.getString("profile_gender","female"));}
     private String g(String feminine,String masculine){return isMaleProfile()?masculine:feminine;}
     private void updateTimerDisplay() {
@@ -5044,7 +5055,7 @@ public class MainActivity extends Activity {
         if(isThemeAccentColor(color))color=PINK;
         else if(isThemeTextColor(color))color=DARK;
         else if(isThemeMutedColor(color))color=MUTED;
-        value=translate(value); TextView t = new TextView(this); t.setText(value); float scale=prefs==null?1f:prefs.getFloat("app_text_scale",1f); t.setTextSize(Math.max(12, Math.round(size*scale))); t.setTextColor(color); t.setTypeface(Typeface.create(selectedFontFamily(),bold?Typeface.BOLD:Typeface.NORMAL)); t.setGravity(Gravity.CENTER_VERTICAL); return t; }
+        value=profileDecorations(translate(value)); TextView t = new TextView(this); t.setText(value); float scale=prefs==null?1f:prefs.getFloat("app_text_scale",1f); t.setTextSize(Math.max(12, Math.round(size*scale))); t.setTextColor(color); t.setTypeface(Typeface.create(selectedFontFamily(),bold?Typeface.BOLD:Typeface.NORMAL)); t.setGravity(Gravity.CENTER_VERTICAL); return t; }
     private void applyPressFeedback(View view) {
         if(prefs!=null&&prefs.getBoolean("reduce_motion",false))return;
         view.setOnTouchListener((v,event)->{
@@ -5091,9 +5102,9 @@ public class MainActivity extends Activity {
         CelebrationView(android.content.Context c){super(c);java.util.Random r=new java.util.Random();for(int i=0;i<x.length;i++){x[i]=r.nextFloat();y[i]=-.12f-r.nextFloat()*.7f;speed[i]=.55f+r.nextFloat()*.9f;size[i]=dp(3+r.nextInt(4));rotation[i]=r.nextFloat()*360f;}}
         @Override protected void onDraw(android.graphics.Canvas canvas){super.onDraw(canvas);float w=getWidth(),h=getHeight();for(int i=0;i<x.length;i++){float yy=(y[i]+progress*speed[i]*1.5f)*h;if(yy<0||yy>h)continue;canvas.save();canvas.rotate(rotation[i]+progress*360f,x[i]*w,yy);paint.setColor(colors[i%colors.length]);paint.setStyle(android.graphics.Paint.Style.FILL);canvas.drawOval(x[i]*w-size[i],yy-size[i]*1.5f,x[i]*w+size[i],yy+size[i]*1.5f,paint);canvas.restore();}}
     }
-    private TextView textFixed(String value,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(translate(value));t.setTextSize(size);if(isThemeAccentColor(color))color=PINK;else if(isThemeTextColor(color))color=DARK;else if(isThemeMutedColor(color))color=MUTED;t.setTextColor(color);t.setTypeface(Typeface.create(selectedFontFamily(),bold?Typeface.BOLD:Typeface.NORMAL));t.setGravity(Gravity.CENTER_VERTICAL);return t;}
+    private TextView textFixed(String value,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(profileDecorations(translate(value)));t.setTextSize(size);if(isThemeAccentColor(color))color=PINK;else if(isThemeTextColor(color))color=DARK;else if(isThemeMutedColor(color))color=MUTED;t.setTextColor(color);t.setTypeface(Typeface.create(selectedFontFamily(),bold?Typeface.BOLD:Typeface.NORMAL));t.setGravity(Gravity.CENTER_VERTICAL);return t;}
     private Button button(String label, boolean primary) {
-        label=translate(label);
+        label=profileDecorations(translate(label));
         Button b = new Button(this);
         float scale=prefs==null?1f:prefs.getFloat("app_text_scale",1f);
         b.setText(label);
