@@ -21,6 +21,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import io.noties.markwon.Markwon;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -61,6 +63,7 @@ public class AiTutorActivity extends Activity {
     private Button sendButton;
     private Button cancelButton;
     private TextView typingBubble;
+    private Markwon markdownRenderer;
     private Future<?> activeTask;
     private volatile long activeRequestId = 0;
     private String retryQuestion = "";
@@ -75,6 +78,7 @@ public class AiTutorActivity extends Activity {
             // Вся инициализация находится под одной защитой: ошибка темы или Window
             // тоже не должна приводить к немедленному закрытию приложения.
             loadAppearance();
+            markdownRenderer = Markwon.create(this);
             studyContext = getIntent().getStringExtra("study_context");
             if (studyContext == null) studyContext = "";
             freshStudyContext = !studyContext.trim().isEmpty();
@@ -547,13 +551,16 @@ public class AiTutorActivity extends Activity {
     private TextView addBubble(String value, boolean user) {
         TextView bubble = label(value, 15, user ? Color.WHITE : DARK, false);
         if (!user) {
-            String safe = formatMarkdown(value);
-            if (android.os.Build.VERSION.SDK_INT >= 24) {
-            bubble.setText(Html.fromHtml(safe, Html.FROM_HTML_MODE_COMPACT));
-        } else {
-            // API 23 compatibility.
-            bubble.setText(Html.fromHtml(safe));
-        }
+            if (markdownRenderer != null) {
+                markdownRenderer.setMarkdown(bubble, value);
+            } else {
+                String safe = formatMarkdown(value);
+                if (android.os.Build.VERSION.SDK_INT >= 24) {
+                    bubble.setText(Html.fromHtml(safe, Html.FROM_HTML_MODE_COMPACT));
+                } else {
+                    bubble.setText(Html.fromHtml(safe));
+                }
+            }
         }
         bubble.setTextIsSelectable(true);
         bubble.setPadding(dp(14), dp(12), dp(14), dp(12));
