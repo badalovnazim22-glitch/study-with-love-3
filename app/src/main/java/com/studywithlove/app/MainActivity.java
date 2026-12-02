@@ -1054,7 +1054,7 @@ public class MainActivity extends Activity {
             icon.setContentDescription(translate(labels[i]));
             android.widget.FrameLayout.LayoutParams iconParams=
                 new android.widget.FrameLayout.LayoutParams(dp(25),dp(25),Gravity.CENTER);
-            iconSlot.setTranslationY(dp(3));
+            iconSlot.setTranslationY(0f);
             iconSlot.addView(icon,iconParams);
             item.addView(iconSlot,new android.widget.FrameLayout.LayoutParams(-1,-1));
             item.setContentDescription(labels[i]);
@@ -1682,7 +1682,7 @@ public class MainActivity extends Activity {
             LinearLayout statCard = new LinearLayout(this);
             statCard.setOrientation(LinearLayout.HORIZONTAL);
             statCard.setGravity(Gravity.CENTER_VERTICAL);
-            statCard.setPadding(dp(6), dp(6), dp(4), dp(6));
+            statCard.setPadding(dp(5), dp(4), dp(3), dp(4));
             int[][] lightSurfaces = {
                     {0xFFF4F7FF, 0xFFE8EFFB},
                     {0xFFF8F5FF, 0xFFEEE9FA},
@@ -1696,21 +1696,21 @@ public class MainActivity extends Activity {
             int[] surface = isDarkAppearance() ? darkSurfaces[statIndex] : lightSurfaces[statIndex];
             GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                     new int[]{surface[0], surface[1]});
-            glass.setCornerRadius(dp(17));
+            glass.setCornerRadius(dp(11));
             statCard.setBackground(glass);
             statCard.setElevation(0f);
 
             HomeStatsIllustrationView illustration = new HomeStatsIllustrationView(this, statIndex);
-            statCard.addView(illustration, lp(50, 52, 0, 0, 3, 0));
+            statCard.addView(illustration, lp(40, 42, 0, 0, 3, 0));
 
             LinearLayout statWords = new LinearLayout(this);
             statWords.setOrientation(LinearLayout.VERTICAL);
             statWords.setGravity(Gravity.CENTER_VERTICAL);
-            TextView statValue = text(String.valueOf(statValues[statIndex]), 21, isDarkAppearance() ? 0xFFF7F5FF : 0xFF30364A, true);
+            TextView statValue = text(String.valueOf(statValues[statIndex]), 19, isDarkAppearance() ? 0xFFF7F5FF : 0xFF30364A, true);
             statValue.setIncludeFontPadding(false);
             statValue.setSingleLine(true);
             statWords.addView(statValue, lp(-1, -2, 0, 0, 0, 2));
-            TextView statLabel = text(statLabels[statIndex], 9, isDarkAppearance() ? 0xFFD0CBE0 : 0xFF77758A, true);
+            TextView statLabel = text(statLabels[statIndex], 8, isDarkAppearance() ? 0xFFD0CBE0 : 0xFF77758A, true);
             statLabel.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             statLabel.setMaxLines(2);
             statLabel.setIncludeFontPadding(false);
@@ -1723,7 +1723,7 @@ public class MainActivity extends Activity {
             statCard.setTranslationY(dp(4));
             statCard.postDelayed(() -> statCard.animate().alpha(1f).translationY(0f).setDuration(200)
                     .setInterpolator(new android.view.animation.DecelerateInterpolator()).start(), statIndex * 40L);
-            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(82), 1f);
+            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(70), 1f);
             statLp.setMargins(dp(3), 0, dp(3), 0);
             homeStats.addView(statCard, statLp);
         }
@@ -1857,6 +1857,7 @@ public class MainActivity extends Activity {
             tile.setElevation(0f);
 
             FrameLayout iconPlate=new FrameLayout(this);
+            iconPlate.setForegroundGravity(Gravity.CENTER);
             GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                     new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.18f),blendColors(iconColors[index],0xFF554477,0.10f)});
             iconBg.setShape(GradientDrawable.RECTANGLE);
@@ -1865,7 +1866,9 @@ public class MainActivity extends Activity {
             HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index+1,iconColors[index]);
             iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
             iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            tile.addView(iconPlate,lp(40,40,0,0,0,3));
+            LinearLayout.LayoutParams iconPlateLp=lp(40,40,0,0,0,3);
+            iconPlateLp.gravity=Gravity.CENTER_HORIZONTAL;
+            tile.addView(iconPlate,iconPlateLp);
 
             TextView title=text(titles[index],9,DARK,true);
             title.setGravity(Gravity.CENTER);
