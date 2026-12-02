@@ -687,13 +687,13 @@ public class MainActivity extends Activity {
         int previousPeriodMinutes = 0;
         for (int i = 0; i < periodDays; i++) {
             String previousKey = keyFormat.format(previousDay.getTime());
-            previousPeriodMinutes += Math.max(0, prefs == null ? 0 : prefs.getInt("focus_minutes_" + previousKey, 0));
+            previousPeriodMinutes += studyMinutesForDate(previousKey);
             previousDay.add(Calendar.DAY_OF_YEAR, 1);
         }
         for (int i = 0; i < periodDays; i++) {
             String key = keyFormat.format(day.getTime());
             boolean active = activeDays.contains(key);
-            int minutes = Math.max(0, prefs == null ? 0 : prefs.getInt("focus_minutes_" + key, 0));
+            int minutes = studyMinutesForDate(key);
             if (active) activeCount++;
             periodMinutes += minutes;
             weekdayMinutes[day.get(Calendar.DAY_OF_WEEK)] += minutes;
@@ -861,7 +861,7 @@ public class MainActivity extends Activity {
                 int daysInWeek = Math.min(7, periodDays - week * 7);
                 for (int d = 0; d < daysInWeek; d++) {
                     String dateKey = keyFormat.format(weeklyDay.getTime());
-                    weeklyTotals[week] += Math.max(0, prefs == null ? 0 : prefs.getInt("focus_minutes_" + dateKey, 0));
+                    weeklyTotals[week] += studyMinutesForDate(dateKey);
                     weeklyDay.add(Calendar.DAY_OF_YEAR, 1);
                 }
                 maxWeeklyMinutes = Math.max(maxWeeklyMinutes, weeklyTotals[week]);
@@ -1889,7 +1889,7 @@ public class MainActivity extends Activity {
         String lastStudy = prefs.getString("last_study_date", "");
         boolean returningAfterGap = !lastStudy.isEmpty() && !todayKey().equals(lastStudy) && !isYesterday(lastStudy);
         int dailyGoal = prefs.getInt("daily_goal_minutes", 15);
-        int dailyDone = prefs.getInt("focus_minutes_" + todayKey(), 0);
+        int dailyDone = studyMinutesForDate(todayKey());
         int remaining = Math.max(0, dailyGoal - dailyDone);
         String homeSubtitle = returningAfterGap ? "Рада тебя видеть. Давай начнём с малого. · До цели " + remaining + " мин."
                 : (currentStreak() > 0 ? "🔥 Серия: " + currentStreak() + " " + dayWord(currentStreak()) : "Начни новую серию сегодня") + " · Осталось " + remaining + " мин. до цели дня";
@@ -2068,7 +2068,7 @@ public class MainActivity extends Activity {
         String todayDate = todayKey();
         for (int dayIndex = 0; dayIndex < 7; dayIndex++) {
             String dateKey = weekDateFormat.format(weekDay.getTime());
-            int dayMinutes = prefs.getInt("focus_minutes_" + dateKey, 0);
+            int dayMinutes = studyMinutesForDate(dateKey);
             boolean isToday = todayDate.equals(dateKey);
             LinearLayout dayCell = new LinearLayout(this);
             dayCell.setOrientation(LinearLayout.VERTICAL);
@@ -3564,7 +3564,7 @@ public class MainActivity extends Activity {
                 String dateKey = String.format(Locale.US, "%04d-%02d-%02d", yearNumber, monthNumber + 1, day);
                 boolean studied = studiedDays.contains(dateKey), visited = visitedDays.contains(dateKey), isToday = progressMonthOffset == 0 && day == todayDay;
                 cell.setText(String.valueOf(day));
-                int minutes=prefs.getInt("focus_minutes_"+dateKey,0);
+                int minutes=studyMinutesForDate(dateKey);
                 int surface=themeSurfaceColor(0xFFFFFFFF);
                 int heatColor=minutes>=60?blendColors(surface,PINK,0.48f):minutes>=30?blendColors(surface,PINK,0.34f):minutes>=15?blendColors(surface,PINK,0.22f):studied?blendColors(surface,PINK,0.12f):(isToday?blendColors(surface,PINK,0.16f):(visited?themeSurfaceColor(0xFFF1F0F2):surface));
                 cell.setTextColor(studied?PINK:DARK);
@@ -3597,7 +3597,7 @@ public class MainActivity extends Activity {
         addText(summary, "🌸  ОБЩИЙ РЕЗУЛЬТАТ", 12, PINK, true);
         addText(summary, overall + "% изучено", 27, DARK, true);
         addText(summary, completedTopics + " из " + totalTopics + " тем завершено", 14, MUTED, false);
-        addText(summary, "⏱ Сегодня: " + prefs.getInt("focus_minutes_" + todayKey(), 0) + " минут по таймеру", 14, PINK, true);
+        addText(summary, "⏱ Сегодня: " + studyMinutesForDate(todayKey()) + " минут по таймеру", 14, PINK, true);
         addText(summary, "Всего: " + totalStudyMinutes() + " минут", 13, MUTED, false);
         addProgressLine(summary, "Весь учебный план", overall);
         root.addView(summary, lp(-1, -2, 0, 0, 0, 8));
@@ -3634,7 +3634,7 @@ public class MainActivity extends Activity {
     /** Reads persisted daily focus totals defensively for statistics and calendar views. */
     private int studyMinutesForDate(String dateKey) {
         if (prefs == null || dateKey == null || !dateKey.matches("\\d{4}-\\d{2}-\\d{2}")) return 0;
-        return Math.max(0, prefs.getInt("focus_minutes_" + dateKey, 0));
+        return Math.max(0, studyMinutesForDate(dateKey));
     }
 
     private int totalStudyMinutes() { return Math.max(0, prefs.getInt("focus_total_minutes",0)); }
@@ -4683,7 +4683,7 @@ public class MainActivity extends Activity {
         add.setOnClickListener(v->{String value=task.getText().toString().trim();if(value.isEmpty())return;StringBuilder entry=new StringBuilder(value);if(!action[0].isEmpty())entry.append(" · ").append(action[0]);if(!duration[0].isEmpty())entry.append(" · ").append(duration[0]);Set<String> tasks=new TreeSet<>(prefs.getStringSet("planner_tasks_"+selectedDate[0],new TreeSet<String>()));tasks.add(entry.toString());prefs.edit().putStringSet("planner_tasks_"+selectedDate[0],tasks).apply();task.setText("");duration[0]="";action[0]="";refreshDuration.run();refreshAction.run();render[0].run();});
         updateDate.run();render[0].run();
     }
-    private int weeklyMinutesLast7Days(){int total=0;Calendar c=Calendar.getInstance(AppTime.zone());for(int i=0;i<7;i++){String key=new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(c.getTime());total+=prefs.getInt("focus_minutes_"+key,0);c.add(Calendar.DAY_OF_YEAR,-1);}return total;}
+    private int weeklyMinutesLast7Days(){int total=0;Calendar c=Calendar.getInstance(AppTime.zone());for(int i=0;i<7;i++){String key=new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(c.getTime());total+=studyMinutesForDate(key);c.add(Calendar.DAY_OF_YEAR,-1);}return total;}
     private class WeeklyGoalRing extends View{private final android.graphics.Paint paint=new android.graphics.Paint(3);private final int done,goal;WeeklyGoalRing(Context c,int d,int g){super(c);done=d;goal=Math.max(1,g);}@Override protected void onDraw(android.graphics.Canvas canvas){super.onDraw(canvas);float cx=getWidth()/2f,cy=getHeight()/2f,r=Math.min(getWidth(),getHeight())*.38f;paint.setStyle(android.graphics.Paint.Style.STROKE);paint.setStrokeWidth(dp(8));paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);paint.setColor(isDarkAppearance()?0xFF49404B:PALE);canvas.drawCircle(cx,cy,r,paint);paint.setColor(PINK);canvas.drawArc(new android.graphics.RectF(cx-r,cy-r,cx+r,cy+r),-90,360f*Math.min(1f,(float)done/goal),false,paint);paint.setStyle(android.graphics.Paint.Style.FILL);paint.setColor(DARK);paint.setTextAlign(android.graphics.Paint.Align.CENTER);paint.setTextSize(dp(15));canvas.drawText(Math.min(100,done*100/goal)+"%",cx,cy+dp(5),paint);}}
     private void exportWeeklySummaryImage(){int minutes=weeklyMinutesLast7Days(),goal=prefs.getInt("weekly_goal_minutes",300);android.graphics.Bitmap bmp=android.graphics.Bitmap.createBitmap(1080,1350,android.graphics.Bitmap.Config.ARGB_8888);android.graphics.Canvas c=new android.graphics.Canvas(bmp);c.drawColor(BG);android.graphics.Paint p=new android.graphics.Paint(3);p.setColor(PINK);p.setTextSize(54);p.setTypeface(android.graphics.Typeface.create(selectedFontFamily(),android.graphics.Typeface.BOLD));c.drawText("Моя учебная неделя",72,150,p);p.setColor(DARK);p.setTextSize(42);c.drawText("Моя неделя учёбы",72,245,p);p.setTextSize(32);c.drawText("Фокус-время: "+minutes+" минут",72,360,p);c.drawText("Цель: "+goal+" минут",72,420,p);c.drawText("Выполнено: "+Math.min(100,minutes*100/Math.max(1,goal))+"%",72,480,p);p.setColor(PALE);c.drawRoundRect(72,540,1008,580,20,20,p);p.setColor(PINK);c.drawRoundRect(72,540,72+936*Math.min(1f,(float)minutes/Math.max(1,goal)),580,20,20,p);int y=700;Calendar day=Calendar.getInstance(AppTime.zone());for(int i=0;i<7;i++){String date=new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(day.getTime());int m=prefs.getInt("focus_minutes_"+date,0);p.setColor(DARK);p.setTextSize(28);c.drawText(new SimpleDateFormat("EEE, d MMM",new Locale("ru")).format(day.getTime())+"  ·  "+m+" мин",90,y,p);y+=68;day.add(Calendar.DAY_OF_YEAR,-1);}p.setColor(PINK);p.setTextSize(25);c.drawText("Маленькие шаги складываются в большой результат ♡",72,1240,p);pendingWeeklyBitmap=bmp;Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType("image/png");intent.putExtra(Intent.EXTRA_TITLE,"study_with_love_week.png");startActivityForResult(intent,WEEKLY_IMAGE_EXPORT);}
     private void exportProgressPdf(){Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType("application/pdf");intent.putExtra(Intent.EXTRA_TITLE,"study_with_love_report.pdf");startActivityForResult(intent,PDF_REPORT_EXPORT);}
@@ -4811,8 +4811,8 @@ public class MainActivity extends Activity {
         for(int i=0;i<30;i++){
             String currentKey=keyFormat.format(current30Day.getTime());
             String previousKey=keyFormat.format(previous30Day.getTime());
-            current30Minutes+=Math.max(0,prefs.getInt("focus_minutes_"+currentKey,0));
-            previous30Minutes+=Math.max(0,prefs.getInt("focus_minutes_"+previousKey,0));
+            current30Minutes+=Math.max(0,studyMinutesForDate(currentKey));
+            previous30Minutes+=Math.max(0,studyMinutesForDate(previousKey));
             if(studyDays.contains(currentKey))current30Active++;
             if(studyDays.contains(previousKey))previous30Active++;
             current30Day.add(Calendar.DAY_OF_YEAR,1);
@@ -4839,7 +4839,7 @@ public class MainActivity extends Activity {
             Calendar day=(Calendar)reportDay.clone();
             day.add(Calendar.DAY_OF_YEAR,-i);
             String key=keyFormat.format(day.getTime());
-            lines.add(reportLabel.format(day.getTime())+" — "+Math.max(0,prefs.getInt("focus_minutes_"+key,0))+" мин");
+            lines.add(reportLabel.format(day.getTime())+" — "+Math.max(0,studyMinutesForDate(key))+" мин");
         }
         lines.add("");
         lines.add("ЗАВЕРШЁННЫЕ ТЕМЫ");
@@ -5103,7 +5103,7 @@ public class MainActivity extends Activity {
         for(int day=1;day<=count;day++){
             Calendar date=(Calendar)first.clone();date.set(Calendar.DAY_OF_MONTH,day);
             SimpleDateFormat heatmapDateKey=new SimpleDateFormat("yyyy-MM-dd",Locale.US);heatmapDateKey.setTimeZone(AppTime.zone());String key=heatmapDateKey.format(date.getTime());
-            int mins=prefs.getInt("focus_minutes_"+key,0);boolean studied=days.contains(key)||mins>0;
+            int mins=studyMinutesForDate(key);boolean studied=days.contains(key)||mins>0;
             boolean isToday=key.equals(todayKey());boolean future=date.after(today);
             int fill=studied?PINK:themeSurfaceColor(isToday?0xFFFFE3EC:0xFFF8F3F5);
             int stroke=isToday?PINK:0;
