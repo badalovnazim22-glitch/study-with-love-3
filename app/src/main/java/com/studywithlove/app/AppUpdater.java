@@ -217,6 +217,10 @@ public final class AppUpdater {
         android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(dialogContext(activity)).setView(panel).setNegativeButton("Позже",null).setPositiveButton("Обновить",null).create();
         dialog.setOnShowListener(v->{android.widget.Button positive=dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE);positive.setTextColor(accent);positive.setOnClickListener(b->{dialog.dismiss();download(activity,version);});});
         dialog.show();
+        if(dialog.getWindow()!=null){
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
     }
 
     private static int dp(Activity activity,int value){return (int)(value*activity.getResources().getDisplayMetrics().density+0.5f);}
@@ -352,6 +356,10 @@ public final class AppUpdater {
         android.widget.LinearLayout.LayoutParams barLp=new android.widget.LinearLayout.LayoutParams(-1,(int)(9*activity.getResources().getDisplayMetrics().density));barLp.topMargin=pad;barLp.bottomMargin=pad/2;panel.addView(progressBar,barLp);
         android.widget.TextView percent=new android.widget.TextView(activity);percent.setText("0%");percent.setTextColor(accent);percent.setTextSize(12);percent.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);percent.setGravity(android.view.Gravity.CENTER);panel.addView(percent,new android.widget.LinearLayout.LayoutParams(-1,-2));
         AlertDialog progress=new AlertDialog.Builder(dialogContext(activity)).setView(panel).setCancelable(false).create();progress.show();
+        if(progress.getWindow()!=null){
+            progress.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            progress.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
         publishDownloadProgress(0,false);
 
         new Thread(() -> {
