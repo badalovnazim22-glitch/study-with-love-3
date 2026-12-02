@@ -1069,7 +1069,20 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-1,1f);
             p.setMargins(dp(1),0,dp(1),0);
             bar.addView(item,p);
-            item.setOnClickListener(v->{if(key.equals("home"))showHome();else if(key.equals("math"))showChapters();else if(key.equals("progress"))showProgress();else if(key.equals("exam"))showExam();else if(key.equals("diary"))showDiary();else if(key.equals("timer"))showPomodoro();});
+            item.setOnClickListener(v->{
+                Runnable navigate=()->{
+                    if(key.equals("home"))showHome();else if(key.equals("math"))showChapters();else if(key.equals("progress"))showProgress();else if(key.equals("exam"))showExam();else if(key.equals("diary"))showDiary();else if(key.equals("timer"))showPomodoro();
+                };
+                if(prefs.getBoolean("reduce_motion",false)){navigate.run();return;}
+                v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+                icon.animate().cancel();
+                icon.setScaleX(1f);icon.setScaleY(1f);icon.setRotation(0f);icon.setTranslationY(0f);
+                icon.animate().scaleX(1.22f).scaleY(1.22f).translationY(-dp(3)).rotation(-5f)
+                    .setDuration(115).setInterpolator(new android.view.animation.DecelerateInterpolator())
+                    .withEndAction(()->icon.animate().scaleX(1f).scaleY(1f).translationY(0f).rotation(0f)
+                        .setDuration(175).setInterpolator(new android.view.animation.OvershootInterpolator(1.25f))
+                        .withEndAction(navigate).start()).start();
+            });
         }
         return bar;
     }
