@@ -713,6 +713,7 @@ public class MainActivity extends Activity {
         chart.animateY(420);
         container.addView(chart, lp(-1, 104, 0, 3, 0, 0));
         addText(container, activeCount + " из 7 дней · " + weeklyMinutes + " мин по таймеру", 12, MUTED, false);
+        addText(container, "В среднем: " + (weeklyMinutes / 7) + " мин в день · максимум: " + maxDailyMinutes + " мин", 11, MUTED, false);
     }
 
     private static String todayKey() {
