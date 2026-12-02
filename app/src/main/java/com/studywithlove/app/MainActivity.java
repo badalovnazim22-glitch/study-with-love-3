@@ -781,6 +781,49 @@ public class MainActivity extends Activity {
                 : difference < 0 ? "На " + Math.abs(difference) + " мин меньше предыдущих " + periodDays + " дней"
                 : "Столько же, сколько за предыдущие " + periodDays + " дней");
         addText(container, comparison, 10, MUTED, false);
+
+        // A compact week-by-week breakdown makes the 30-day view easier to compare.
+        if (periodDays == 30) {
+            int weekCount = (periodDays + 6) / 7;
+            int[] weeklyTotals = new int[weekCount];
+            int maxWeeklyMinutes = 0;
+            Calendar weeklyDay = Calendar.getInstance(AppTime.zone());
+            weeklyDay.add(Calendar.DAY_OF_YEAR, -(periodDays - 1));
+            for (int week = 0; week < weekCount; week++) {
+                int daysInWeek = Math.min(7, periodDays - week * 7);
+                for (int d = 0; d < daysInWeek; d++) {
+                    String dateKey = keyFormat.format(weeklyDay.getTime());
+                    weeklyTotals[week] += Math.max(0, prefs == null ? 0 : prefs.getInt("focus_minutes_" + dateKey, 0));
+                    weeklyDay.add(Calendar.DAY_OF_YEAR, 1);
+                }
+                maxWeeklyMinutes = Math.max(maxWeeklyMinutes, weeklyTotals[week]);
+            }
+
+            LinearLayout weeklyBreakdown = new LinearLayout(this);
+            weeklyBreakdown.setOrientation(LinearLayout.VERTICAL);
+            weeklyBreakdown.setPadding(0, dp(8), 0, 0);
+            addText(weeklyBreakdown, "РАСПРЕДЕЛЕНИЕ ПО НЕДЕЛЯМ", 10, MUTED, true);
+            for (int week = 0; week < weekCount; week++) {
+                LinearLayout weekRow = new LinearLayout(this);
+                weekRow.setOrientation(LinearLayout.VERTICAL);
+                weekRow.setPadding(0, dp(5), 0, dp(2));
+                LinearLayout weekLabels = new LinearLayout(this);
+                weekLabels.setGravity(Gravity.CENTER_VERTICAL);
+                TextView weekName = text("Неделя " + (week + 1), 10, DARK, true);
+                weekLabels.addView(weekName, new LinearLayout.LayoutParams(0, -2, 1f));
+                TextView weekValue = text(weeklyTotals[week] + " мин", 10, MUTED, true);
+                weekLabels.addView(weekValue);
+                weekRow.addView(weekLabels, lp(-1, -2, 0, 0, 0, 4));
+                ProgressBar weekBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+                weekBar.setIndeterminate(false);
+                weekBar.setMax(Math.max(1, maxWeeklyMinutes));
+                weekBar.setProgress(weeklyTotals[week]);
+                weekBar.setProgressDrawable(roundedAchievementProgress(isDarkAppearance() ? 0xFF514650 : 0xFFECE6F4, PINK));
+                weekRow.addView(weekBar, lp(-1, 6, 0, 0, 0, 0));
+                weeklyBreakdown.addView(weekRow, lp(-1, -2, 0, 0, 0, 1));
+            }
+            container.addView(weeklyBreakdown, lp(-1, -2, 0, 3, 0, 0));
+        }
     }
 
     private static String todayKey() {
