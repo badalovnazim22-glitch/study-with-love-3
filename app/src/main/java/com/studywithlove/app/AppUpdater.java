@@ -186,40 +186,15 @@ public final class AppUpdater {
         android.widget.LinearLayout panel=new android.widget.LinearLayout(activity);
         panel.setOrientation(android.widget.LinearLayout.VERTICAL);panel.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         panel.setPadding(pad,pad,pad,pad);
-        panel.setBackground(roundRect(surface,26,border,activity));
+        panel.setBackground(roundRect(surface,32,border,activity));panel.setClipToOutline(true);
         android.widget.TextView title=new android.widget.TextView(activity);title.setText("Доступно обновление");title.setTextColor(ink);title.setTextSize(20);title.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);title.setGravity(android.view.Gravity.CENTER);panel.addView(title,new android.widget.LinearLayout.LayoutParams(-1,-2));
         android.widget.TextView versionLabel=new android.widget.TextView(activity);versionLabel.setText("Версия "+version);versionLabel.setTextColor(accent);versionLabel.setTextSize(13);versionLabel.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);versionLabel.setGravity(android.view.Gravity.CENTER);versionLabel.setPadding(0,pad/3,0,0);panel.addView(versionLabel,new android.widget.LinearLayout.LayoutParams(-1,-2));
-        android.widget.TextView notesTitle=new android.widget.TextView(activity);
-        notesTitle.setText("Что нового");
-        notesTitle.setTextColor(ink);
-        notesTitle.setTextSize(14);
-        notesTitle.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
-        notesTitle.setGravity(android.view.Gravity.START);
-        android.widget.LinearLayout.LayoutParams notesTitleLp=new android.widget.LinearLayout.LayoutParams(-1,-2);
-        notesTitleLp.topMargin=pad/2;
-        panel.addView(notesTitle,notesTitleLp);
-        android.widget.TextView notes=new android.widget.TextView(activity);
-        String note=latestReleaseNotes==null?"":latestReleaseNotes.trim();
-        if(note.isEmpty())note="Исправления и улучшения приложения.";
-        notes.setText(formatReleaseNotes(note));
-        notes.setTextColor(muted);
-        notes.setTextSize(13);
-        notes.setGravity(android.view.Gravity.START);
-        notes.setLineSpacing(dp(activity,3),1f);
-        notes.setPadding(0,dp(activity,7),dp(activity,4),dp(activity,4));
-        android.widget.ScrollView notesScroll=new android.widget.ScrollView(activity);
-        notesScroll.setFillViewport(false);
-        notesScroll.setVerticalScrollBarEnabled(true);
-        notesScroll.addView(notes,new android.widget.ScrollView.LayoutParams(-1,-2));
-        android.widget.LinearLayout.LayoutParams notesScrollLp=new android.widget.LinearLayout.LayoutParams(-1,dp(activity,190));
-        notesScrollLp.topMargin=dp(activity,2);
-        panel.addView(notesScroll,notesScrollLp);
         android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(dialogContext(activity)).setView(panel).setNegativeButton("Позже",null).setPositiveButton("Обновить",null).create();
         dialog.setOnShowListener(v->{android.widget.Button positive=dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE);positive.setTextColor(accent);positive.setOnClickListener(b->{dialog.dismiss();download(activity,version);});});
         dialog.show();
         if(dialog.getWindow()!=null){
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
-            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
         }
     }
 
@@ -358,7 +333,7 @@ public final class AppUpdater {
         AlertDialog progress=new AlertDialog.Builder(dialogContext(activity)).setView(panel).setCancelable(false).create();progress.show();
         if(progress.getWindow()!=null){
             progress.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
-            progress.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            progress.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
         }
         publishDownloadProgress(0,false);
 
