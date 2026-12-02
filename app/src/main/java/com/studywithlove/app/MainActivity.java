@@ -1880,8 +1880,8 @@ public class MainActivity extends Activity {
                 GradientDrawable.Orientation.TL_BR,
                 new int[]{blendColors(iconTint,Color.WHITE,0.78f),blendColors(iconTint,Color.WHITE,0.91f)}
             );
-            iconBackground.setCornerRadius(dp(13));
-            iconBackground.setStroke(dp(1),blendColors(iconTint,Color.WHITE,0.48f));
+            iconBackground.setCornerRadius(dp(16));
+            iconBackground.setStroke(dp(1),blendColors(iconTint,Color.WHITE,0.34f));
             iconPlate.setBackground(iconBackground);
             if(Build.VERSION.SDK_INT>=21)iconPlate.setElevation(dp(2));
             HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index+1,iconColors[index]);
@@ -5001,34 +5001,22 @@ public class MainActivity extends Activity {
     }
     /** Spring-based press feedback dedicated to the compact home quick-access tiles. */
     private void animateQuickAccessTap(View tile,Runnable action) {
+        // Start a tiny spring press feedback, but never wait for it before navigation.
         if(prefs!=null&&prefs.getBoolean("reduce_motion",false)){action.run();return;}
         tile.animate().cancel();
-        tile.setEnabled(false);
         tile.setLayerType(View.LAYER_TYPE_HARDWARE,null);
-        tile.animate().scaleX(0.92f).scaleY(0.92f).alpha(0.88f)
-            .setDuration(65)
-            .setInterpolator(new android.view.animation.DecelerateInterpolator())
-            .withEndAction(()->{
-                final boolean[] finished={false,false};
-                Runnable complete=()->{
-                    if(finished[0]&&finished[1]){
-                        tile.setLayerType(View.LAYER_TYPE_NONE,null);
-                        tile.setEnabled(true);
-                        action.run();
-                    }
-                };
-                SpringAnimation scaleX=new SpringAnimation(tile,DynamicAnimation.SCALE_X,1f);
-                SpringAnimation scaleY=new SpringAnimation(tile,DynamicAnimation.SCALE_Y,1f);
-                scaleX.getSpring().setStiffness(SpringForce.STIFFNESS_MEDIUM)
-                    .setDampingRatio(SpringForce.DAMPING_RATIO_MEDIUM_BOUNCY);
-                scaleY.getSpring().setStiffness(SpringForce.STIFFNESS_MEDIUM)
-                    .setDampingRatio(SpringForce.DAMPING_RATIO_MEDIUM_BOUNCY);
-                scaleX.addEndListener((animation,canceled,value,velocity)->{finished[0]=true;complete.run();});
-                scaleY.addEndListener((animation,canceled,value,velocity)->{finished[1]=true;complete.run();});
-                tile.animate().alpha(1f).setDuration(90).start();
-                scaleX.start();
-                scaleY.start();
-            }).start();
+        tile.setScaleX(0.95f);
+        tile.setScaleY(0.95f);
+        SpringAnimation scaleX=new SpringAnimation(tile,DynamicAnimation.SCALE_X,1f);
+        SpringAnimation scaleY=new SpringAnimation(tile,DynamicAnimation.SCALE_Y,1f);
+        scaleX.getSpring().setStiffness(SpringForce.STIFFNESS_HIGH)
+            .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY);
+        scaleY.getSpring().setStiffness(SpringForce.STIFFNESS_HIGH)
+            .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY);
+        scaleX.addEndListener((animation,canceled,value,velocity)->tile.setLayerType(View.LAYER_TYPE_NONE,null));
+        scaleX.start();
+        scaleY.start();
+        action.run();
     }
 
     private void actionRegular(String title, String sub, OnAction run) {
