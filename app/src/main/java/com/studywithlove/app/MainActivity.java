@@ -1047,27 +1047,15 @@ public class MainActivity extends Activity {
                 ?shape(adjustColor(PINK,0.88f),24,0)
                 :shape(0x00FFFFFF,24,0));
 
-            // Иконка и подпись собраны в одну высокую мягкую капсулу активной вкладки.
+            // Нижняя панель без подписей: крупные иконки расположены строго по центру вкладок.
             android.widget.FrameLayout iconSlot=new android.widget.FrameLayout(this);
             iconSlot.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-            NavigationIconView icon=new NavigationIconView(this,i,selected?0xFFFFFFFF:MUTED);icon.setContentDescription(translate(labels[i]));
+            NavigationIconView icon=new NavigationIconView(this,i,selected?0xFFFFFFFF:MUTED);
+            icon.setContentDescription(translate(labels[i]));
             android.widget.FrameLayout.LayoutParams iconParams=
-                new android.widget.FrameLayout.LayoutParams(dp(22),dp(22),Gravity.CENTER);
+                new android.widget.FrameLayout.LayoutParams(dp(29),dp(29),Gravity.CENTER);
             iconSlot.addView(icon,iconParams);
-            android.widget.FrameLayout.LayoutParams slotParams=
-                new android.widget.FrameLayout.LayoutParams(dp(36),dp(27),Gravity.TOP|Gravity.CENTER_HORIZONTAL);
-            slotParams.topMargin=dp(3);
-            item.addView(iconSlot,slotParams);
-
-            TextView label=textFixed(labels[i],11,selected?0xFFFFFFFF:MUTED,selected);
-            label.setGravity(Gravity.CENTER);
-            label.setMaxLines(1);
-            label.setSingleLine(true);
-            label.setIncludeFontPadding(false);
-            android.widget.FrameLayout.LayoutParams labelParams=
-                new android.widget.FrameLayout.LayoutParams(-1,dp(14),Gravity.BOTTOM);
-            labelParams.bottomMargin=dp(2);
-            item.addView(label,labelParams);
+            item.addView(iconSlot,new android.widget.FrameLayout.LayoutParams(-1,-1));
             item.setContentDescription(labels[i]);
             item.setFocusable(true);
             item.setMinimumHeight(dp(52));
