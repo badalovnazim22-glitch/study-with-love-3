@@ -1696,7 +1696,7 @@ public class MainActivity extends Activity {
             int[] surface = isDarkAppearance() ? darkSurfaces[statIndex] : lightSurfaces[statIndex];
             GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                     new int[]{surface[0], surface[1]});
-            glass.setCornerRadius(dp(11));
+            glass.setCornerRadius(dp(17));
             statCard.setBackground(glass);
             statCard.setElevation(0f);
 
