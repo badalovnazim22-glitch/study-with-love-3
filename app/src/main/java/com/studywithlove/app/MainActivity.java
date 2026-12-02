@@ -2925,6 +2925,7 @@ public class MainActivity extends Activity {
 
     /** Display the latest seven attempts as a compact MPAndroidChart graph. */
     private void addQuizHistoryChart(LinearLayout parent,String subject) {
+        try {
         LinearLayout chartCard=card();
         chartCard.setOrientation(LinearLayout.VERTICAL);
         chartCard.setPadding(dp(13),dp(12),dp(13),dp(8));
@@ -2980,10 +2981,13 @@ public class MainActivity extends Activity {
                 });
             } catch(Exception error) { Log.w("StudyWithLove","Quiz history chart unavailable",error); }
         });
+    
+        } catch (Throwable error) { Log.e("StudyWithLove", "quiz history chart failed; keeping quiz result visible", error); }
     }
 
     /** Lottie animates the result; Konfetti celebrates it with motion preferences respected. */
     private void addQuizVisualCelebration(LinearLayout parent,boolean celebrate) {
+        try {
         if(!celebrate)return;
         FrameLayout stage=new FrameLayout(this);
         stage.setClipChildren(false);
@@ -3008,6 +3012,8 @@ public class MainActivity extends Activity {
                 confetti.start(party);
             }
         });
+    
+        } catch (Throwable error) { Log.e("StudyWithLove", "quiz celebration failed; keeping quiz result visible", error); }
     }
 
     private void unlockQuizAward(String key){if(!prefs.getBoolean(key,false)){String date=new SimpleDateFormat("d MMMM yyyy",new Locale("ru")).format(new Date());prefs.edit().putBoolean(key,true).putString("achievement_date_"+key,date).apply();haptic(root,true);celebrate();}}
