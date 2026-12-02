@@ -701,7 +701,13 @@ public class MainActivity extends Activity {
                 bestDayDate = bestDayFormat.format(day.getTime());
             }
             entries.add(new BarEntry(i, minutes));
-            labels.add(labelFormat.format(day.getTime()));
+            if (periodDays == 30 && (i == 0 || day.get(Calendar.DAY_OF_MONTH) == 1)) {
+                SimpleDateFormat monthBoundaryFormat = new SimpleDateFormat("d MMM", new Locale("ru"));
+                monthBoundaryFormat.setTimeZone(AppTime.zone());
+                labels.add(monthBoundaryFormat.format(day.getTime()));
+            } else {
+                labels.add(labelFormat.format(day.getTime()));
+            }
             day.add(Calendar.DAY_OF_YEAR, 1);
         }
 
