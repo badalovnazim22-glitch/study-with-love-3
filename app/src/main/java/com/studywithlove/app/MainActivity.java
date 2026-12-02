@@ -2945,7 +2945,7 @@ public class MainActivity extends Activity {
         chart.getXAxis().setDrawAxisLine(false);
         chart.getXAxis().setDrawGridLines(false);
         chart.getXAxis().setGranularity(1f);
-        chartCard.addView(chart,lp(-1,dp(104),0,0,0,0));
+        chartCard.addView(chart,lp(-1,dp(69),0,0,0,0));
         parent.addView(chartCard,lp(-1,-2,0,0,0,10));
         QUIZ_HISTORY_EXECUTOR.execute(() -> {
             try {
