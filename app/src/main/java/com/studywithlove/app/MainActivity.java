@@ -680,6 +680,7 @@ public class MainActivity extends Activity {
         int periodMinutes = 0;
         int maxDailyMinutes = 0;
         String bestDayDate = "—";
+        int[] weekdayMinutes = new int[8];
         Calendar previousDay = Calendar.getInstance(AppTime.zone());
         previousDay.add(Calendar.DAY_OF_YEAR, -(periodDays * 2 - 1));
         int previousPeriodMinutes = 0;
@@ -694,6 +695,7 @@ public class MainActivity extends Activity {
             int minutes = Math.max(0, prefs == null ? 0 : prefs.getInt("focus_minutes_" + key, 0));
             if (active) activeCount++;
             periodMinutes += minutes;
+            weekdayMinutes[day.get(Calendar.DAY_OF_WEEK)] += minutes;
             if (minutes > maxDailyMinutes) {
                 maxDailyMinutes = minutes;
                 SimpleDateFormat bestDayFormat = new SimpleDateFormat("d MMM", new Locale("ru"));
@@ -801,6 +803,23 @@ public class MainActivity extends Activity {
                     : "Столько же, сколько за предыдущие " + periodDays + " дней";
         }
         addText(container, comparison, 10, MUTED, false);
+
+        int regularity = periodDays == 0 ? 0 : activeCount * 100 / periodDays;
+        int currentRun = currentStreak();
+        int longestRun = Math.max(currentRun, prefs == null ? 0 : prefs.getInt("longest_streak", 0));
+        addText(container, "Регулярность: " + regularity + "% · Сейчас подряд: " + currentRun
+                + " дн. · Рекорд: " + longestRun + " дн.", 10, MUTED, false);
+
+        int bestWeekday = 0;
+        for (int weekday = 1; weekday <= 7; weekday++) {
+            if (bestWeekday == 0 || weekdayMinutes[weekday] > weekdayMinutes[bestWeekday]) bestWeekday = weekday;
+        }
+        if (periodMinutes > 0 && bestWeekday > 0 && weekdayMinutes[bestWeekday] > 0) {
+            String[] weekdayNames = {"", "воскресенье", "понедельник", "вторник", "среда",
+                    "четверг", "пятница", "суббота"};
+            addText(container, "Больше всего времени на учёбу: " + weekdayNames[bestWeekday]
+                    + " · " + weekdayMinutes[bestWeekday] + " мин", 10, MUTED, false);
+        }
 
         // A compact week-by-week breakdown makes the 30-day view easier to compare.
         if (periodDays == 30) {
