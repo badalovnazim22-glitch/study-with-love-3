@@ -108,7 +108,7 @@ public final class ThemePalette {
             case "lavender":return 0xFF71639B;
             case "lilac":return 0xFFA18BCB;
             case "mint":return 0xFF659B86;
-            case "night":return 0xFFE39AB5;
+            case "night":return 0xFF393443;
             case "white":return 0xFF65758B;
             case "brown":return 0xFF8B6046;
             case "gold":return 0xFFC49318;
@@ -116,7 +116,7 @@ public final class ThemePalette {
             case "sky":return 0xFF5D91B5;
             case "peach":return 0xFFD88968;
             case "red":return 0xFFB32635;
-            case "lv":return 0xFF76502F;
+            case "lv":return 0xFFB99A68;
             default:return 0xFF71639B;
         }
     }
