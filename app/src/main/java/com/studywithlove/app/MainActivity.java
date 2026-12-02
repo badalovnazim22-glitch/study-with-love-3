@@ -848,6 +848,7 @@ public class MainActivity extends Activity {
                 weekRow.setPadding(0, dp(5), 0, dp(2));
                 LinearLayout weekLabels = new LinearLayout(this);
                 weekLabels.setGravity(Gravity.CENTER_VERTICAL);
+                int daysInWeek = Math.min(7, periodDays - week * 7);
                 String dayUnit = daysInWeek == 1 ? "день" : (daysInWeek < 5 ? "дня" : "дней");
                 TextView weekName = text("Неделя " + (week + 1) + " · " + daysInWeek + " " + dayUnit, 10, DARK, true);
                 weekLabels.addView(weekName, new LinearLayout.LayoutParams(0, -2, 1f));
