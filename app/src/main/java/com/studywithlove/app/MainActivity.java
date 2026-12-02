@@ -654,9 +654,14 @@ public class MainActivity extends Activity {
         labelFormat.setTimeZone(AppTime.zone());
         List<BarEntry> entries = new ArrayList<>();
         List<String> labels = new ArrayList<>();
+        int activeCount = 0;
+        int weeklyMinutes = 0;
         for (int i = 0; i < 7; i++) {
             String key = keyFormat.format(day.getTime());
-            entries.add(new BarEntry(i, activeDays.contains(key) ? 1f : 0f));
+            boolean active = activeDays.contains(key);
+            if (active) activeCount++;
+            weeklyMinutes += Math.max(0, prefs == null ? 0 : prefs.getInt("focus_minutes_" + key, 0));
+            entries.add(new BarEntry(i, active ? 1f : 0f));
             labels.add(labelFormat.format(day.getTime()));
             day.add(Calendar.DAY_OF_YEAR, 1);
         }
@@ -704,6 +709,7 @@ public class MainActivity extends Activity {
         chart.getAxisRight().setEnabled(false);
         chart.animateY(420);
         container.addView(chart, lp(-1, 104, 0, 3, 0, 0));
+        addText(container, activeCount + " из 7 дней · " + weeklyMinutes + " мин по таймеру", 12, MUTED, false);
     }
 
     private static String todayKey() {
