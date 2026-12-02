@@ -1558,7 +1558,7 @@ public class MainActivity extends Activity {
         appearance.setTag("appearance");
         addText(appearance,"Тема приложения",14,DARK,true);
         
-        String[] names={"Розовая","Лавандовая","Сиреневая","Мятная","Ночная","Белая","Кофейная","Золотая","Люкс","Небесная","Персиковая","Красная","LV"};
+        String[] names={"Розовая","Лавандовая","Сиреневая","Мятная","Тёмная","Белая","Кофейная","Золотая","Люкс","Небесная","Персиковая","Красная","LV"};
         String[] keys={"pink","lavender","lilac","mint","night","white","brown","gold","luxury","sky","peach","red","lv"};
         int paletteColumns = getResources().getConfiguration().screenWidthDp < 380 ? 2 : 3;
         LinearLayout palette=new LinearLayout(this);palette.setOrientation(LinearLayout.VERTICAL);
@@ -1569,7 +1569,7 @@ public class MainActivity extends Activity {
                 int i=rowIndex+colIndex;final String key=keys[i];final int color=ThemePalette.swatch(key);final String label=names[i];boolean selected=activeTheme.equals(key);
                 LinearLayout option=new LinearLayout(this);option.setGravity(Gravity.CENTER_VERTICAL);option.setPadding(dp(6),dp(4),dp(3),dp(4));
                 GradientDrawable optionBg=new GradientDrawable();
-                optionBg.setColor(selected?blendColors(color,0xFFFFFFFF,0.84f):blendColors(color,0xFFFFFFFF,0.93f));
+                optionBg.setColor(isDarkAppearance()?(selected?blendColors(BG,color,0.18f):blendColors(BG,PALE,0.30f)):(selected?blendColors(color,0xFFFFFFFF,0.84f):blendColors(color,0xFFFFFFFF,0.93f)));
                 optionBg.setCornerRadius(dp(12));
                 optionBg.setStroke(dp(selected?2:1),selected?color:blendColors(color,0xFFFFFFFF,0.58f));
                 option.setBackground(optionBg);
@@ -2921,66 +2921,82 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Display the latest seven attempts as a compact MPAndroidChart graph. */
+    /** Display the last seven active calendar days with daily scores summed. */
     private void addQuizHistoryChart(LinearLayout parent,String subject) {
         try {
-        LinearLayout chartCard=card();
-        chartCard.setOrientation(LinearLayout.VERTICAL);
-        chartCard.setPadding(dp(11),dp(8),dp(11),dp(5));
-        addText(chartCard,"ИСТОРИЯ РЕЗУЛЬТАТОВ",10,PINK,true);
-        chartCard.addView(text("Последние попытки · очки за раунд",11,MUTED,false),lp(-1,-2,0,2,0,0));
-        BarChart chart=new BarChart(this);
-        chart.setNoDataText("Заверши первую игру — здесь появится график");
-        chart.getDescription().setEnabled(false);
-        chart.getLegend().setEnabled(false);
-        chart.setTouchEnabled(false);
-        chart.setScaleEnabled(false);
-        chart.setPinchZoom(false);
-        chart.setDrawGridBackground(false);
-        chart.getAxisRight().setEnabled(false);
-        chart.getAxisLeft().setAxisMinimum(0f);
-        chart.getAxisLeft().setDrawAxisLine(false);
-        chart.getAxisLeft().setDrawGridLines(true);
-        chart.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
-        chart.getXAxis().setDrawAxisLine(false);
-        chart.getXAxis().setDrawGridLines(false);
-        chart.getXAxis().setGranularity(1f);
-        chartCard.addView(chart,lp(-1,dp(69),0,0,0,0));
-        parent.addView(chartCard,lp(-1,-2,0,0,0,10));
-        QUIZ_HISTORY_EXECUTOR.execute(() -> {
-            try {
-                List<QuizAttemptEntity> attempts=StudyHistoryDatabase.getInstance(getApplicationContext()).quizAttemptDao().getRecentAttempts(subject);
-                runOnUiThread(() -> {
-                    if(isFinishing()||isDestroyed())return;
-                    if(attempts==null||attempts.isEmpty()){chart.invalidate();return;}
-                    java.util.Collections.reverse(attempts);
-                    List<BarEntry> entries=new ArrayList<>();
-                    List<String> labels=new ArrayList<>();
-                    for(int i=0;i<attempts.size();i++){
-                        QuizAttemptEntity item=attempts.get(i);
-                        entries.add(new BarEntry(i,item.score));
-                        labels.add(new SimpleDateFormat("dd.MM",Locale.getDefault()).format(new Date(item.completedAt)));
-                    }
-                    BarDataSet set=new BarDataSet(entries,"Очки");
-                    set.setColor(PINK);
-                    set.setValueTextColor(DARK);
-                    set.setValueTextSize(9f);
-                    BarData data=new BarData(set);
-                    data.setBarWidth(0.58f);
-                    chart.setData(data);
-                    chart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
-                    chart.getXAxis().setLabelCount(labels.size(),false);
-                    chart.getXAxis().setTextColor(MUTED);
-                    chart.getAxisLeft().setTextColor(MUTED);
-                    chart.getAxisLeft().setGranularity(1f);
-                    chart.setFitBars(true);
-                    chart.animateY(420);
-                    chart.invalidate();
-                });
-            } catch(Exception error) { Log.w("StudyWithLove","Quiz history chart unavailable",error); }
-        });
-    
-        } catch (Throwable error) { Log.e("StudyWithLove", "quiz history chart failed; keeping quiz result visible", error); }
+            boolean dark=isDarkAppearance();
+            LinearLayout chartCard=card();
+            chartCard.setOrientation(LinearLayout.VERTICAL);
+            chartCard.setPadding(dp(11),dp(8),dp(11),dp(5));
+            addText(chartCard,"ИСТОРИЯ РЕЗУЛЬТАТОВ",10,PINK,true);
+            chartCard.addView(text("Сумма очков за каждый день",11,MUTED,false),lp(-1,-2,0,2,0,0));
+            BarChart chart=new BarChart(this);
+            chart.setNoDataText("Заверши первую игру — здесь появится график");
+            chart.setNoDataTextColor(MUTED);
+            chart.getDescription().setEnabled(false);
+            chart.getLegend().setEnabled(false);
+            chart.setTouchEnabled(false);
+            chart.setScaleEnabled(false);
+            chart.setPinchZoom(false);
+            chart.setDrawGridBackground(false);
+            chart.setDrawBarShadow(false);
+            chart.setDrawValueAboveBar(true);
+            chart.setExtraBottomOffset(dp(2));
+            chart.setExtraTopOffset(dp(2));
+            chart.setExtraLeftOffset(dp(2));
+            chart.setExtraRightOffset(dp(2));
+            chart.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+            chart.getAxisRight().setEnabled(false);
+            chart.getAxisLeft().setAxisMinimum(0f);
+            chart.getAxisLeft().setDrawAxisLine(false);
+            chart.getAxisLeft().setDrawGridLines(true);
+            chart.getAxisLeft().setGridColor(dark?0xFF48414D:blendColors(BG,MUTED,0.22f));
+            chart.getAxisLeft().setGridLineWidth(0.7f);
+            chart.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
+            chart.getXAxis().setDrawAxisLine(false);
+            chart.getXAxis().setDrawGridLines(false);
+            chart.getXAxis().setGranularity(1f);
+            chart.getXAxis().setAvoidFirstLastClipping(true);
+            chart.getXAxis().setTextColor(MUTED);
+            chart.getAxisLeft().setTextColor(MUTED);
+            chart.getAxisLeft().setTextSize(8f);
+            chart.getXAxis().setTextSize(8f);
+            chartCard.addView(chart,lp(-1,dp(69),0,0,0,0));
+            parent.addView(chartCard,lp(-1,-2,0,0,0,10));
+            QUIZ_HISTORY_EXECUTOR.execute(() -> {
+                try {
+                    List<DailyQuizScore> days=StudyHistoryDatabase.getInstance(getApplicationContext()).quizAttemptDao().getDailyTotals(subject);
+                    runOnUiThread(() -> {
+                        if(isFinishing()||isDestroyed())return;
+                        if(days==null||days.isEmpty()){chart.invalidate();return;}
+                        java.util.Collections.reverse(days);
+                        List<BarEntry> entries=new ArrayList<>();
+                        List<String> labels=new ArrayList<>();
+                        for(int i=0;i<days.size();i++){
+                            DailyQuizScore day=days.get(i);
+                            entries.add(new BarEntry(i,day.totalScore));
+                            labels.add(day.dayLabel);
+                        }
+                        BarDataSet set=new BarDataSet(entries,"Очки за день");
+                        set.setColor(PINK);
+                        set.setValueTextColor(DARK);
+                        set.setValueTextSize(8f);
+                        set.setHighLightColor(PINK);
+                        set.setDrawValues(true);
+                        BarData data=new BarData(set);
+                        data.setBarWidth(0.56f);
+                        chart.setData(data);
+                        chart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
+                        chart.getXAxis().setLabelCount(Math.min(7,labels.size()),false);
+                        chart.getAxisLeft().setGranularity(1f);
+                        chart.setFitBars(true);
+                        chart.invalidate();
+                    });
+                } catch(Exception error) { Log.w("StudyWithLove","Quiz daily history chart unavailable",error); }
+            });
+        } catch (Throwable error) {
+            Log.e("StudyWithLove","quiz daily history chart failed; keeping quiz result visible",error);
+        }
     }
 
     /** Lottie animates the result; Konfetti celebrates it with motion preferences respected. */
@@ -6002,13 +6018,13 @@ public class MainActivity extends Activity {
         android.graphics.drawable.Drawable bg;
         if(primary){
             GradientDrawable gradient=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{adjustColor(accent,0.92f),accentDeep});
+                    isDarkAppearance()?new int[]{0xFF3A3343,0xFF292530}:new int[]{adjustColor(accent,0.92f),accentDeep});
             gradient.setCornerRadius(dp(14));
-            gradient.setStroke(dp(0),accentDeep);
+            gradient.setStroke(isDarkAppearance()?dp(1):dp(0),isDarkAppearance()?blendColors(accent,0xFF292530,0.55f):accentDeep);
             bg=gradient;
         }else{
             GradientDrawable inactive=new GradientDrawable();
-            inactive.setColor(isDarkAppearance()?blendColors(PALE,BG,0.22f):0xBFFFFFFF);
+            inactive.setColor(isDarkAppearance()?0xFF25212B:0xBFFFFFFF);
             inactive.setCornerRadius(dp(14));
             inactive.setStroke(dp(1),isDarkAppearance()?0xFF4B4558:0xFFE7E3F0);
             bg=inactive;
