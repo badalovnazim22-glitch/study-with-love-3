@@ -49,6 +49,11 @@ import com.facebook.shimmer.ShimmerFrameLayout;
 import com.bumptech.glide.Glide;
 import com.google.android.material.shape.MaterialShapeDrawable;
 import com.google.android.material.shape.ShapeAppearanceModel;
+import com.github.mikephil.charting.charts.BarChart;
+import com.github.mikephil.charting.components.XAxis;
+import com.github.mikephil.charting.data.BarData;
+import com.github.mikephil.charting.data.BarDataSet;
+import com.github.mikephil.charting.data.BarEntry;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -364,6 +369,7 @@ public class MainActivity extends Activity {
             history.add(previousStudyDate);
             prefs.edit().putStringSet("study_days", history).apply();
         }
+        syncStudyDaysToRoom();
         loadChapters();
         loadQuestionBank();
         setupDynamicShortcuts();
@@ -609,6 +615,96 @@ public class MainActivity extends Activity {
         SharedPreferences.Editor reviewMigration=prefs.edit();boolean migratedReviewDates=false;for(Map.Entry<String,List<String>> entry:chapters.entrySet())for(String topic:entry.getValue())if(topicProgressForChapter(entry.getKey(),topic)==100){String key="topic_completed_at_"+topicStorageSuffix(entry.getKey(),topic);if(!prefs.contains(key)){reviewMigration.putLong(key,System.currentTimeMillis());migratedReviewDates=true;}}if(migratedReviewDates)reviewMigration.apply();
     }
     private void add(String name, String... topics) { List<String> list = new ArrayList<>(); for (String t : topics) list.add(t); chapters.put(name, list); }
+
+    /** Mirrors the legacy study-day set into Room without blocking the first screen. */
+    private void syncStudyDaysToRoom() {
+        final Set<String> legacyDays = new TreeSet<>(
+                prefs.getStringSet("study_days", new TreeSet<String>()));
+        new Thread(() -> {
+            try {
+                List<StudyDayEntity> rows = new ArrayList<>();
+                for (String day : legacyDays) {
+                    if (day != null && day.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                        rows.add(new StudyDayEntity(day));
+                    }
+                }
+                if (!rows.isEmpty()) {
+                    StudyHistoryDatabase.getInstance(getApplicationContext())
+                            .studyDayDao().insertAll(rows);
+                }
+            } catch (Exception error) {
+                Log.w("StudyWithLove", "Room study history sync skipped", error);
+            }
+        }, "study-history-room-sync").start();
+    }
+
+    /** Seven-day activity chart based on real completed-study dates, not app visits. */
+    private void addWeeklyStudyChart(LinearLayout container) {
+        TextView caption = text("АКТИВНОСТЬ ЗА 7 ДНЕЙ", 10, MUTED, true);
+        caption.setLetterSpacing(0.08f);
+        container.addView(caption, lp(-1, -2, 0, 0, 0, 2));
+
+        Set<String> activeDays = prefs == null ? new TreeSet<String>()
+                : new TreeSet<>(prefs.getStringSet("study_days", new TreeSet<String>()));
+        Calendar day = Calendar.getInstance(AppTime.zone());
+        day.add(Calendar.DAY_OF_YEAR, -6);
+        SimpleDateFormat keyFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        keyFormat.setTimeZone(AppTime.zone());
+        SimpleDateFormat labelFormat = new SimpleDateFormat("EE", new Locale("ru"));
+        labelFormat.setTimeZone(AppTime.zone());
+        List<BarEntry> entries = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            String key = keyFormat.format(day.getTime());
+            entries.add(new BarEntry(i, activeDays.contains(key) ? 1f : 0f));
+            labels.add(labelFormat.format(day.getTime()));
+            day.add(Calendar.DAY_OF_YEAR, 1);
+        }
+
+        BarChart chart = new BarChart(this);
+        chart.setBackgroundColor(Color.TRANSPARENT);
+        chart.setDrawGridBackground(false);
+        chart.setDrawBorders(false);
+        chart.getDescription().setEnabled(false);
+        chart.getLegend().setEnabled(false);
+        chart.setTouchEnabled(false);
+        chart.setScaleEnabled(false);
+        chart.setPinchZoom(false);
+        chart.setExtraOffsets(0, 0, 0, 0);
+        chart.setViewPortOffsets(dp(2), dp(4), dp(2), dp(22));
+
+        BarDataSet dataSet = new BarDataSet(entries, "");
+        dataSet.setColor(0xFF9184C9);
+        dataSet.setDrawValues(false);
+        dataSet.setHighLightAlpha(0);
+        BarData data = new BarData(dataSet);
+        data.setBarWidth(0.46f);
+        chart.setData(data);
+
+        XAxis xAxis = chart.getXAxis();
+        xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+        xAxis.setDrawAxisLine(false);
+        xAxis.setDrawGridLines(false);
+        xAxis.setGranularity(1f);
+        xAxis.setLabelCount(7);
+        xAxis.setTextSize(9f);
+        xAxis.setTextColor(MUTED);
+        xAxis.setValueFormatter(new com.github.mikephil.charting.formatter.ValueFormatter() {
+            @Override public String getFormattedValue(float value) {
+                int index = Math.round(value);
+                return index >= 0 && index < labels.size() ? labels.get(index) : "";
+            }
+        });
+
+        chart.getAxisLeft().setAxisMinimum(0f);
+        chart.getAxisLeft().setAxisMaximum(1.15f);
+        chart.getAxisLeft().setDrawLabels(false);
+        chart.getAxisLeft().setDrawAxisLine(false);
+        chart.getAxisLeft().setDrawGridLines(false);
+        chart.getAxisRight().setEnabled(false);
+        chart.animateY(420);
+        container.addView(chart, lp(-1, 104, 0, 3, 0, 0));
+    }
 
     private static String todayKey() {
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
@@ -1683,6 +1779,7 @@ public class MainActivity extends Activity {
         continueCard.addView(overallBar, lp(-1, 10, 0, 3, 0, 8));
         TextView completedLabel=text(completedTopics + " из " + totalTopics + " тем завершено",12,MUTED,false);
         continueCard.addView(completedLabel,lp(-1,-2,0,0,0,0));
+        addWeeklyStudyChart(continueCard);
         root.addView(continueCard, lp(-1, -2, 0, 1, 0, 6));
 
         addDailyMoodCard(root);
