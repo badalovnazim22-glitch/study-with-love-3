@@ -679,6 +679,7 @@ public class MainActivity extends Activity {
         int activeCount = 0;
         int periodMinutes = 0;
         int maxDailyMinutes = 0;
+        String bestDayDate = "—";
         Calendar previousDay = Calendar.getInstance(AppTime.zone());
         previousDay.add(Calendar.DAY_OF_YEAR, -(periodDays * 2 - 1));
         int previousPeriodMinutes = 0;
@@ -693,7 +694,10 @@ public class MainActivity extends Activity {
             int minutes = Math.max(0, prefs == null ? 0 : prefs.getInt("focus_minutes_" + key, 0));
             if (active) activeCount++;
             periodMinutes += minutes;
-            maxDailyMinutes = Math.max(maxDailyMinutes, minutes);
+            if (minutes > maxDailyMinutes) {
+                maxDailyMinutes = minutes;
+                bestDayDate = new SimpleDateFormat("d MMM", new Locale("ru")).format(day.getTime());
+            }
             entries.add(new BarEntry(i, minutes));
             labels.add(labelFormat.format(day.getTime()));
             day.add(Calendar.DAY_OF_YEAR, 1);
@@ -773,7 +777,7 @@ public class MainActivity extends Activity {
             metrics.addView(metric, metricParams);
         }
         container.addView(metrics, lp(-1, -2, 0, 1, 0, 2));
-        addText(container, "Лучший день: " + maxDailyMinutes + " мин · последние " + periodDays + " дней", 10, MUTED, false);
+        addText(container, "Лучший день: " + bestDayDate + " · " + maxDailyMinutes + " мин", 10, MUTED, false);
         int difference = periodMinutes - previousPeriodMinutes;
         String comparison;
         if (previousPeriodMinutes == 0) {
