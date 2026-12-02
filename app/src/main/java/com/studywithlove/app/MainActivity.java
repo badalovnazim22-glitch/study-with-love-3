@@ -692,8 +692,9 @@ public class MainActivity extends Activity {
         }
         for (int i = 0; i < periodDays; i++) {
             String key = keyFormat.format(day.getTime());
-            boolean active = activeDays.contains(key);
             int minutes = studyMinutesForDate(key);
+            // Include legacy focus records even if an older app build missed the study-day marker.
+            boolean active = activeDays.contains(key) || minutes > 0;
             if (active) activeCount++;
             periodMinutes += minutes;
             weekdayMinutes[day.get(Calendar.DAY_OF_WEEK)] += minutes;
