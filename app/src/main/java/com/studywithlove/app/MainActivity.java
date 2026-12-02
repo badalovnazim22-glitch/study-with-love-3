@@ -2932,6 +2932,7 @@ public class MainActivity extends Activity {
 
             int savedPeriod=prefs.getInt("quiz_history_period_days",7);
             final int[] selectedPeriod={savedPeriod==30?30:7};
+            final BarChart[] chartRef={null};
             LinearLayout heading=new LinearLayout(this);
             heading.setOrientation(LinearLayout.HORIZONTAL);
             heading.setGravity(Gravity.CENTER_VERTICAL);
@@ -2957,13 +2958,14 @@ public class MainActivity extends Activity {
                         ((TextView)child).setTextColor(active?PINK:MUTED);
                         child.setBackground(shape(active?(isDarkAppearance()?blendColors(PALE,BG,0.18f):0xFFF0EDFA):Color.TRANSPARENT,12,0));
                     }
-                    loadQuizHistoryChart(chart,subject,period);
+                    if(chartRef[0]!=null)loadQuizHistoryChart(chartRef[0],subject,period);
                 });
                 heading.addView(chip,lp(-2,-2,i==0?0:4,0,0,0));
             }
             chartCard.addView(heading,lp(-1,-2,0,0,0,1));
             chartCard.addView(text("Сумма очков за каждый день",11,MUTED,false),lp(-1,-2,0,2,0,0));
             BarChart chart=new BarChart(this);
+            chartRef[0]=chart;
             chart.setRenderer(new RoundedBarChartRenderer(chart,chart.getAnimator(),chart.getViewPortHandler(),dp(4)));
             chart.setNoDataText("Заверши первую игру — здесь появится график");
             chart.setNoDataTextColor(MUTED);
