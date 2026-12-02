@@ -4663,18 +4663,20 @@ public class MainActivity extends Activity {
     private void exportStatsCsv(){Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType("text/csv");intent.putExtra(Intent.EXTRA_TITLE,"study_with_love_statistics.csv");startActivityForResult(intent,STATS_CSV_EXPORT);}
     private String csvField(String value){String safe=value==null?"":value;return "\""+safe.replace("\"","\"\"")+"\"";}
     private String createStatsCsv(){
-        StringBuilder csv=new StringBuilder("\uFEFFТип;Дата;Тема;Минуты фокуса;Верных ответов;Всего вопросов;Точность (%)\r\n");
+        StringBuilder csv=new StringBuilder("\uFEFFТип;Дата;Тема;Минуты фокуса;Верных ответов;Всего вопросов;Точность (%);Попыток\r\n");
         java.util.TreeSet<String> dates=new java.util.TreeSet<>();
         Set<String> studyDays=prefs.getStringSet("study_days",new TreeSet<String>());
         if(studyDays!=null)dates.addAll(studyDays);
         for(String key:prefs.getAll().keySet())if(key.startsWith("focus_minutes_"))dates.add(key.substring("focus_minutes_".length()));
         for(String date:dates){
             int minutes=Math.max(0,prefs.getInt("focus_minutes_"+date,0));
-            csv.append("Учебный день;").append(csvField(date)).append(";;").append(minutes).append(";;;\r\n");
+            csv.append("Учебный день;").append(csvField(date)).append(";;").append(minutes).append(";;;;\r\n");
         }
         List<String> keys=new ArrayList<>();
         for(String key:prefs.getAll().keySet())if(key.startsWith("test_result_"))keys.add(key);
         java.util.Collections.sort(keys);
+        java.util.TreeMap<String,int[]> topicSummary=new java.util.TreeMap<>();
+        int allCorrect=0,allQuestions=0,allAttempts=0;
         for(String key:keys){
             try{
                 org.json.JSONObject attempt=new org.json.JSONObject(prefs.getString(key,"{}"));
@@ -4687,8 +4689,18 @@ public class MainActivity extends Activity {
                     catch(Exception ignored){date=key.substring("test_result_".length());}
                 }
                 String topic=attempt.optString("topic","Тест").trim();if(topic.isEmpty())topic="Тест";
-                csv.append("Мини-тест;").append(csvField(date)).append(';').append(csvField(topic)).append(";;").append(score).append(';').append(total).append(';').append(Math.round(score*100f/total)).append("\r\n");
+                csv.append("Мини-тест;").append(csvField(date)).append(';').append(csvField(topic)).append(";;").append(score).append(';').append(total).append(';').append(Math.round(score*100f/total)).append(";1\r\n");
+                int[] aggregate=topicSummary.get(topic);if(aggregate==null){aggregate=new int[3];topicSummary.put(topic,aggregate);}
+                aggregate[0]+=score;aggregate[1]+=total;aggregate[2]++;
+                allCorrect+=score;allQuestions+=total;allAttempts++;
             }catch(Exception ignored){}
+        }
+        if(allAttempts>0){
+            csv.append("Итого по тестам;;;").append(' ;').append(allCorrect).append(';').append(allQuestions).append(';').append(Math.round(allCorrect*100f/allQuestions)).append(';').append(allAttempts).append("\r\n");
+            for(Map.Entry<String,int[]> entry:topicSummary.entrySet()){
+                int[] values=entry.getValue();
+                csv.append("Сводка по теме;;").append(csvField(entry.getKey())).append(";;").append(values[0]).append(';').append(values[1]).append(';').append(Math.round(values[0]*100f/values[1])).append(';').append(values[2]).append("\r\n");
+            }
         }
         return csv.toString();
     }
