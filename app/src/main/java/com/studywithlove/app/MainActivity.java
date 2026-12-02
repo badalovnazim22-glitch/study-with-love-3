@@ -4708,6 +4708,71 @@ public class MainActivity extends Activity {
         java.util.LinkedHashMap<String,int[]> topicTotals=new java.util.LinkedHashMap<>();
         for(String key:testKeys){try{org.json.JSONObject o=new org.json.JSONObject(prefs.getString(key,"{}"));String topic=o.optString("topic","Тест").trim();if(topic.isEmpty())topic="Тест";int[] values=topicTotals.get(topic);if(values==null){values=new int[2];topicTotals.put(topic,values);}values[0]+=o.optInt("score",0);values[1]+=o.optInt("total",0);}catch(Exception ignored){}}
         addText(testStats,"Тем с результатами: "+topicTotals.size(),11,MUTED,false);
+        // A compact chronological chart shows whether recent mini-test results are improving.
+        List<BarEntry> testTrendEntries=new ArrayList<>();
+        List<String> testTrendLabels=new ArrayList<>();
+        int trendStart=Math.max(0,testKeys.size()-10);
+        for(int i=testKeys.size()-1;i>=trendStart;i--){
+            String trendKey=testKeys.get(i);
+            try{
+                org.json.JSONObject attempt=new org.json.JSONObject(prefs.getString(trendKey,"{}"));
+                int attemptTotal=Math.max(0,attempt.optInt("total",0));
+                if(attemptTotal<=0)continue;
+                int attemptScore=Math.max(0,Math.min(attemptTotal,attempt.optInt("score",0)));
+                String attemptDate=attempt.optString("date","");
+                if(attemptDate.length()>=10)attemptDate=attemptDate.substring(8,10)+"."+attemptDate.substring(5,7);
+                else{
+                    long timestamp=Long.parseLong(trendKey.substring("test_result_".length()));
+                    SimpleDateFormat shortDate=new SimpleDateFormat("d.M",Locale.US);
+                    shortDate.setTimeZone(AppTime.zone());
+                    attemptDate=shortDate.format(new Date(timestamp));
+                }
+                testTrendEntries.add(new BarEntry(testTrendEntries.size(),attemptScore*100f/attemptTotal));
+                testTrendLabels.add(attemptDate);
+            }catch(Exception ignored){}
+        }
+        if(testTrendEntries.size()>=2){
+            addText(testStats,"ДИНАМИКА ПОСЛЕДНИХ ТЕСТОВ",10,MUTED,true);
+            BarChart testTrendChart=new BarChart(this);
+            testTrendChart.setBackgroundColor(Color.TRANSPARENT);
+            testTrendChart.setDrawGridBackground(false);
+            testTrendChart.setDrawBorders(false);
+            testTrendChart.getDescription().setEnabled(false);
+            testTrendChart.getLegend().setEnabled(false);
+            testTrendChart.setTouchEnabled(false);
+            testTrendChart.setScaleEnabled(false);
+            testTrendChart.setPinchZoom(false);
+            testTrendChart.setViewPortOffsets(dp(2),dp(3),dp(2),dp(20));
+            BarDataSet trendSet=new BarDataSet(testTrendEntries,"");
+            trendSet.setColor(0xFF9184C9);
+            trendSet.setDrawValues(false);
+            trendSet.setHighLightAlpha(0);
+            BarData trendData=new BarData(trendSet);
+            trendData.setBarWidth(0.52f);
+            testTrendChart.setData(trendData);
+            XAxis trendAxis=testTrendChart.getXAxis();
+            trendAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+            trendAxis.setDrawAxisLine(false);
+            trendAxis.setDrawGridLines(false);
+            trendAxis.setGranularity(1f);
+            trendAxis.setLabelCount(Math.min(5,testTrendLabels.size()),false);
+            trendAxis.setTextSize(8f);
+            trendAxis.setTextColor(MUTED);
+            trendAxis.setValueFormatter(new com.github.mikephil.charting.formatter.ValueFormatter(){
+                @Override public String getFormattedValue(float value){
+                    int index=Math.round(value);
+                    return index>=0&&index<testTrendLabels.size()?testTrendLabels.get(index):"";
+                }
+            });
+            testTrendChart.getAxisLeft().setAxisMinimum(0f);
+            testTrendChart.getAxisLeft().setAxisMaximum(100f);
+            testTrendChart.getAxisLeft().setDrawLabels(false);
+            testTrendChart.getAxisLeft().setDrawAxisLine(false);
+            testTrendChart.getAxisLeft().setDrawGridLines(false);
+            testTrendChart.getAxisRight().setEnabled(false);
+            testTrendChart.animateY(350);
+            testStats.addView(testTrendChart,lp(-1,dp(112),0,3,0,5));
+        }
         List<Map.Entry<String,int[]>> rankedTopics=new ArrayList<>(topicTotals.entrySet());
         java.util.Collections.sort(rankedTopics,(left,right)->Integer.compare(
                 right.getValue()[1]==0?0:right.getValue()[0]*100/right.getValue()[1],
