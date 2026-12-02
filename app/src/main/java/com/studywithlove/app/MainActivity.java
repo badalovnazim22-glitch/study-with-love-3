@@ -1858,11 +1858,8 @@ public class MainActivity extends Activity {
 
             FrameLayout iconPlate=new FrameLayout(this);
             iconPlate.setForegroundGravity(Gravity.CENTER);
-            GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                    new int[]{blendColors(iconColors[index],0xFFFFFFFF,0.18f),blendColors(iconColors[index],0xFF554477,0.10f)});
-            iconBg.setShape(GradientDrawable.RECTANGLE);
-            iconBg.setCornerRadius(dp(10));
-            iconPlate.setBackground(iconBg);
+            // Убираем отдельную квадратную подложку: остаётся только минималистичная иконка.
+            iconPlate.setBackgroundColor(Color.TRANSPARENT);
             HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index+1,iconColors[index]);
             iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
             iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
