@@ -1510,14 +1510,14 @@ public class MainActivity extends Activity {
             Button item = button(section[1] + "   " + section[2] + "   ›", false);
             item.setGravity(Gravity.CENTER_VERTICAL);
             item.setTextColor(DARK);
-            item.setTextSize("study".equals(section[0]) ? 16 : 18);
+            item.setTextSize(16);
             item.setTypeface(Typeface.create(selectedFontFamily(), Typeface.BOLD));
             item.setLetterSpacing(0.005f);
             item.setAllCaps(false);
-            item.setBackground(shape(themeSurfaceColor(PALE),14,blendColors(PALE,BG,0.22f)));
+            item.setBackground(shape(themeSurfaceColor(PALE),16,blendColors(PALE,BG,0.22f)));
             item.setElevation(0f);
-            item.setPadding(dp(12),0,dp(10),0);
-            sectionMenu.addView(item, lp(-1, "study".equals(section[0]) ? 46 : 52, 0, 0, 0, "study".equals(section[0]) ? 3 : 7));
+            item.setPadding(dp(14),0,dp(12),0);
+            sectionMenu.addView(item, lp(-1, 52, 0, 0, 0, 6));
             item.setOnClickListener(v -> { currentScreen = "settings_" + section[0]; showSettings(); });
         }
         if (!sectionPage) root.addView(sectionMenu, lp(-1, -2, 0, 0, 0, 12));
@@ -3653,7 +3653,23 @@ public class MainActivity extends Activity {
         TextView presetsTitle=text("ДЛИТЕЛЬНОСТЬ ФОКУСА",11,muted,true);presetsTitle.setGravity(Gravity.CENTER);screen.addView(presetsTitle,lp(-1,-2,0,dp(3),0,dp(3)));
         LinearLayout focusPresets=new LinearLayout(this);focusPresets.setGravity(Gravity.CENTER);focusPresets.setOrientation(LinearLayout.HORIZONTAL);
         for(int minutes:new int[]{15,25,30,45,60}){Button chip=button(minutes+"м",selectedStudyMinutes==minutes);chip.setTextSize(12);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(38),1f);cp.setMargins(dp(2),0,dp(2),0);focusPresets.addView(chip,cp);chip.setOnClickListener(v->{if(timerRunning)return;selectedStudyMinutes=minutes;prefs.edit().putInt("selected_study_minutes",minutes).apply();if(!timerIsBreak)timerRemainingMs=minutes*60000L;showPomodoro();});}
-        screen.addView(focusPresets,lp(-1,dp(40),0,0,0,dp(4)));
+        screen.addView(focusPresets,lp(-1,dp(40),0,0,0,dp(3)));
+        Button customDuration=button("◷  Своя длительность · "+selectedStudyMinutes+" мин",false);
+        customDuration.setTextSize(12);
+        customDuration.setAllCaps(false);
+        customDuration.setOnClickListener(v->{
+            if(timerRunning)return;
+            int initialHour=Math.min(23,selectedStudyMinutes/60);
+            int initialMinute=selectedStudyMinutes%60;
+            new TimePickerDialog(dialogContext(),(picker,hour,minute)->{
+                int chosen=Math.max(1,Math.min(600,hour*60+minute));
+                selectedStudyMinutes=chosen;
+                prefs.edit().putInt("selected_study_minutes",chosen).apply();
+                if(!timerIsBreak)timerRemainingMs=chosen*60000L;
+                showPomodoro();
+            },initialHour,initialMinute,true).show();
+        });
+        screen.addView(customDuration,lp(-1,dp(40),0,0,0,dp(5)));
         TextView breakTitle=text("КОРОТКИЙ И ДЛИННЫЙ ПЕРЕРЫВ",11,muted,true);breakTitle.setGravity(Gravity.CENTER);screen.addView(breakTitle,lp(-1,-2,0,dp(3),0,dp(3)));
         LinearLayout breakPresets=new LinearLayout(this);breakPresets.setGravity(Gravity.CENTER);breakPresets.setOrientation(LinearLayout.HORIZONTAL);
         for(int minutes:new int[]{3,5,10}){Button chip=button("Короткий "+minutes,selectedBreakMinutes==minutes);chip.setTextSize(12);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(40),1f);cp.setMargins(dp(2),0,dp(2),0);breakPresets.addView(chip,cp);chip.setOnClickListener(v->{if(timerRunning)return;selectedBreakMinutes=minutes;prefs.edit().putInt("selected_break_minutes",minutes).apply();showPomodoro();});}
