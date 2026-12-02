@@ -2955,6 +2955,8 @@ public class MainActivity extends Activity {
             chart.getAxisLeft().setGridLineWidth(0.7f);
             chart.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
             chart.getXAxis().setDrawAxisLine(false);
+            chart.getXAxis().setDrawLabels(true);
+            chart.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
             chart.getXAxis().setDrawGridLines(false);
             chart.getXAxis().setGranularity(1f);
             chart.getXAxis().setAvoidFirstLastClipping(true);
@@ -2962,7 +2964,8 @@ public class MainActivity extends Activity {
             chart.getAxisLeft().setTextColor(MUTED);
             chart.getAxisLeft().setTextSize(8f);
             chart.getXAxis().setTextSize(8f);
-            chartCard.addView(chart,lp(-1,dp(69),0,0,0,0));
+            chart.getXAxis().setYOffset(1f);
+            chartCard.addView(chart,lp(-1,dp(82),0,0,0,0));
             parent.addView(chartCard,lp(-1,-2,0,0,0,10));
             QUIZ_HISTORY_EXECUTOR.execute(() -> {
                 try {
@@ -2985,7 +2988,7 @@ public class MainActivity extends Activity {
                         set.setHighLightColor(PINK);
                         set.setDrawValues(true);
                         BarData data=new BarData(set);
-                        data.setBarWidth(0.28f);
+                        data.setBarWidth(0.22f);
                         chart.setData(data);
                         chart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
                         chart.getXAxis().setLabelCount(Math.min(7,labels.size()),false);
