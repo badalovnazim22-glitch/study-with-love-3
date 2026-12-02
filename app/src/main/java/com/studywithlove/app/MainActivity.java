@@ -4658,10 +4658,23 @@ public class MainActivity extends Activity {
         addWeeklyStudyChart(weeklyActivity);
         root.addView(weeklyActivity, lp(-1, -2, 0, 0, 0, 12));
         int tests=0,correctAnswers=0,totalAnswers=0;List<String> testKeys=new ArrayList<>();for(String key:prefs.getAll().keySet())if(key.startsWith("test_result_"))testKeys.add(key);java.util.Collections.sort(testKeys,java.util.Collections.reverseOrder());for(String key:testKeys){try{org.json.JSONObject o=new org.json.JSONObject(prefs.getString(key,"{}"));tests++;correctAnswers+=o.optInt("score",0);totalAnswers+=o.optInt("total",0);}catch(Exception ignored){}}
-        LinearLayout testStats=card();addText(testStats,"📝  РЕЗУЛЬТАТЫ МИНИ-ТЕСТОВ",11,PINK,true);addText(testStats,"Пройдено: "+tests+" · Верных ответов: "+correctAnswers+" из "+totalAnswers,14,DARK,true);addProgressLine(testStats,"Точность ответов",totalAnswers==0?0:correctAnswers*100/totalAnswers);for(int i=0;i<Math.min(3,testKeys.size());i++){try{org.json.JSONObject o=new org.json.JSONObject(prefs.getString(testKeys.get(i),"{}"));addText(testStats,o.optString("topic","Тест")+" · "+o.optInt("score",0)+"/"+o.optInt("total",0),11,MUTED,false);}catch(Exception ignored){}}root.addView(testStats,lp(-1,-2,0,0,0,12));
+        LinearLayout testStats=card();addText(testStats,"📝  РЕЗУЛЬТАТЫ МИНИ-ТЕСТОВ",11,PINK,true);addText(testStats,"Пройдено: "+tests+" · Верных ответов: "+correctAnswers+" из "+totalAnswers,14,DARK,true);addProgressLine(testStats,"Точность ответов",totalAnswers==0?0:correctAnswers*100/totalAnswers);
+        java.util.LinkedHashMap<String,int[]> topicTotals=new java.util.LinkedHashMap<>();
+        for(String key:testKeys){try{org.json.JSONObject o=new org.json.JSONObject(prefs.getString(key,"{}"));String topic=o.optString("topic","Тест").trim();if(topic.isEmpty())topic="Тест";int[] values=topicTotals.get(topic);if(values==null){values=new int[2];topicTotals.put(topic,values);}values[0]+=o.optInt("score",0);values[1]+=o.optInt("total",0);}catch(Exception ignored){}}
+        List<Map.Entry<String,int[]>> rankedTopics=new ArrayList<>(topicTotals.entrySet());
+        java.util.Collections.sort(rankedTopics,(left,right)->Integer.compare(
+                right.getValue()[1]==0?0:right.getValue()[0]*100/right.getValue()[1],
+                left.getValue()[1]==0?0:left.getValue()[0]*100/left.getValue()[1]));
+        if(!rankedTopics.isEmpty()){
+            Map.Entry<String,int[]> strongest=rankedTopics.get(0);int[] result=strongest.getValue();
+            addText(testStats,"Сильная тема: "+strongest.getKey()+" · "+(result[1]==0?0:result[0]*100/result[1])+"%",11,MUTED,false);
+            if(rankedTopics.size()>1){Map.Entry<String,int[]> weakest=rankedTopics.get(rankedTopics.size()-1);result=weakest.getValue();addText(testStats,"Повторить: "+weakest.getKey()+" · "+(result[1]==0?0:result[0]*100/result[1])+"%",11,MUTED,false);}
+        }
+        for(int i=0;i<Math.min(3,testKeys.size());i++){try{org.json.JSONObject o=new org.json.JSONObject(prefs.getString(testKeys.get(i),"{}"));addText(testStats,o.optString("topic","Тест")+" · "+o.optInt("score",0)+"/"+o.optInt("total",0),11,MUTED,false);}catch(Exception ignored){}}
+        root.addView(testStats,lp(-1,-2,0,0,0,12));
         renderStudyHeatmapCalendar();
         Calendar c=Calendar.getInstance(AppTime.zone());LinearLayout week=card();addText(week,"ПОСЛЕДНИЕ 7 ДНЕЙ",12,PINK,true);
-        for(int i=6;i>=0;i--){Calendar day=(Calendar)c.clone();day.add(Calendar.DAY_OF_YEAR,-i);String date=new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(day.getTime());int mins=prefs.getInt("focus_minutes_"+date,0);addProgressLine(week,new SimpleDateFormat("EEE, d MMM",new Locale("ru")).format(day.getTime())+" · "+mins+" мин",Math.min(100,mins*2));}
+        SimpleDateFormat statsDateKey=new SimpleDateFormat("yyyy-MM-dd",Locale.US);statsDateKey.setTimeZone(AppTime.zone());SimpleDateFormat statsDayLabel=new SimpleDateFormat("EEE, d MMM",new Locale("ru"));statsDayLabel.setTimeZone(AppTime.zone());for(int i=6;i>=0;i--){Calendar day=(Calendar)c.clone();day.add(Calendar.DAY_OF_YEAR,-i);String date=statsDateKey.format(day.getTime());int mins=prefs.getInt("focus_minutes_"+date,0);addProgressLine(week,statsDayLabel.format(day.getTime())+" · "+mins+" мин",Math.min(100,mins*2));}
         root.addView(week,lp(-1,-2,0,0,0,12));
         int goal=prefs.getInt("weekly_goal_minutes",300),doneMinutes=weeklyMinutesLast7Days();LinearLayout target=card();addText(target,"🎯  НЕДЕЛЬНАЯ ЦЕЛЬ",11,PINK,true);addText(target,doneMinutes+" из "+goal+" минут",20,DARK,true);addProgressLine(target,"Выполнение цели",goal<=0?0:Math.min(100,doneMinutes*100/goal));root.addView(target,lp(-1,-2,0,0,0,10));Button image=button("🖼  Итоги недели картинкой",true);image.setOnClickListener(v->exportWeeklySummaryImage());root.addView(image,lp(-1,48,0,0,0,7));Button pdf=button("📄  Создать PDF-отчёт",false);pdf.setOnClickListener(v->exportProgressPdf());root.addView(pdf,lp(-1,48,0,0,0,7));backHome();
     }
@@ -4688,7 +4701,7 @@ public class MainActivity extends Activity {
         for(int i=0;i<offset;i++){View blank=new View(this);android.widget.GridLayout.LayoutParams p=new android.widget.GridLayout.LayoutParams();p.width=0;p.height=dp(34);p.columnSpec=android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED,1f);grid.addView(blank,p);}
         for(int day=1;day<=count;day++){
             Calendar date=(Calendar)first.clone();date.set(Calendar.DAY_OF_MONTH,day);
-            String key=new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(date.getTime());
+            SimpleDateFormat heatmapDateKey=new SimpleDateFormat("yyyy-MM-dd",Locale.US);heatmapDateKey.setTimeZone(AppTime.zone());String key=heatmapDateKey.format(date.getTime());
             int mins=prefs.getInt("focus_minutes_"+key,0);boolean studied=days.contains(key)||mins>0;
             boolean isToday=key.equals(todayKey());boolean future=date.after(today);
             int fill=studied?PINK:themeSurfaceColor(isToday?0xFFFFE3EC:0xFFF8F3F5);
