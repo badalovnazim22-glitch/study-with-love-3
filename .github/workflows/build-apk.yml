@@ -124,10 +124,7 @@ jobs:
         with:
           tag_name: v${{ steps.app_version.outputs.version }}
           name: Study with Love v${{ steps.app_version.outputs.version }}
-          body: |
-            Новая версия Study with Love.
-
-            APK подписан постоянным ключом приложения. Установить обновление можно прямо из настроек приложения через кнопку «Проверить обновления».
+          body_path: release-notes.md
           files: app/build/outputs/apk/debug/app-debug.apk
           make_latest: true
           fail_on_unmatched_files: true
