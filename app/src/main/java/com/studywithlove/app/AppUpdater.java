@@ -189,32 +189,62 @@ public final class AppUpdater {
         panel.setBackground(roundRect(surface,32,border,activity));panel.setClipToOutline(true);
         android.widget.TextView title=new android.widget.TextView(activity);title.setText("Доступно обновление");title.setTextColor(ink);title.setTextSize(20);title.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);title.setGravity(android.view.Gravity.CENTER);panel.addView(title,new android.widget.LinearLayout.LayoutParams(-1,-2));
         android.widget.TextView versionLabel=new android.widget.TextView(activity);versionLabel.setText("Версия "+version);versionLabel.setTextColor(accent);versionLabel.setTextSize(13);versionLabel.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);versionLabel.setGravity(android.view.Gravity.CENTER);versionLabel.setPadding(0,pad/3,0,0);panel.addView(versionLabel,new android.widget.LinearLayout.LayoutParams(-1,-2));
-        android.widget.TextView notesTitle=new android.widget.TextView(activity);notesTitle.setText("Что нового");notesTitle.setTextColor(ink);notesTitle.setTextSize(14);notesTitle.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);notesTitle.setPadding(0,pad,0,dp(activity,7));panel.addView(notesTitle,new android.widget.LinearLayout.LayoutParams(-1,-2));
-        android.widget.TextView notesText=new android.widget.TextView(activity);notesText.setText(formatReleaseNotes(latestReleaseNotes));notesText.setTextColor(muted);notesText.setTextSize(13);notesText.setLineSpacing(dp(activity,3),1f);notesText.setPadding(dp(activity,12),dp(activity,10),dp(activity,12),dp(activity,10));notesText.setBackground(roundRect(soft,16,0,activity));
-        android.widget.ScrollView notesScroll=new android.widget.ScrollView(activity);notesScroll.setFillViewport(false);notesScroll.setVerticalScrollBarEnabled(true);notesScroll.addView(notesText,new android.widget.ScrollView.LayoutParams(-1,-2));
-        android.widget.LinearLayout.LayoutParams notesLp=new android.widget.LinearLayout.LayoutParams(-1,dp(activity,150));panel.addView(notesScroll,notesLp);
         android.widget.LinearLayout actions=new android.widget.LinearLayout(activity);
         actions.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         actions.setGravity(android.view.Gravity.CENTER);
+        android.widget.TextView notes=new android.widget.TextView(activity);
+        notes.setText("Что нового");notes.setTextColor(accent);notes.setTextSize(11);notes.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
+        notes.setGravity(android.view.Gravity.CENTER);notes.setBackground(roundRect(soft,18,0,activity));notes.setClickable(true);
+        android.widget.LinearLayout.LayoutParams notesButtonLp=new android.widget.LinearLayout.LayoutParams(0,dp(activity,46),1f);notesButtonLp.rightMargin=dp(activity,4);
+        actions.addView(notes,notesButtonLp);
         android.widget.TextView later=new android.widget.TextView(activity);
         later.setText("Позже");later.setTextColor(muted);later.setTextSize(14);later.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
         later.setGravity(android.view.Gravity.CENTER);later.setBackground(roundRect(soft,18,0,activity));later.setClickable(true);
-        android.widget.LinearLayout.LayoutParams laterLp=new android.widget.LinearLayout.LayoutParams(0,dp(activity,46),1f);laterLp.rightMargin=dp(activity,6);
+        android.widget.LinearLayout.LayoutParams laterLp=new android.widget.LinearLayout.LayoutParams(0,dp(activity,46),1f);laterLp.leftMargin=dp(activity,4);laterLp.rightMargin=dp(activity,4);
         actions.addView(later,laterLp);
         android.widget.TextView update=new android.widget.TextView(activity);
         update.setText("Обновить");update.setTextColor(0xFFFFFFFF);update.setTextSize(14);update.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
         update.setGravity(android.view.Gravity.CENTER);update.setBackground(roundRect(accent,18,0,activity));update.setClickable(true);
-        android.widget.LinearLayout.LayoutParams updateLp=new android.widget.LinearLayout.LayoutParams(0,dp(activity,46),1f);updateLp.leftMargin=dp(activity,6);
+        android.widget.LinearLayout.LayoutParams updateLp=new android.widget.LinearLayout.LayoutParams(0,dp(activity,46),1f);updateLp.leftMargin=dp(activity,4);
         actions.addView(update,updateLp);
         android.widget.LinearLayout.LayoutParams actionsLp=new android.widget.LinearLayout.LayoutParams(-1,-2);actionsLp.topMargin=pad;
         panel.addView(actions,actionsLp);
         android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(dialogContext(activity)).setView(panel).create();
+        notes.setOnClickListener(v->showReleaseNotesDialog(activity,version));
         later.setOnClickListener(v->dialog.dismiss());
         update.setOnClickListener(v->{dialog.dismiss();download(activity,version);});
         dialog.show();
         if(dialog.getWindow()!=null){
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
         }
+    }
+
+    private static void showReleaseNotesDialog(Activity activity,String version){
+        int pad=dp(activity,18);
+        int[] colors=palette(activity);int accent=colors[0],surface=colors[1],soft=colors[2],ink=colors[3],muted=colors[4],border=colors[5];
+        android.widget.LinearLayout panel=new android.widget.LinearLayout(activity);
+        panel.setOrientation(android.widget.LinearLayout.VERTICAL);panel.setPadding(pad,pad,pad,pad);
+        panel.setBackground(roundRect(surface,26,border,activity));
+        android.widget.TextView title=new android.widget.TextView(activity);
+        title.setText("Что нового");title.setTextColor(ink);title.setTextSize(19);
+        title.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
+        panel.addView(title,new android.widget.LinearLayout.LayoutParams(-1,-2));
+        android.widget.TextView versionLabel=new android.widget.TextView(activity);
+        versionLabel.setText("Версия "+version);versionLabel.setTextColor(accent);versionLabel.setTextSize(12);
+        versionLabel.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
+        versionLabel.setPadding(0,dp(activity,4),0,pad/2);
+        panel.addView(versionLabel,new android.widget.LinearLayout.LayoutParams(-1,-2));
+        android.widget.TextView notesText=new android.widget.TextView(activity);
+        notesText.setText(formatReleaseNotes(latestReleaseNotes));notesText.setTextColor(muted);notesText.setTextSize(13);
+        notesText.setLineSpacing(dp(activity,3),1f);notesText.setPadding(dp(activity,12),dp(activity,10),dp(activity,12),dp(activity,10));
+        notesText.setBackground(roundRect(soft,16,0,activity));
+        android.widget.ScrollView scroll=new android.widget.ScrollView(activity);
+        scroll.setFillViewport(false);scroll.setVerticalScrollBarEnabled(true);
+        scroll.addView(notesText,new android.widget.ScrollView.LayoutParams(-1,-2));
+        panel.addView(scroll,new android.widget.LinearLayout.LayoutParams(-1,dp(activity,220)));
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(dialogContext(activity)).setView(panel).create();
+        dialog.show();
+        if(dialog.getWindow()!=null)dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
     }
 
     private static int dp(Activity activity,int value){return (int)(value*activity.getResources().getDisplayMetrics().density+0.5f);}
