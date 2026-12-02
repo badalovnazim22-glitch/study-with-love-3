@@ -4927,13 +4927,13 @@ public class MainActivity extends Activity {
         for(String key:testKeys){
             try{
                 org.json.JSONObject o=new org.json.JSONObject(prefs.getString(key,"{}"));
-                int score=Math.max(0,o.optInt("score",0)),testTotal=Math.max(0,o.optInt("total",0));
+                int testTotal=Math.max(0,o.optInt("total",0));
+                if(testTotal<=0)continue;
+                int score=Math.max(0,Math.min(testTotal,o.optInt("score",0)));
                 tests++;correctAnswers+=score;totalAnswers+=testTotal;
-                if(testTotal>0){
-                    int percent=Math.max(0,Math.min(100,Math.round(score*100f/testTotal)));
-                    validTests++;sumTestPercent+=percent;
-                    if(percent>bestTestPercent){bestTestPercent=percent;bestTestScore=score;bestTestTotal=testTotal;bestTestTopic=o.optString("topic","Тест").trim();if(bestTestTopic.isEmpty())bestTestTopic="Тест";}
-                }
+                int percent=Math.max(0,Math.min(100,Math.round(score*100f/testTotal)));
+                validTests++;sumTestPercent+=percent;
+                if(percent>bestTestPercent){bestTestPercent=percent;bestTestScore=score;bestTestTotal=testTotal;bestTestTopic=o.optString("topic","Тест").trim();if(bestTestTopic.isEmpty())bestTestTopic="Тест";}
             }catch(Exception ignored){}
         }
         LinearLayout testStats=card();addText(testStats,"📝  РЕЗУЛЬТАТЫ МИНИ-ТЕСТОВ",11,PINK,true);addText(testStats,"Пройдено: "+tests+" · Верных ответов: "+correctAnswers+" из "+totalAnswers,14,DARK,true);addProgressLine(testStats,"Точность ответов",totalAnswers==0?0:correctAnswers*100/totalAnswers);
