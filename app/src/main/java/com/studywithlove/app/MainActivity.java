@@ -2931,6 +2931,7 @@ public class MainActivity extends Activity {
             addText(chartCard,"ИСТОРИЯ РЕЗУЛЬТАТОВ",10,PINK,true);
             chartCard.addView(text("Сумма очков за каждый день",11,MUTED,false),lp(-1,-2,0,2,0,0));
             BarChart chart=new BarChart(this);
+            chart.setRenderer(new RoundedBarChartRenderer(chart,chart.getAnimator(),chart.getViewPortHandler(),dp(4)));
             chart.setNoDataText("Заверши первую игру — здесь появится график");
             chart.setNoDataTextColor(MUTED);
             chart.getDescription().setEnabled(false);
