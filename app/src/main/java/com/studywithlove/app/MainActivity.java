@@ -2922,13 +2922,46 @@ public class MainActivity extends Activity {
     }
 
     /** Display the last seven active calendar days with daily scores summed. */
+
     private void addQuizHistoryChart(LinearLayout parent,String subject) {
         try {
             boolean dark=isDarkAppearance();
             LinearLayout chartCard=card();
             chartCard.setOrientation(LinearLayout.VERTICAL);
             chartCard.setPadding(dp(11),dp(8),dp(11),dp(5));
-            addText(chartCard,"ИСТОРИЯ РЕЗУЛЬТАТОВ",10,PINK,true);
+
+            int savedPeriod=prefs.getInt("quiz_history_period_days",7);
+            final int[] selectedPeriod={savedPeriod==30?30:7};
+            LinearLayout heading=new LinearLayout(this);
+            heading.setOrientation(LinearLayout.HORIZONTAL);
+            heading.setGravity(Gravity.CENTER_VERTICAL);
+            TextView title=text("ИСТОРИЯ РЕЗУЛЬТАТОВ",10,PINK,true);
+            title.setLetterSpacing(0.045f);
+            heading.addView(title,new LinearLayout.LayoutParams(0,-2,1f));
+            String[] periodLabels={"7 дней","1 месяц"};
+            int[] periodValues={7,30};
+            for(int i=0;i<periodValues.length;i++){
+                final int period=periodValues[i];
+                boolean selected=selectedPeriod[0]==period;
+                TextView chip=text(periodLabels[i],10,selected?PINK:MUTED,true);
+                chip.setGravity(Gravity.CENTER);
+                chip.setPadding(dp(9),dp(7),dp(9),dp(7));
+                chip.setBackground(shape(selected?(dark?blendColors(PALE,BG,0.18f):0xFFF0EDFA):Color.TRANSPARENT,12,0));
+                chip.setOnClickListener(v->{
+                    if(selectedPeriod[0]==period)return;
+                    selectedPeriod[0]=period;
+                    prefs.edit().putInt("quiz_history_period_days",period).apply();
+                    for(int j=1;j<heading.getChildCount();j++){
+                        View child=heading.getChildAt(j);
+                        boolean active=periodValues[j-1]==period;
+                        ((TextView)child).setTextColor(active?PINK:MUTED);
+                        child.setBackground(shape(active?(isDarkAppearance()?blendColors(PALE,BG,0.18f):0xFFF0EDFA):Color.TRANSPARENT,12,0));
+                    }
+                    loadQuizHistoryChart(chart,subject,period);
+                });
+                heading.addView(chip,lp(-2,-2,i==0?0:4,0,0,0));
+            }
+            chartCard.addView(heading,lp(-1,-2,0,0,0,1));
             chartCard.addView(text("Сумма очков за каждый день",11,MUTED,false),lp(-1,-2,0,2,0,0));
             BarChart chart=new BarChart(this);
             chart.setRenderer(new RoundedBarChartRenderer(chart,chart.getAnimator(),chart.getViewPortHandler(),dp(4)));
@@ -2956,7 +2989,6 @@ public class MainActivity extends Activity {
             chart.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
             chart.getXAxis().setDrawAxisLine(false);
             chart.getXAxis().setDrawLabels(true);
-            chart.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
             chart.getXAxis().setDrawGridLines(false);
             chart.getXAxis().setGranularity(1f);
             chart.getXAxis().setAvoidFirstLastClipping(true);
@@ -2967,40 +2999,51 @@ public class MainActivity extends Activity {
             chart.getXAxis().setYOffset(1f);
             chartCard.addView(chart,lp(-1,dp(82),0,0,0,0));
             parent.addView(chartCard,lp(-1,-2,0,0,0,10));
-            QUIZ_HISTORY_EXECUTOR.execute(() -> {
-                try {
-                    List<DailyQuizScore> days=StudyHistoryDatabase.getInstance(getApplicationContext()).quizAttemptDao().getDailyTotals(subject);
-                    runOnUiThread(() -> {
-                        if(isFinishing()||isDestroyed())return;
-                        if(days==null||days.isEmpty()){chart.invalidate();return;}
-                        java.util.Collections.reverse(days);
-                        List<BarEntry> entries=new ArrayList<>();
-                        List<String> labels=new ArrayList<>();
-                        for(int i=0;i<days.size();i++){
-                            DailyQuizScore day=days.get(i);
-                            entries.add(new BarEntry(i,day.totalScore));
-                            labels.add(day.dayLabel);
-                        }
-                        BarDataSet set=new BarDataSet(entries,"Очки за день");
-                        set.setColor(PINK);
-                        set.setValueTextColor(DARK);
-                        set.setValueTextSize(8f);
-                        set.setHighLightColor(PINK);
-                        set.setDrawValues(true);
-                        BarData data=new BarData(set);
-                        data.setBarWidth(0.22f);
-                        chart.setData(data);
-                        chart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
-                        chart.getXAxis().setLabelCount(Math.min(7,labels.size()),false);
-                        chart.getAxisLeft().setGranularity(1f);
-                        chart.setFitBars(true);
-                        chart.invalidate();
-                    });
-                } catch(Exception error) { Log.w("StudyWithLove","Quiz daily history chart unavailable",error); }
-            });
+            loadQuizHistoryChart(chart,subject,selectedPeriod[0]);
         } catch (Throwable error) {
             Log.e("StudyWithLove","quiz daily history chart failed; keeping quiz result visible",error);
         }
+    }
+
+    private void loadQuizHistoryChart(BarChart chart,String subject,int periodDays) {
+        QUIZ_HISTORY_EXECUTOR.execute(() -> {
+            try {
+                List<DailyQuizScore> days=StudyHistoryDatabase.getInstance(getApplicationContext())
+                        .quizAttemptDao().getDailyTotals(subject,periodDays);
+                runOnUiThread(() -> {
+                    if(isFinishing()||isDestroyed())return;
+                    if(days==null||days.isEmpty()){
+                        chart.clear();
+                        chart.invalidate();
+                        return;
+                    }
+                    java.util.Collections.reverse(days);
+                    List<BarEntry> entries=new ArrayList<>();
+                    List<String> labels=new ArrayList<>();
+                    for(int i=0;i<days.size();i++){
+                        DailyQuizScore day=days.get(i);
+                        entries.add(new BarEntry(i,day.totalScore));
+                        labels.add(day.dayLabel);
+                    }
+                    BarDataSet set=new BarDataSet(entries,"Очки за день");
+                    set.setColor(PINK);
+                    set.setValueTextColor(DARK);
+                    set.setValueTextSize(8f);
+                    set.setHighLightColor(PINK);
+                    set.setDrawValues(true);
+                    BarData data=new BarData(set);
+                    data.setBarWidth(0.22f);
+                    chart.setData(data);
+                    chart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
+                    chart.getXAxis().setLabelCount(Math.min(periodDays==30?6:7,labels.size()),false);
+                    chart.getAxisLeft().setGranularity(1f);
+                    chart.setFitBars(true);
+                    chart.invalidate();
+                });
+            } catch(Exception error) {
+                Log.w("StudyWithLove","Quiz daily history chart unavailable",error);
+            }
+        });
     }
 
     /** Lottie animates the result; Konfetti celebrates it with motion preferences respected. */
