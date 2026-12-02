@@ -683,7 +683,14 @@ public class MainActivity extends Activity {
 
         BarDataSet dataSet = new BarDataSet(entries, "");
         dataSet.setColor(0xFF9184C9);
-        dataSet.setDrawValues(false);
+        dataSet.setDrawValues(true);
+        dataSet.setValueTextSize(9f);
+        dataSet.setValueTextColor(MUTED);
+        dataSet.setValueFormatter(new com.github.mikephil.charting.formatter.ValueFormatter() {
+            @Override public String getBarLabel(BarEntry entry) {
+                return entry.getY() <= 0 ? "" : Math.round(entry.getY()) + "м";
+            }
+        });
         dataSet.setHighLightAlpha(0);
         BarData data = new BarData(dataSet);
         data.setBarWidth(0.46f);
@@ -705,15 +712,37 @@ public class MainActivity extends Activity {
         });
 
         chart.getAxisLeft().setAxisMinimum(0f);
-        chart.getAxisLeft().setAxisMaximum(Math.max(30f, maxDailyMinutes * 1.2f));
+        chart.getAxisLeft().setAxisMaximum(Math.max(35f, maxDailyMinutes * 1.38f));
         chart.getAxisLeft().setDrawLabels(false);
         chart.getAxisLeft().setDrawAxisLine(false);
         chart.getAxisLeft().setDrawGridLines(false);
         chart.getAxisRight().setEnabled(false);
         chart.animateY(420);
-        container.addView(chart, lp(-1, 104, 0, 3, 0, 0));
-        addText(container, activeCount + " из 7 дней · " + weeklyMinutes + " мин по таймеру", 12, MUTED, false);
-        addText(container, "В среднем: " + (weeklyMinutes / 7) + " мин в день · максимум: " + maxDailyMinutes + " мин", 11, MUTED, false);
+        container.addView(chart, lp(-1, 116, 0, 3, 0, 8));
+
+        LinearLayout metrics = new LinearLayout(this);
+        metrics.setOrientation(LinearLayout.HORIZONTAL);
+        metrics.setGravity(Gravity.CENTER_VERTICAL);
+        String[] metricValues = {weeklyMinutes + " мин", activeCount + "/7", (weeklyMinutes / 7) + " мин"};
+        String[] metricLabels = {"ЗА НЕДЕЛЮ", "АКТИВНЫЕ ДНИ", "В СРЕДНЕМ"};
+        for (int i = 0; i < metricValues.length; i++) {
+            LinearLayout metric = new LinearLayout(this);
+            metric.setOrientation(LinearLayout.VERTICAL);
+            metric.setGravity(Gravity.CENTER);
+            metric.setPadding(dp(5), dp(9), dp(5), dp(9));
+            metric.setBackground(shape(0xFFF0EDFA, 13, 0));
+            TextView value = text(metricValues[i], 16, DARK, true);
+            value.setGravity(Gravity.CENTER);
+            metric.addView(value, lp(-1, -2, 0, 0, 0, 3));
+            TextView label = text(metricLabels[i], 8, MUTED, true);
+            label.setGravity(Gravity.CENTER);
+            metric.addView(label, lp(-1, -2, 0, 0, 0, 0));
+            LinearLayout.LayoutParams metricParams = new LinearLayout.LayoutParams(0, -2, 1f);
+            metricParams.setMargins(dp(i == 0 ? 0 : 4), 0, dp(i == 2 ? 0 : 4), 0);
+            metrics.addView(metric, metricParams);
+        }
+        container.addView(metrics, lp(-1, -2, 0, 1, 0, 2));
+        addText(container, "Лучший день: " + maxDailyMinutes + " мин · данные за последние 7 дней", 10, MUTED, false);
     }
 
     private static String todayKey() {
