@@ -769,7 +769,7 @@ public class MainActivity extends Activity {
         metrics.setOrientation(LinearLayout.HORIZONTAL);
         metrics.setGravity(Gravity.CENTER_VERTICAL);
         String[] metricValues = {periodMinutes + " мин", activeCount + "/" + periodDays, averageMinutes + " мин"};
-        String[] metricLabels = {"ВСЕГО", "АКТИВНЫЕ ДНИ", "В СРЕДНЕМ"};
+        String[] metricLabels = {"ВСЕГО", "АКТИВНЫЕ ДНИ", "СРЕДНЕЕ В ДЕНЬ"};
         for (int i = 0; i < metricValues.length; i++) {
             LinearLayout metric = new LinearLayout(this);
             metric.setOrientation(LinearLayout.VERTICAL);
@@ -848,7 +848,8 @@ public class MainActivity extends Activity {
                 weekRow.setPadding(0, dp(5), 0, dp(2));
                 LinearLayout weekLabels = new LinearLayout(this);
                 weekLabels.setGravity(Gravity.CENTER_VERTICAL);
-                TextView weekName = text("Неделя " + (week + 1), 10, DARK, true);
+                String dayUnit = daysInWeek == 1 ? "день" : (daysInWeek < 5 ? "дня" : "дней");
+                TextView weekName = text("Неделя " + (week + 1) + " · " + daysInWeek + " " + dayUnit, 10, DARK, true);
                 weekLabels.addView(weekName, new LinearLayout.LayoutParams(0, -2, 1f));
                 TextView weekValue = text(weeklyTotals[week] + " мин", 10, MUTED, true);
                 weekLabels.addView(weekValue);
