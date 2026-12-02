@@ -3634,10 +3634,10 @@ public class MainActivity extends Activity {
     /** Reads persisted daily focus totals defensively for statistics and calendar views. */
     private int studyMinutesForDate(String dateKey) {
         if (prefs == null || dateKey == null || !dateKey.matches("\\d{4}-\\d{2}-\\d{2}")) return 0;
-        return Math.max(0, studyMinutesForDate(dateKey));
+        return Math.max(0, prefs.getInt("focus_minutes_" + dateKey, 0));
     }
 
-    private int totalStudyMinutes() { return Math.max(0, prefs.getInt("focus_total_minutes",0)); }
+    private int totalStudyMinutes() { return prefs == null ? 0 : Math.max(0, prefs.getInt("focus_total_minutes", 0)); }
 
     private void showPomodoro() {
         currentScreen="pomodoro";
