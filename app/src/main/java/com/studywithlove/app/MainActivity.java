@@ -1851,7 +1851,7 @@ public class MainActivity extends Activity {
         String[] titles={"Атмосфера","Планер","Награды","Напарник","Викторина"};
         String[] accessibilityTitles={"Атмосфера","Планировщик","Достижения","Напарник","Викторина"};
         String[] details={"Настройся на учёбу","Планируй свой день","Отмечай свои победы","Учитесь вместе","Проверь свои знания"};
-        int[] iconColors={0xFF8B79D8,0xFF688FD1,0xFFD5A34D,0xFF7B9BCB,0xFF9A82D4};
+        int[] iconColors={0xFF647CE8,0xFF4298D2,0xFFD69A32,0xFF38A99A,0xFF9270D9};
         Runnable[] actions={this::showAtmosphere,this::showPlanner,this::showAchievements,this::showStudyBuddy,this::showQuizHub};
         LinearLayout quickAccessGroup=new LinearLayout(this);
         quickAccessGroup.setOrientation(LinearLayout.VERTICAL);
@@ -1874,8 +1874,16 @@ public class MainActivity extends Activity {
 
             FrameLayout iconPlate=new FrameLayout(this);
             iconPlate.setForegroundGravity(Gravity.CENTER);
-            // Убираем отдельную квадратную подложку: остаётся только минималистичная иконка.
-            iconPlate.setBackgroundColor(Color.TRANSPARENT);
+            // Индивидуальная цветная подложка с мягким градиентом под каждую иллюстрацию.
+            int iconTint=iconColors[index];
+            GradientDrawable iconBackground=new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{blendColors(iconTint,Color.WHITE,0.78f),blendColors(iconTint,Color.WHITE,0.91f)}
+            );
+            iconBackground.setCornerRadius(dp(13));
+            iconBackground.setStroke(dp(1),blendColors(iconTint,Color.WHITE,0.48f));
+            iconPlate.setBackground(iconBackground);
+            if(Build.VERSION.SDK_INT>=21)iconPlate.setElevation(dp(2));
             HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index+1,iconColors[index]);
             iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
             iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -1895,7 +1903,7 @@ public class MainActivity extends Activity {
             tile.setContentDescription(accessibilityTitles[index]+". "+details[index]);
             tile.setFocusable(true);
             final Runnable featureAction=actions[index];
-            tile.setOnClickListener(v->animateLessonTap(tile,featureAction));
+            tile.setOnClickListener(v->animateQuickAccessTap(tile,featureAction));
             LinearLayout.LayoutParams cardLp=new LinearLayout.LayoutParams(0,dp(78),1f);
             cardLp.setMargins(dp(1),0,dp(1),0);
             row.addView(tile,cardLp);
@@ -4991,6 +4999,38 @@ public class MainActivity extends Activity {
             view.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(150).setInterpolator(new android.view.animation.OvershootInterpolator(1.15f)).withEndAction(()->{view.setLayerType(View.LAYER_TYPE_NONE,null);action.run();}).start()
         ).start();
     }
+    /** Spring-based press feedback dedicated to the compact home quick-access tiles. */
+    private void animateQuickAccessTap(View tile,Runnable action) {
+        if(prefs!=null&&prefs.getBoolean("reduce_motion",false)){action.run();return;}
+        tile.animate().cancel();
+        tile.setEnabled(false);
+        tile.setLayerType(View.LAYER_TYPE_HARDWARE,null);
+        tile.animate().scaleX(0.92f).scaleY(0.92f).alpha(0.88f)
+            .setDuration(65)
+            .setInterpolator(new android.view.animation.DecelerateInterpolator())
+            .withEndAction(()->{
+                final boolean[] finished={false,false};
+                Runnable complete=()->{
+                    if(finished[0]&&finished[1]){
+                        tile.setLayerType(View.LAYER_TYPE_NONE,null);
+                        tile.setEnabled(true);
+                        action.run();
+                    }
+                };
+                SpringAnimation scaleX=new SpringAnimation(tile,DynamicAnimation.SCALE_X,1f);
+                SpringAnimation scaleY=new SpringAnimation(tile,DynamicAnimation.SCALE_Y,1f);
+                scaleX.getSpring().setStiffness(SpringForce.STIFFNESS_MEDIUM)
+                    .setDampingRatio(SpringForce.DAMPING_RATIO_MEDIUM_BOUNCY);
+                scaleY.getSpring().setStiffness(SpringForce.STIFFNESS_MEDIUM)
+                    .setDampingRatio(SpringForce.DAMPING_RATIO_MEDIUM_BOUNCY);
+                scaleX.addEndListener((animation,canceled,value,velocity)->{finished[0]=true;complete.run();});
+                scaleY.addEndListener((animation,canceled,value,velocity)->{finished[1]=true;complete.run();});
+                tile.animate().alpha(1f).setDuration(90).start();
+                scaleX.start();
+                scaleY.start();
+            }).start();
+    }
+
     private void actionRegular(String title, String sub, OnAction run) {
         LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.HORIZONTAL); c.setGravity(Gravity.CENTER_VERTICAL); c.setPadding(dp(16), dp(14), dp(14), dp(14));
         c.setBackground(shape(0xFFFFFFFF, 24, 0xFFF3E9EC));
