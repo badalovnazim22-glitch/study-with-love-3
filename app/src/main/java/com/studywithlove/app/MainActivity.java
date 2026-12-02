@@ -1077,11 +1077,12 @@ public class MainActivity extends Activity {
                 v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
                 icon.animate().cancel();
                 icon.setScaleX(1f);icon.setScaleY(1f);icon.setRotation(0f);icon.setTranslationY(0f);
-                icon.animate().scaleX(1.22f).scaleY(1.22f).translationY(-dp(3)).rotation(-5f)
-                    .setDuration(115).setInterpolator(new android.view.animation.DecelerateInterpolator())
+                // Переход выполняется сразу; короткая анимация не блокирует навигацию.
+                navigate.run();
+                icon.animate().scaleX(1.14f).scaleY(1.14f).translationY(-dp(2)).rotation(-3f)
+                    .setDuration(65).setInterpolator(new android.view.animation.DecelerateInterpolator())
                     .withEndAction(()->icon.animate().scaleX(1f).scaleY(1f).translationY(0f).rotation(0f)
-                        .setDuration(175).setInterpolator(new android.view.animation.OvershootInterpolator(1.25f))
-                        .withEndAction(navigate).start()).start();
+                        .setDuration(85).setInterpolator(new android.view.animation.DecelerateInterpolator()).start()).start();
             });
         }
         return bar;
