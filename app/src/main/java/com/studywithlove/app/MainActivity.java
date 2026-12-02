@@ -696,7 +696,9 @@ public class MainActivity extends Activity {
             periodMinutes += minutes;
             if (minutes > maxDailyMinutes) {
                 maxDailyMinutes = minutes;
-                bestDayDate = new SimpleDateFormat("d MMM", new Locale("ru")).format(day.getTime());
+                SimpleDateFormat bestDayFormat = new SimpleDateFormat("d MMM", new Locale("ru"));
+                bestDayFormat.setTimeZone(AppTime.zone());
+                bestDayDate = bestDayFormat.format(day.getTime());
             }
             entries.add(new BarEntry(i, minutes));
             labels.add(labelFormat.format(day.getTime()));
@@ -777,7 +779,9 @@ public class MainActivity extends Activity {
             metrics.addView(metric, metricParams);
         }
         container.addView(metrics, lp(-1, -2, 0, 1, 0, 2));
-        addText(container, "Лучший день: " + bestDayDate + " · " + maxDailyMinutes + " мин", 10, MUTED, false);
+        addText(container, periodMinutes > 0
+                ? "Лучший день: " + bestDayDate + " · " + maxDailyMinutes + " мин"
+                : "Пока нет данных о времени занятий за этот период", 10, MUTED, false);
         int difference = periodMinutes - previousPeriodMinutes;
         String comparison;
         if (previousPeriodMinutes == 0) {
