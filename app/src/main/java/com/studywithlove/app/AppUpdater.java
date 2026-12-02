@@ -189,10 +189,52 @@ public final class AppUpdater {
         panel.setBackground(roundRect(surface,26,border,activity));
         android.widget.TextView title=new android.widget.TextView(activity);title.setText("Доступно обновление");title.setTextColor(ink);title.setTextSize(20);title.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);title.setGravity(android.view.Gravity.CENTER);panel.addView(title,new android.widget.LinearLayout.LayoutParams(-1,-2));
         android.widget.TextView versionLabel=new android.widget.TextView(activity);versionLabel.setText("Версия "+version);versionLabel.setTextColor(accent);versionLabel.setTextSize(13);versionLabel.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);versionLabel.setGravity(android.view.Gravity.CENTER);versionLabel.setPadding(0,pad/3,0,0);panel.addView(versionLabel,new android.widget.LinearLayout.LayoutParams(-1,-2));
-        android.widget.TextView notes=new android.widget.TextView(activity);String note=latestReleaseNotes==null?"":latestReleaseNotes.trim();if(note.isEmpty())note="Исправления и улучшения приложения.";else note=note.replaceAll("(?m)^#+\\s*","").replaceAll("(?m)^[-*]\\s*","").trim();if(note.length()>150)note=note.substring(0,147).trim()+"…";notes.setText(note);notes.setTextColor(muted);notes.setTextSize(13);notes.setGravity(android.view.Gravity.CENTER);notes.setPadding(0,pad/2,0,0);panel.addView(notes,new android.widget.LinearLayout.LayoutParams(-1,-2));
+        android.widget.TextView notesTitle=new android.widget.TextView(activity);
+        notesTitle.setText("Что нового");
+        notesTitle.setTextColor(ink);
+        notesTitle.setTextSize(14);
+        notesTitle.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
+        notesTitle.setGravity(android.view.Gravity.START);
+        android.widget.LinearLayout.LayoutParams notesTitleLp=new android.widget.LinearLayout.LayoutParams(-1,-2);
+        notesTitleLp.topMargin=pad/2;
+        panel.addView(notesTitle,notesTitleLp);
+        android.widget.TextView notes=new android.widget.TextView(activity);
+        String note=latestReleaseNotes==null?"":latestReleaseNotes.trim();
+        if(note.isEmpty())note="Исправления и улучшения приложения.";
+        notes.setText(formatReleaseNotes(note));
+        notes.setTextColor(muted);
+        notes.setTextSize(13);
+        notes.setGravity(android.view.Gravity.START);
+        notes.setLineSpacing(dp(activity,3),1f);
+        notes.setPadding(0,dp(activity,7),dp(activity,4),dp(activity,4));
+        android.widget.ScrollView notesScroll=new android.widget.ScrollView(activity);
+        notesScroll.setFillViewport(false);
+        notesScroll.setVerticalScrollBarEnabled(true);
+        notesScroll.addView(notes,new android.widget.ScrollView.LayoutParams(-1,-2));
+        android.widget.LinearLayout.LayoutParams notesScrollLp=new android.widget.LinearLayout.LayoutParams(-1,dp(activity,190));
+        notesScrollLp.topMargin=dp(activity,2);
+        panel.addView(notesScroll,notesScrollLp);
         android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(dialogContext(activity)).setView(panel).setNegativeButton("Позже",null).setPositiveButton("Обновить",null).create();
         dialog.setOnShowListener(v->{android.widget.Button positive=dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE);positive.setTextColor(accent);positive.setOnClickListener(b->{dialog.dismiss();download(activity,version);});});
         dialog.show();
+    }
+
+    private static int dp(Activity activity,int value){return (int)(value*activity.getResources().getDisplayMetrics().density+0.5f);}
+
+    private static CharSequence formatReleaseNotes(String raw){
+        String value=raw==null?"":raw.replace("\r","");
+        String[] lines=value.split("\n");
+        StringBuilder formatted=new StringBuilder();
+        for(String original:lines){
+            String line=original.trim();
+            if(line.isEmpty())continue;
+            if(line.matches("^#{1,6}\\s+.*"))line=line.replaceFirst("^#{1,6}\\s+","");
+            if(line.startsWith("- ")||line.startsWith("* ")||line.startsWith("• "))line="• "+line.substring(2).trim();
+            else if(line.matches("^\\d+[.)]\\s+.*"))line="• "+line.replaceFirst("^\\d+[.)]\\s+","");
+            if(formatted.length()>0)formatted.append("\n");
+            formatted.append(line);
+        }
+        return formatted.length()==0?"Исправления и улучшения приложения.":formatted.toString();
     }
 
     private static void showNoUpdatesDialog(Activity activity,String version){
