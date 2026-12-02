@@ -4664,17 +4664,116 @@ public class MainActivity extends Activity {
     private void writeDiaryPdf(android.net.Uri uri)throws Exception{android.graphics.pdf.PdfDocument pdf=new android.graphics.pdf.PdfDocument();android.graphics.Paint paint=new android.graphics.Paint(3);paint.setTextSize(11);paint.setColor(Color.BLACK);String[] lines=createDiaryExportText().split("\\n");int pageNo=1,y=50;android.graphics.pdf.PdfDocument.Page page=pdf.startPage(new android.graphics.pdf.PdfDocument.PageInfo.Builder(595,842,pageNo).create());android.graphics.Canvas canvas=page.getCanvas();for(String line:lines){if(y>800){pdf.finishPage(page);page=pdf.startPage(new android.graphics.pdf.PdfDocument.PageInfo.Builder(595,842,++pageNo).create());canvas=page.getCanvas();y=50;}String textLine=line;while(paint.measureText(textLine)>530&&textLine.length()>4){int cut=Math.max(4,(int)(textLine.length()*530/paint.measureText(textLine)));canvas.drawText(textLine.substring(0,cut),32,y,paint);textLine=textLine.substring(cut);y+=17;if(y>800){pdf.finishPage(page);page=pdf.startPage(new android.graphics.pdf.PdfDocument.PageInfo.Builder(595,842,++pageNo).create());canvas=page.getCanvas();y=50;}}canvas.drawText(textLine,32,y,paint);y+=17;}pdf.finishPage(page);java.io.OutputStream out=getContentResolver().openOutputStream(uri);if(out==null)throw new Exception("No output stream");pdf.writeTo(out);out.close();pdf.close();}
 
     private void writeProgressPdf(android.net.Uri uri)throws Exception{
-        android.graphics.pdf.PdfDocument doc=new android.graphics.pdf.PdfDocument();int pageNo=1;
+        android.graphics.pdf.PdfDocument doc=new android.graphics.pdf.PdfDocument();
+        android.graphics.Paint titlePaint=new android.graphics.Paint(3);
+        titlePaint.setColor(0xFF3A3036);
+        titlePaint.setTextSize(22);
+        titlePaint.setTypeface(android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.BOLD));
+        android.graphics.Paint bodyPaint=new android.graphics.Paint(3);
+        bodyPaint.setColor(0xFF514A55);
+        bodyPaint.setTextSize(11);
+        List<String> lines=new ArrayList<>();
+        Set<String> studyDays=prefs.getStringSet("study_days",new TreeSet<String>());
+        int weeklyMinutes=weeklyMinutesLast7Days();
+        int weeklyGoal=Math.max(1,prefs.getInt("weekly_goal_minutes",300));
+        lines.add("Дата отчёта: "+todayKey());
+        lines.add("Учебных дней: "+studyDays.size());
+        lines.add("Всего времени фокуса: "+totalStudyMinutes()+" мин");
+        lines.add("Среднее за учебный день: "+(studyDays.isEmpty()?0:totalStudyMinutes()/studyDays.size())+" мин");
+        lines.add("За последние 7 дней: "+weeklyMinutes+" мин");
+        lines.add("Недельная цель: "+weeklyGoal+" мин · "+Math.min(100,weeklyMinutes*100/weeklyGoal)+"%");
+        lines.add("");
+        lines.add("АКТИВНОСТЬ ЗА ПОСЛЕДНИЕ 7 ДНЕЙ");
+        Calendar reportDay=Calendar.getInstance(AppTime.zone());
+        SimpleDateFormat reportKey=new SimpleDateFormat("yyyy-MM-dd",Locale.US);
+        reportKey.setTimeZone(AppTime.zone());
+        SimpleDateFormat reportLabel=new SimpleDateFormat("EEE, d MMM",new Locale("ru"));
+        reportLabel.setTimeZone(AppTime.zone());
+        for(int i=6;i>=0;i--){
+            Calendar day=(Calendar)reportDay.clone();
+            day.add(Calendar.DAY_OF_YEAR,-i);
+            String key=reportKey.format(day.getTime());
+            lines.add(reportLabel.format(day.getTime())+" — "+Math.max(0,prefs.getInt("focus_minutes_"+key,0))+" мин");
+        }
+        lines.add("");
+        lines.add("ЗАВЕРШЁННЫЕ ТЕМЫ");
+        int completedTopics=0;
+        for(Map.Entry<String,List<String>> entry:chapters.entrySet()){
+            for(String topic:entry.getValue()){
+                if(topicProgressForChapter(entry.getKey(),topic)==100){
+                    lines.add("• "+topic);
+                    completedTopics++;
+                }
+            }
+        }
+        if(completedTopics==0)lines.add("Пока нет завершённых тем.");
+        lines.add("");
+        lines.add("РЕЗУЛЬТАТЫ МИНИ-ТЕСТОВ");
+        List<String> results=new ArrayList<>();
+        for(String key:prefs.getAll().keySet())if(key.startsWith("test_result_"))results.add(key);
+        java.util.Collections.sort(results,java.util.Collections.reverseOrder());
+        int testCount=0,correct=0,questions=0,bestPercent=-1,bestScore=0,bestTotal=0;
+        String bestTopic="—";
+        for(String key:results){
+            try{
+                org.json.JSONObject o=new org.json.JSONObject(prefs.getString(key,"{}"));
+                int score=Math.max(0,o.optInt("score",0));
+                int total=Math.max(0,o.optInt("total",0));
+                testCount++;correct+=score;questions+=total;
+                if(total>0){
+                    int percent=Math.min(100,score*100/total);
+                    if(percent>bestPercent){bestPercent=percent;bestScore=score;bestTotal=total;bestTopic=o.optString("topic","Тест");}
+                }
+            }catch(Exception ignored){}
+        }
+        lines.add("Попыток: "+testCount+" · Верных ответов: "+correct+" из "+questions);
+        lines.add("Общая точность: "+(questions==0?0:correct*100/questions)+"%");
+        if(bestPercent>=0)lines.add("Лучший результат: "+bestTopic+" — "+bestScore+"/"+bestTotal+" ("+bestPercent+"%)");
+        else lines.add("Сохранённых результатов пока нет.");
+        lines.add("");
+        lines.add("ПОСЛЕДНИЕ ПОПЫТКИ");
+        int limit=Math.min(15,results.size());
+        for(int i=0;i<limit;i++){
+            try{
+                org.json.JSONObject o=new org.json.JSONObject(prefs.getString(results.get(i),"{}"));
+                lines.add(o.optString("date","")+" · "+o.optString("topic","Тест")+" — "+o.optInt("score",0)+"/"+o.optInt("total",0)+", ошибок: "+o.optInt("wrong",0));
+            }catch(Exception ignored){}
+        }
+        if(limit==0)lines.add("Попыток пока нет.");
+
+        int pageNo=1;
         android.graphics.pdf.PdfDocument.Page page=doc.startPage(new android.graphics.pdf.PdfDocument.PageInfo.Builder(595,842,pageNo).create());
-        android.graphics.Canvas c=page.getCanvas();android.graphics.Paint p=new android.graphics.Paint(3);p.setColor(0xFF3A3036);p.setTextSize(22);p.setTypeface(android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.BOLD));c.drawText("Мой учебный отчёт",40,55,p);p.setTypeface(android.graphics.Typeface.DEFAULT);p.setTextSize(12);
-        List<String> lines=new ArrayList<>();lines.add("Дата отчёта: "+todayKey());lines.add("Учебных дней: "+prefs.getStringSet("study_days",new TreeSet<String>()).size());lines.add("Всего минут фокуса: "+totalStudyMinutes());lines.add("За последние 7 дней: "+weeklyMinutesLast7Days()+" минут");lines.add("Недельная цель: "+prefs.getInt("weekly_goal_minutes",300)+" минут");lines.add("");lines.add("ЗАВЕРШЁННЫЕ ТЕМЫ:");
-        for(Map.Entry<String,List<String>> e:chapters.entrySet())for(String topic:e.getValue())if(topicProgressForChapter(e.getKey(),topic)==100)lines.add("• "+topic);
-        lines.add("");lines.add("ПОСЛЕДНИЕ РЕЗУЛЬТАТЫ ТЕСТОВ:");
-        List<String> results=new ArrayList<>();for(String key:prefs.getAll().keySet())if(key.startsWith("test_result_"))results.add(key);java.util.Collections.sort(results,java.util.Collections.reverseOrder());int limit=Math.min(15,results.size());
-        for(int i=0;i<limit;i++){try{org.json.JSONObject o=new org.json.JSONObject(prefs.getString(results.get(i),"{}"));lines.add(o.optString("date","")+" · "+o.optString("topic","Тест")+" — "+o.optInt("score",0)+"/"+o.optInt("total",0)+", ошибок: "+o.optInt("wrong",0));}catch(Exception ignored){}}
-        int y=90;for(String line:lines){if(y>790){doc.finishPage(page);pageNo++;page=doc.startPage(new android.graphics.pdf.PdfDocument.PageInfo.Builder(595,842,pageNo).create());c=page.getCanvas();y=50;}c.drawText(line.length()>78?line.substring(0,77)+"…":line,40,y,p);y+=19;}
-        doc.finishPage(page);java.io.OutputStream out=getContentResolver().openOutputStream(uri,"wt");if(out==null)throw new Exception("output");doc.writeTo(out);out.close();doc.close();
+        android.graphics.Canvas canvas=page.getCanvas();
+        canvas.drawText("Мой учебный отчёт",40,55,titlePaint);
+        int y=88;
+        for(String originalLine:lines){
+            if(originalLine.isEmpty()){y+=9;continue;}
+            String remaining=originalLine;
+            while(!remaining.isEmpty()){
+                int cut=remaining.length();
+                while(cut>1&&bodyPaint.measureText(remaining.substring(0,cut))>515)cut--;
+                if(cut<remaining.length()){
+                    int space=remaining.lastIndexOf(' ',cut);
+                    if(space>0)cut=space;
+                }
+                if(y>790){
+                    doc.finishPage(page);
+                    pageNo++;
+                    page=doc.startPage(new android.graphics.pdf.PdfDocument.PageInfo.Builder(595,842,pageNo).create());
+                    canvas=page.getCanvas();
+                    y=50;
+                }
+                String part=remaining.substring(0,cut).trim();
+                if(!part.isEmpty()){canvas.drawText(part,40,y,bodyPaint);y+=18;}
+                remaining=remaining.substring(cut).trim();
+            }
+        }
+        doc.finishPage(page);
+        java.io.OutputStream out=getContentResolver().openOutputStream(uri,"wt");
+        if(out==null){doc.close();throw new Exception("Не удалось открыть файл для записи");}
+        try{doc.writeTo(out);}finally{out.close();doc.close();}
     }
+
     private void showDetailedStats() {
         currentScreen="stats";saveForegroundUsage();base("Подробная статистика","Посмотри, как растёт твой учебный путь");int completed=0,total=0;
         for(Map.Entry<String,List<String>> entry:chapters.entrySet())for(String topic:entry.getValue()){if(!isTopicInExamScope(entry.getKey(),topic))continue;total++;if(topicProgressForChapter(entry.getKey(),topic)==100)completed++;}LinearLayout summary=card();addText(summary,"📚  ИЗУЧЕНИЕ",12,PINK,true);addText(summary,completed+" из "+total+" тем завершено",22,DARK,true);
