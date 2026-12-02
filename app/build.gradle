@@ -21,8 +21,8 @@ android {
         applicationId 'com.studywithlove.app'
         minSdk 23
         targetSdk 35
-        versionCode 367
-        versionName '5.258'
+        versionCode 368
+        versionName '5.259'
         // Launcher icon refresh: minimalist graphite and ivory book
     }
 
@@ -56,11 +56,14 @@ dependencies {
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'com.github.bumptech.glide:glide:4.16.0'
 
+    // Quiz celebration effects
+    implementation 'nl.dionsegijn:konfetti-xml:2.0.5'
+
     // Study progress charts
     implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
 
     // Flexible chip and tag layouts
-    implementation 'com.google.android.flexbox:flexbox:3.0.0'
+    implementation 'com.google.android:flexbox:flexbox:3.0.0'
 
     // Local persistence for study sessions, goals and achievements
     implementation 'androidx.room:room-runtime:2.7.2'
