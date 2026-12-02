@@ -2999,7 +2999,7 @@ public class MainActivity extends Activity {
         animation.playAnimation();
         stage.post(() -> {
             if(!isFinishing()&&!isDestroyed()&&!prefs.getBoolean("reduce_motion",false)
-                    &&prefs.getBoolean("celebrations_enabled",true)&&!KonfettiView.isReduceMotionEnabled(this)) {
+                    &&prefs.getBoolean("celebrations_enabled",true)) {
                 EmitterConfig emitter=new Emitter(180L,TimeUnit.MILLISECONDS).max(90);
                 Party party=new PartyFactory(emitter).spread(360)
                         .shapes(Arrays.asList(Shape.Square.INSTANCE,Shape.Circle.INSTANCE))
