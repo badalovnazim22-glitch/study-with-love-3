@@ -55,11 +55,22 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
-        with:
-          packages: platform-tools
+
+      - name: Install Android CLI
+        shell: bash
+        run: |
+          curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
+          ANDROID_CLI_BIN="$(find "$HOME" -type f -path '*/.android/bin/android' -print -quit)"
+          if [ -z "$ANDROID_CLI_BIN" ] || [ ! -x "$ANDROID_CLI_BIN" ]; then
+            echo "::error::Android CLI installation did not produce an executable."
+            exit 1
+          fi
+          echo "$(dirname "$ANDROID_CLI_BIN")" >> "$GITHUB_PATH"
+          "$ANDROID_CLI_BIN" --version
 
       - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          android --sdk="$ANDROID_HOME" sdk install platform-tools platforms/android-35 build-tools/35.0.0
 
       - name: Set up Python
         uses: actions/setup-python@v7
