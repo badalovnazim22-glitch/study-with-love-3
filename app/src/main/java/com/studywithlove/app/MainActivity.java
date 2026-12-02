@@ -1851,7 +1851,7 @@ public class MainActivity extends Activity {
         TextView quickAccessTitle=text(translate("БЫСТРЫЙ ДОСТУП"),10,MUTED,true);
         quickAccessTitle.setLetterSpacing(0.08f);
         quickAccessTitle.setPadding(dp(2),0,0,0);
-        quickAccessGroup.addView(quickAccessTitle,lp(-1,dp(18),0,0,0,2));
+        quickAccessGroup.addView(quickAccessTitle,lp(-1,18,0,0,0,2));
         LinearLayout row=new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -1893,7 +1893,7 @@ public class MainActivity extends Activity {
             cardLp.setMargins(dp(1),0,dp(1),0);
             row.addView(tile,cardLp);
         }
-        quickAccessGroup.addView(row,lp(-1,dp(62),0,0,0,5));
+        quickAccessGroup.addView(row,lp(-1,62,0,0,0,5));
         quickAccessGroup.setTag("home_emotions");
         parent.addView(quickAccessGroup,lp(-1,-2,0,0,0,3));
     }
