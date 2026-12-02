@@ -4670,7 +4670,7 @@ public class MainActivity extends Activity {
         for(String key:prefs.getAll().keySet())if(key.startsWith("focus_minutes_"))dates.add(key.substring("focus_minutes_".length()));
         for(String date:dates){
             int minutes=Math.max(0,prefs.getInt("focus_minutes_"+date,0));
-            csv.append("Учебный день;").append(csvField(date)).append(";;").append(minutes).append(";;;;\r\n");
+            csv.append("Учебный день;").append(csvField(date)).append(";;").append(minutes).append(";;;\r\n");
         }
         List<String> keys=new ArrayList<>();
         for(String key:prefs.getAll().keySet())if(key.startsWith("test_result_"))keys.add(key);
