@@ -189,11 +189,26 @@ public final class AppUpdater {
         panel.setBackground(roundRect(surface,32,border,activity));panel.setClipToOutline(true);
         android.widget.TextView title=new android.widget.TextView(activity);title.setText("Доступно обновление");title.setTextColor(ink);title.setTextSize(20);title.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);title.setGravity(android.view.Gravity.CENTER);panel.addView(title,new android.widget.LinearLayout.LayoutParams(-1,-2));
         android.widget.TextView versionLabel=new android.widget.TextView(activity);versionLabel.setText("Версия "+version);versionLabel.setTextColor(accent);versionLabel.setTextSize(13);versionLabel.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);versionLabel.setGravity(android.view.Gravity.CENTER);versionLabel.setPadding(0,pad/3,0,0);panel.addView(versionLabel,new android.widget.LinearLayout.LayoutParams(-1,-2));
-        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(dialogContext(activity)).setView(panel).setNegativeButton("Позже",null).setPositiveButton("Обновить",null).create();
-        dialog.setOnShowListener(v->{android.widget.Button positive=dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE);positive.setTextColor(accent);positive.setOnClickListener(b->{dialog.dismiss();download(activity,version);});});
+        android.widget.LinearLayout actions=new android.widget.LinearLayout(activity);
+        actions.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        actions.setGravity(android.view.Gravity.CENTER);
+        android.widget.TextView later=new android.widget.TextView(activity);
+        later.setText("Позже");later.setTextColor(muted);later.setTextSize(14);later.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
+        later.setGravity(android.view.Gravity.CENTER);later.setBackground(roundRect(soft,18,0,activity));later.setClickable(true);
+        android.widget.LinearLayout.LayoutParams laterLp=new android.widget.LinearLayout.LayoutParams(0,dp(activity,46),1f);laterLp.rightMargin=dp(activity,6);
+        actions.addView(later,laterLp);
+        android.widget.TextView update=new android.widget.TextView(activity);
+        update.setText("Обновить");update.setTextColor(0xFFFFFFFF);update.setTextSize(14);update.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
+        update.setGravity(android.view.Gravity.CENTER);update.setBackground(roundRect(accent,18,0,activity));update.setClickable(true);
+        android.widget.LinearLayout.LayoutParams updateLp=new android.widget.LinearLayout.LayoutParams(0,dp(activity,46),1f);updateLp.leftMargin=dp(activity,6);
+        actions.addView(update,updateLp);
+        android.widget.LinearLayout.LayoutParams actionsLp=new android.widget.LinearLayout.LayoutParams(-1,-2);actionsLp.topMargin=pad;
+        panel.addView(actions,actionsLp);
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(dialogContext(activity)).setView(panel).create();
+        later.setOnClickListener(v->dialog.dismiss());
+        update.setOnClickListener(v->{dialog.dismiss();download(activity,version);});
         dialog.show();
         if(dialog.getWindow()!=null){
-            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
         }
     }
@@ -238,9 +253,15 @@ public final class AppUpdater {
         message.setText("Установлена последняя версия "+version+" ♡");message.setTextColor(muted);
         message.setTextSize(14);message.setGravity(android.view.Gravity.CENTER);
         message.setPadding(0,0,0,pad/3);panel.addView(message,new android.widget.LinearLayout.LayoutParams(-1,-2));
-        AlertDialog dialog=new AlertDialog.Builder(dialogContext(activity)).setView(panel).setPositiveButton("Хорошо",null).create();
-        dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(accent));
+        android.widget.TextView okay=new android.widget.TextView(activity);
+        okay.setText("Хорошо");okay.setTextColor(0xFFFFFFFF);okay.setTextSize(14);okay.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
+        okay.setGravity(android.view.Gravity.CENTER);okay.setBackground(roundRect(accent,18,0,activity));okay.setClickable(true);
+        android.widget.LinearLayout.LayoutParams okayLp=new android.widget.LinearLayout.LayoutParams(-1,dp(activity,46));okayLp.topMargin=pad;
+        panel.addView(okay,okayLp);
+        AlertDialog dialog=new AlertDialog.Builder(dialogContext(activity)).setView(panel).create();
+        okay.setOnClickListener(v->dialog.dismiss());
         dialog.show();
+        if(dialog.getWindow()!=null)dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
     }
 
     private static android.graphics.drawable.GradientDrawable roundRect(int color,int radius,int stroke,Activity activity){
