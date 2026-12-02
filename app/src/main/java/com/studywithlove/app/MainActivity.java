@@ -4673,26 +4673,78 @@ public class MainActivity extends Activity {
         bodyPaint.setColor(0xFF514A55);
         bodyPaint.setTextSize(11);
         List<String> lines=new ArrayList<>();
-        Set<String> studyDays=prefs.getStringSet("study_days",new TreeSet<String>());
+        Set<String> studyDays=new TreeSet<>(prefs.getStringSet("study_days",new TreeSet<String>()));
+        Calendar today=Calendar.getInstance(AppTime.zone());
+        SimpleDateFormat keyFormat=new SimpleDateFormat("yyyy-MM-dd",Locale.US);
+        keyFormat.setTimeZone(AppTime.zone());
+        String todayDate=keyFormat.format(today.getTime());
         int weeklyMinutes=weeklyMinutesLast7Days();
         int weeklyGoal=Math.max(1,prefs.getInt("weekly_goal_minutes",300));
-        lines.add("Дата отчёта: "+todayKey());
-        lines.add("Учебных дней: "+studyDays.size());
+        int previousWeekMinutes=0;
+        Calendar previousWeek= (Calendar) today.clone();
+        previousWeek.add(Calendar.DAY_OF_YEAR,-13);
+        for(int i=0;i<7;i++){
+            previousWeekMinutes+=Math.max(0,prefs.getInt("focus_minutes_"+keyFormat.format(previousWeek.getTime()),0));
+            previousWeek.add(Calendar.DAY_OF_YEAR,1);
+        }
+        int difference=weeklyMinutes-previousWeekMinutes;
+        lines.add("Дата отчёта: "+todayDate);
+        lines.add("Учебных дней за всё время: "+studyDays.size());
         lines.add("Всего времени фокуса: "+totalStudyMinutes()+" мин");
         lines.add("Среднее за учебный день: "+(studyDays.isEmpty()?0:totalStudyMinutes()/studyDays.size())+" мин");
-        lines.add("За последние 7 дней: "+weeklyMinutes+" мин");
-        lines.add("Недельная цель: "+weeklyGoal+" мин · "+Math.min(100,weeklyMinutes*100/weeklyGoal)+"%");
+        lines.add("");
+        lines.add("РЕГУЛЯРНОСТЬ И СЕРИИ");
+        int activeLast30=0;
+        Calendar periodDay=(Calendar)today.clone();
+        periodDay.add(Calendar.DAY_OF_YEAR,-29);
+        for(int i=0;i<30;i++){
+            if(studyDays.contains(keyFormat.format(periodDay.getTime())))activeLast30++;
+            periodDay.add(Calendar.DAY_OF_YEAR,1);
+        }
+        lines.add("Активных дней за последние 30 дней: "+activeLast30+" из 30 ("+(activeLast30*100/30)+"%)");
+        List<String> sortedDays=new ArrayList<>();
+        for(String day:studyDays)if(day!=null&&day.matches("\\d{4}-\\d{2}-\\d{2}"))sortedDays.add(day);
+        java.util.Collections.sort(sortedDays);
+        int longestStreak=0,runStreak=0;
+        Calendar previous=null;
+        for(String day:sortedDays){
+            try{
+                Date parsed=keyFormat.parse(day);
+                Calendar current=Calendar.getInstance(AppTime.zone());
+                current.setTime(parsed);
+                if(previous!=null){
+                    Calendar expected=(Calendar)previous.clone();
+                    expected.add(Calendar.DAY_OF_YEAR,1);
+                    if(keyFormat.format(expected.getTime()).equals(day))runStreak++;
+                    else runStreak=1;
+                }else runStreak=1;
+                longestStreak=Math.max(longestStreak,runStreak);
+                previous=current;
+            }catch(Exception ignored){}
+        }
+        Calendar streakCursor=(Calendar)today.clone();
+        if(!studyDays.contains(todayDate))streakCursor.add(Calendar.DAY_OF_YEAR,-1);
+        int currentStreak=0;
+        while(studyDays.contains(keyFormat.format(streakCursor.getTime()))&&currentStreak<10000){
+            currentStreak++;
+            streakCursor.add(Calendar.DAY_OF_YEAR,-1);
+        }
+        lines.add("Текущая серия: "+currentStreak+" дн.");
+        lines.add("Самая длинная серия: "+longestStreak+" дн.");
+        lines.add("");
+        lines.add("СРАВНЕНИЕ УЧЕБНОГО ВРЕМЕНИ");
+        lines.add("Последние 7 дней: "+weeklyMinutes+" мин · цель "+weeklyGoal+" мин ("+Math.min(100,weeklyMinutes*100/weeklyGoal)+"%)");
+        lines.add("Предыдущие 7 дней: "+previousWeekMinutes+" мин");
+        lines.add("Изменение: "+(difference>0?"+":"")+difference+" мин"+(previousWeekMinutes>0?" ("+(difference>0?"+":"")+(difference*100/previousWeekMinutes)+"%)":""));
         lines.add("");
         lines.add("АКТИВНОСТЬ ЗА ПОСЛЕДНИЕ 7 ДНЕЙ");
-        Calendar reportDay=Calendar.getInstance(AppTime.zone());
-        SimpleDateFormat reportKey=new SimpleDateFormat("yyyy-MM-dd",Locale.US);
-        reportKey.setTimeZone(AppTime.zone());
+        Calendar reportDay=(Calendar)today.clone();
         SimpleDateFormat reportLabel=new SimpleDateFormat("EEE, d MMM",new Locale("ru"));
         reportLabel.setTimeZone(AppTime.zone());
         for(int i=6;i>=0;i--){
             Calendar day=(Calendar)reportDay.clone();
             day.add(Calendar.DAY_OF_YEAR,-i);
-            String key=reportKey.format(day.getTime());
+            String key=keyFormat.format(day.getTime());
             lines.add(reportLabel.format(day.getTime())+" — "+Math.max(0,prefs.getInt("focus_minutes_"+key,0))+" мин");
         }
         lines.add("");
@@ -4714,66 +4766,84 @@ public class MainActivity extends Activity {
         java.util.Collections.sort(results,java.util.Collections.reverseOrder());
         int testCount=0,correct=0,questions=0,bestPercent=-1,bestScore=0,bestTotal=0;
         String bestTopic="—";
+        Map<String,int[]> topicTotals=new HashMap<>();
         for(String key:results){
             try{
                 org.json.JSONObject o=new org.json.JSONObject(prefs.getString(key,"{}"));
-                int score=Math.max(0,o.optInt("score",0));
                 int total=Math.max(0,o.optInt("total",0));
+                if(total<=0)continue;
+                int score=Math.max(0,Math.min(total,o.optInt("score",0)));
+                String topic=o.optString("topic","Тест").trim();
+                if(topic.isEmpty())topic="Тест";
                 testCount++;correct+=score;questions+=total;
-                if(total>0){
-                    int percent=Math.min(100,score*100/total);
-                    if(percent>bestPercent){bestPercent=percent;bestScore=score;bestTotal=total;bestTopic=o.optString("topic","Тест");}
-                }
+                int percent=Math.round(score*100f/total);
+                if(percent>bestPercent){bestPercent=percent;bestScore=score;bestTotal=total;bestTopic=topic;}
+                int[] aggregate=topicTotals.get(topic);
+                if(aggregate==null){aggregate=new int[]{0,0,0};topicTotals.put(topic,aggregate);}
+                aggregate[0]+=score;aggregate[1]+=total;aggregate[2]++;
             }catch(Exception ignored){}
         }
-        lines.add("Попыток: "+testCount+" · Верных ответов: "+correct+" из "+questions);
-        lines.add("Общая точность: "+(questions==0?0:correct*100/questions)+"%");
+        lines.add("Корректных попыток: "+testCount+" · Верных ответов: "+correct+" из "+questions);
+        lines.add("Общая точность: "+(questions==0?0:Math.round(correct*100f/questions))+"%");
         if(bestPercent>=0)lines.add("Лучший результат: "+bestTopic+" — "+bestScore+"/"+bestTotal+" ("+bestPercent+"%)");
         else lines.add("Сохранённых результатов пока нет.");
         lines.add("");
+        lines.add("ТОЧНОСТЬ ПО ТЕМАМ");
+        List<Map.Entry<String,int[]>> topicRows=new ArrayList<>(topicTotals.entrySet());
+        java.util.Collections.sort(topicRows,(a,b)->Float.compare(b.getValue()[0]*100f/b.getValue()[1],a.getValue()[0]*100f/a.getValue()[1]));
+        if(topicRows.isEmpty())lines.add("Пока недостаточно данных по темам.");
+        for(Map.Entry<String,int[]> entry:topicRows){
+            int[] value=entry.getValue();
+            lines.add(entry.getKey()+" — "+Math.round(value[0]*100f/value[1])+"% · "+value[2]+" попыток ("+value[0]+"/"+value[1]+")");
+        }
+        lines.add("");
         lines.add("ПОСЛЕДНИЕ ПОПЫТКИ");
         int limit=Math.min(15,results.size());
-        for(int i=0;i<limit;i++){
+        int printed=0;
+        for(int i=0;i<results.size()&&printed<limit;i++){
             try{
                 org.json.JSONObject o=new org.json.JSONObject(prefs.getString(results.get(i),"{}"));
+                if(o.optInt("total",0)<=0)continue;
                 lines.add(o.optString("date","")+" · "+o.optString("topic","Тест")+" — "+o.optInt("score",0)+"/"+o.optInt("total",0)+", ошибок: "+o.optInt("wrong",0));
+                printed++;
             }catch(Exception ignored){}
         }
-        if(limit==0)lines.add("Попыток пока нет.");
+        if(printed==0)lines.add("Попыток пока нет.");
 
         int pageNo=1;
         android.graphics.pdf.PdfDocument.Page page=doc.startPage(new android.graphics.pdf.PdfDocument.PageInfo.Builder(595,842,pageNo).create());
         android.graphics.Canvas canvas=page.getCanvas();
         canvas.drawText("Мой учебный отчёт",40,55,titlePaint);
         int y=88;
-        for(String originalLine:lines){
-            if(originalLine.isEmpty()){y+=9;continue;}
-            String remaining=originalLine;
-            while(!remaining.isEmpty()){
-                int cut=remaining.length();
-                while(cut>1&&bodyPaint.measureText(remaining.substring(0,cut))>515)cut--;
-                if(cut<remaining.length()){
-                    int space=remaining.lastIndexOf(' ',cut);
-                    if(space>0)cut=space;
+        try{
+            for(String originalLine:lines){
+                if(originalLine.isEmpty()){y+=9;continue;}
+                String remaining=originalLine;
+                while(!remaining.isEmpty()){
+                    int cut=remaining.length();
+                    while(cut>1&&bodyPaint.measureText(remaining.substring(0,cut))>515)cut--;
+                    if(cut<remaining.length()){
+                        int space=remaining.lastIndexOf(' ',cut);
+                        if(space>0)cut=space;
+                    }
+                    if(y>790){
+                        doc.finishPage(page);
+                        pageNo++;
+                        page=doc.startPage(new android.graphics.pdf.PdfDocument.PageInfo.Builder(595,842,pageNo).create());
+                        canvas=page.getCanvas();
+                        y=50;
+                    }
+                    String part=remaining.substring(0,cut).trim();
+                    if(!part.isEmpty()){canvas.drawText(part,40,y,bodyPaint);y+=18;}
+                    remaining=remaining.substring(cut).trim();
                 }
-                if(y>790){
-                    doc.finishPage(page);
-                    pageNo++;
-                    page=doc.startPage(new android.graphics.pdf.PdfDocument.PageInfo.Builder(595,842,pageNo).create());
-                    canvas=page.getCanvas();
-                    y=50;
-                }
-                String part=remaining.substring(0,cut).trim();
-                if(!part.isEmpty()){canvas.drawText(part,40,y,bodyPaint);y+=18;}
-                remaining=remaining.substring(cut).trim();
             }
-        }
-        doc.finishPage(page);
-        java.io.OutputStream out=getContentResolver().openOutputStream(uri,"wt");
-        if(out==null){doc.close();throw new Exception("Не удалось открыть файл для записи");}
-        try{doc.writeTo(out);}finally{out.close();doc.close();}
+            doc.finishPage(page);
+            java.io.OutputStream out=getContentResolver().openOutputStream(uri,"wt");
+            if(out==null)throw new Exception("Не удалось открыть файл для записи");
+            try{doc.writeTo(out);}finally{out.close();}
+        }finally{doc.close();}
     }
-
     private void showDetailedStats() {
         currentScreen="stats";saveForegroundUsage();base("Подробная статистика","Посмотри, как растёт твой учебный путь");int completed=0,total=0;
         for(Map.Entry<String,List<String>> entry:chapters.entrySet())for(String topic:entry.getValue()){if(!isTopicInExamScope(entry.getKey(),topic))continue;total++;if(topicProgressForChapter(entry.getKey(),topic)==100)completed++;}LinearLayout summary=card();addText(summary,"📚  ИЗУЧЕНИЕ",12,PINK,true);addText(summary,completed+" из "+total+" тем завершено",22,DARK,true);
