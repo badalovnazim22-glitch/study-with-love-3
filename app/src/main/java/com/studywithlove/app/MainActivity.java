@@ -656,12 +656,15 @@ public class MainActivity extends Activity {
         List<String> labels = new ArrayList<>();
         int activeCount = 0;
         int weeklyMinutes = 0;
+        int maxDailyMinutes = 0;
         for (int i = 0; i < 7; i++) {
             String key = keyFormat.format(day.getTime());
             boolean active = activeDays.contains(key);
+            int minutes = Math.max(0, prefs == null ? 0 : prefs.getInt("focus_minutes_" + key, 0));
             if (active) activeCount++;
-            weeklyMinutes += Math.max(0, prefs == null ? 0 : prefs.getInt("focus_minutes_" + key, 0));
-            entries.add(new BarEntry(i, active ? 1f : 0f));
+            weeklyMinutes += minutes;
+            maxDailyMinutes = Math.max(maxDailyMinutes, minutes);
+            entries.add(new BarEntry(i, minutes));
             labels.add(labelFormat.format(day.getTime()));
             day.add(Calendar.DAY_OF_YEAR, 1);
         }
@@ -702,7 +705,7 @@ public class MainActivity extends Activity {
         });
 
         chart.getAxisLeft().setAxisMinimum(0f);
-        chart.getAxisLeft().setAxisMaximum(1.15f);
+        chart.getAxisLeft().setAxisMaximum(Math.max(30f, maxDailyMinutes * 1.2f));
         chart.getAxisLeft().setDrawLabels(false);
         chart.getAxisLeft().setDrawAxisLine(false);
         chart.getAxisLeft().setDrawGridLines(false);
