@@ -3320,6 +3320,7 @@ public class MainActivity extends Activity {
         } else {
             prefs.edit().putStringSet("study_days", history).apply();
         }
+        syncStudyDaysToRoom();
     }
 
     private void markDone() {
