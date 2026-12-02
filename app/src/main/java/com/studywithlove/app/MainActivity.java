@@ -3654,9 +3654,11 @@ public class MainActivity extends Activity {
         LinearLayout focusPresets=new LinearLayout(this);focusPresets.setGravity(Gravity.CENTER);focusPresets.setOrientation(LinearLayout.HORIZONTAL);
         for(int minutes:new int[]{15,25,30,45,60}){Button chip=button(minutes+"м",selectedStudyMinutes==minutes);chip.setTextSize(12);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(38),1f);cp.setMargins(dp(2),0,dp(2),0);focusPresets.addView(chip,cp);chip.setOnClickListener(v->{if(timerRunning)return;selectedStudyMinutes=minutes;prefs.edit().putInt("selected_study_minutes",minutes).apply();if(!timerIsBreak)timerRemainingMs=minutes*60000L;showPomodoro();});}
         screen.addView(focusPresets,lp(-1,dp(40),0,0,0,dp(3)));
-        Button customDuration=button("◷  Своя длительность · "+selectedStudyMinutes+" мин",false);
+        boolean standardDuration=selectedStudyMinutes==15||selectedStudyMinutes==25||selectedStudyMinutes==30||selectedStudyMinutes==45||selectedStudyMinutes==60;
+        Button customDuration=button((standardDuration?"◷  ":"✓  ")+"Своя длительность · "+selectedStudyMinutes+" мин",!standardDuration);
         customDuration.setTextSize(12);
         customDuration.setAllCaps(false);
+        customDuration.setEnabled(!timerRunning);
         customDuration.setOnClickListener(v->{
             if(timerRunning)return;
             int initialHour=Math.min(23,selectedStudyMinutes/60);
