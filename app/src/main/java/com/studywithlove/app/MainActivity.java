@@ -1262,8 +1262,12 @@ public class MainActivity extends Activity {
                 optionBg.setCornerRadius(dp(12));
                 optionBg.setStroke(dp(selected?2:1),selected?color:blendColors(color,0xFFFFFFFF,0.58f));
                 option.setBackground(optionBg);
-                TextView swatch=text(selected?"✓":"",11,onAccentTextColor(color),true);swatch.setGravity(Gravity.CENTER);
-                GradientDrawable swatchBg=new GradientDrawable();swatchBg.setColor(color);swatchBg.setCornerRadius(dp(50));swatchBg.setStroke(dp(selected?2:1),selected?0xFFFFFFFF:blendColors(color,0xFF000000,0.12f));swatch.setBackground(swatchBg);
+                FrameLayout swatch=new FrameLayout(this);
+                GradientDrawable swatchBg=new GradientDrawable();swatchBg.setColor(color);swatchBg.setShape(GradientDrawable.OVAL);
+                swatchBg.setStroke(dp(selected?2:1),selected?0xFFFFFFFF:blendColors(color,0xFF000000,0.12f));
+                swatch.setBackground(swatchBg);
+                if(Build.VERSION.SDK_INT>=21)swatch.setBackgroundTintList(null);
+                if(selected){TextView check=new TextView(this);check.setText("✓");check.setTextSize(13);check.setTypeface(Typeface.DEFAULT,Typeface.BOLD);check.setTextColor(onAccentTextColor(color));check.setGravity(Gravity.CENTER);swatch.addView(check,new FrameLayout.LayoutParams(-1,-1));}
                 option.addView(swatch,lp(25,25,0,0,5,0));TextView labelView=text(label,11,DARK,true);labelView.setSingleLine(true);labelView.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 option.addView(labelView,new LinearLayout.LayoutParams(0,dp(28),1f));
                 LinearLayout.LayoutParams optionLp=new LinearLayout.LayoutParams(0,dp(42),1f);optionLp.setMargins(dp(2),dp(2),dp(2),dp(2));paletteRow.addView(option,optionLp);
