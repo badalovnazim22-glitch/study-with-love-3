@@ -1262,12 +1262,7 @@ public class MainActivity extends Activity {
                 optionBg.setCornerRadius(dp(12));
                 optionBg.setStroke(dp(selected?2:1),selected?color:blendColors(color,0xFFFFFFFF,0.58f));
                 option.setBackground(optionBg);
-                FrameLayout swatch=new FrameLayout(this);
-                GradientDrawable swatchBg=new GradientDrawable();swatchBg.setColor(color);swatchBg.setShape(GradientDrawable.OVAL);
-                swatchBg.setStroke(dp(selected?2:1),selected?0xFFFFFFFF:blendColors(color,0xFF000000,0.12f));
-                swatch.setBackground(swatchBg);
-                if(Build.VERSION.SDK_INT>=21)swatch.setBackgroundTintList(null);
-                if(selected){TextView check=new TextView(this);check.setText("✓");check.setTextSize(13);check.setTypeface(Typeface.DEFAULT,Typeface.BOLD);check.setTextColor(onAccentTextColor(color));check.setGravity(Gravity.CENTER);swatch.addView(check,new FrameLayout.LayoutParams(-1,-1));}
+                ThemeSwatchView swatch=new ThemeSwatchView(this,color,selected);
                 option.addView(swatch,lp(25,25,0,0,5,0));TextView labelView=text(label,11,DARK,true);labelView.setSingleLine(true);labelView.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 option.addView(labelView,new LinearLayout.LayoutParams(0,dp(28),1f));
                 LinearLayout.LayoutParams optionLp=new LinearLayout.LayoutParams(0,dp(42),1f);optionLp.setMargins(dp(2),dp(2),dp(2),dp(2));paletteRow.addView(option,optionLp);
@@ -1894,6 +1889,19 @@ public class MainActivity extends Activity {
     }
 
     private int homeFeatureAccent(){return PINK;}
+
+    /** Palette sample drawn directly to Canvas to bypass Android drawable tinting. */
+    private class ThemeSwatchView extends View{
+        private final int color;private final boolean selected;
+        private final android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        ThemeSwatchView(Context context,int color,boolean selected){super(context);this.color=color;this.selected=selected;}
+        @Override protected void onDraw(android.graphics.Canvas canvas){
+            super.onDraw(canvas);float cx=getWidth()/2f,cy=getHeight()/2f,r=Math.min(getWidth(),getHeight())*.46f;
+            p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(color);canvas.drawCircle(cx,cy,r,p);
+            p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(dp(selected?2:1));p.setColor(selected?Color.WHITE:blendColors(color,Color.BLACK,0.12f));canvas.drawCircle(cx,cy,r,p);
+            if(selected){p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(onAccentTextColor(color));p.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));p.setTextSize(dp(15));p.setTextAlign(android.graphics.Paint.Align.CENTER);canvas.drawText("✓",cx,cy-(p.ascent()+p.descent())/2f,p);}
+        }
+    }
 
     private class HomeFeatureArtView extends View{
         private final android.graphics.Paint paint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
