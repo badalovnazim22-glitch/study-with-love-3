@@ -2024,19 +2024,33 @@ public class MainActivity extends Activity {
     private long quizDeadline = 0L;
     private TextView quizTimerLabel, quizQuestionLabel, quizScoreLabel, quizLevelLabel, quizStreakLabel;
     private ProgressBar quizTimerBar;
+    private View quizTransitionOverlay;
 
     private int quizTimeForDifficulty() { return quizDifficulty == 0 ? 15 : quizDifficulty == 1 ? 10 : 6; }
     private int quizPointsForCorrectAnswer(){int difficultyBonus=quizDifficulty*2;int streakBonus=Math.min(8,Math.max(0,quizStreak-1));int speedBonus=quizTimed?(quizDifficulty+1):0;return 10+difficultyBonus+streakBonus+speedBonus;}
     private void animateQuizQuestionEntry(){if(root==null||prefs.getBoolean("reduce_motion",false))return;root.setAlpha(0f);root.setTranslationY(dp(7));root.animate().alpha(1f).translationY(0f).setDuration(210).setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f)).start();}
     private void transitionQuizScreen(Runnable change){
         if(prefs.getBoolean("reduce_motion",false)){change.run();return;}
-        View content=findViewById(android.R.id.content);
-        if(content==null){change.run();return;}
-        content.animate().cancel();
-        content.animate().alpha(0f).setDuration(85).setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator()).withEndAction(()->{
+        android.view.View decor=getWindow()==null?null:getWindow().getDecorView();
+        if(!(decor instanceof android.view.ViewGroup)){change.run();return;}
+        android.view.ViewGroup host=(android.view.ViewGroup)decor;
+        if(quizTransitionOverlay!=null){
+            quizTransitionOverlay.animate().cancel();
+            if(quizTransitionOverlay.getParent()==host)host.removeView(quizTransitionOverlay);
+            quizTransitionOverlay=null;
+        }
+        View dim=new View(this);
+        dim.setBackgroundColor(Color.BLACK);
+        dim.setAlpha(0f);
+        dim.setClickable(true);
+        host.addView(dim,new android.view.ViewGroup.LayoutParams(-1,-1));
+        quizTransitionOverlay=dim;
+        dim.animate().alpha(0.13f).setDuration(95).setInterpolator(new android.view.animation.DecelerateInterpolator()).withEndAction(()->{
             change.run();
-            View next=findViewById(android.R.id.content);
-            if(next!=null){next.setAlpha(0f);next.animate().alpha(1f).setDuration(175).setInterpolator(new android.view.animation.DecelerateInterpolator(1.4f)).start();}
+            dim.animate().alpha(0f).setDuration(145).setInterpolator(new android.view.animation.DecelerateInterpolator()).withEndAction(()->{
+                if(dim.getParent()==host)host.removeView(dim);
+                if(quizTransitionOverlay==dim)quizTransitionOverlay=null;
+            }).start();
         }).start();
     }
     private void addQuizResultRecord(LinearLayout parent,String bestKey){int record=prefs.getInt(bestKey,0);LinearLayout panel=new LinearLayout(this);panel.setGravity(Gravity.CENTER_VERTICAL);panel.setPadding(dp(15),dp(11),dp(15),dp(11));panel.setBackground(shape(themeSurfaceColor(blendColors(PINK,BG,0.91f)),18,0));TextView medal=text("🏆",25,PINK,true);panel.addView(medal,lp(40,40,0,0,10,0));LinearLayout copy=new LinearLayout(this);copy.setOrientation(LinearLayout.VERTICAL);addText(copy,"ЛИЧНЫЙ РЕКОРД",9,PINK,true);addText(copy,record+" очков",19,DARK,true);panel.addView(copy,new LinearLayout.LayoutParams(0,-2,1f));TextView tag=text(record>0?"ЛУЧШИЙ":"ПЕРВЫЙ",9,PINK,true);panel.addView(tag);parent.addView(panel,lp(-1,-2,0,0,0,12));}
@@ -2076,8 +2090,8 @@ public class MainActivity extends Activity {
         mlp.setMargins(0,0,dp(5),0);tiles.addView(math,mlp);
         LinearLayout.LayoutParams elp=new LinearLayout.LayoutParams(0,dp(146),1f);
         elp.setMargins(dp(5),0,0,0);tiles.addView(english,elp);
-        math.setOnClickListener(v->showMathQuiz());
-        english.setOnClickListener(v->showEnglishQuiz());
+        math.setOnClickListener(v->transitionQuizScreen(()->showMathQuiz()));
+        english.setOnClickListener(v->transitionQuizScreen(()->showEnglishQuiz()));
         root.addView(tiles,lp(-1,-2,0,0,0,14));
 
         addText(root,"ТВОИ РЕЗУЛЬТАТЫ",11,PINK,true);
@@ -2440,11 +2454,11 @@ public class MainActivity extends Activity {
         root.addView(modeTrack,lp(-1,42,0,0,0,3));
         root.addView(selectedModeHint,lp(-1,-2,0,0,0,11));
         addText(root,"ВЫБЕРИ УРОВЕНЬ",12,PINK,true);
-        String[] names={"Лёгкая","Средняя","Тяжёлая"};String[] details={"Простые примеры и таблица умножения 2–5","Умножение и деление, числа до 100","Сложные примеры и большие числа"};String[] icons={"＋","✧","∑"};
+        String[] names={"Лёгкая","Средняя","Тяжёлая"};String[] details={"Простые примеры и таблица умножения 2–5","Умножение и деление, числа до 100","Сложные примеры и большие числа"};String[] icons={"🧩","📐","🧠"};
         for(int i=0;i<3;i++){
             final int d=i;LinearLayout item=new LinearLayout(this);item.setOrientation(LinearLayout.HORIZONTAL);item.setGravity(Gravity.CENTER_VERTICAL);item.setPadding(dp(14),dp(12),dp(13),dp(12));
             item.setBackground(shape(blendColors(PALE,BG,0.16f),20,0));
-            int[] emblemColors={0xFF42A783,0xFF568DCE,0xFF9568C8};int[] emblemBgs={0xFFE4F5EC,0xFFE8F0FC,0xFFF0E9FB};TextView emblem=text(icons[i],30,emblemColors[i],true);emblem.setGravity(Gravity.CENTER);emblem.setShadowLayer(dp(5),0,dp(2),0x338C78B8);emblem.setBackground(shape(emblemBgs[i],17,0));item.addView(emblem,lp(50,50,0,0,12,0));
+            int[] emblemBgs={0xFFE7F4EC,0xFFE8F0FC,0xFFF0EAF9};TextView emblem=text(icons[i],29,DARK,true);emblem.setGravity(Gravity.CENTER);emblem.setBackground(shape(emblemBgs[i],17,0));item.addView(emblem,lp(50,50,0,0,12,0));
             LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);addText(words,names[i],15,DARK,true);addText(words,details[i],11,MUTED,false);mathLevelMeta[i]=text(quizTimed?(i==0?"15 секунд на вопрос":i==1?"10 секунд на вопрос":"6 секунд на вопрос"):"",10,PINK,true);words.addView(mathLevelMeta[i]);
             item.addView(words,new LinearLayout.LayoutParams(0,-2,1f));TextView arrow=text("›",25,PINK,true);item.addView(arrow);item.setOnClickListener(v->{quizDifficulty=d;startMathQuiz();});root.addView(item,lp(-1,-2,0,0,0,9));
         }
