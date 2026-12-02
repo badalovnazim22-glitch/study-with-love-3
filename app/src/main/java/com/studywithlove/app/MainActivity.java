@@ -4805,7 +4805,18 @@ public class MainActivity extends Activity {
             addText(testStats,"Лучший тест: "+bestTestTopic+" · "+bestTestScore+"/"+bestTestTotal+" ("+bestTestPercent+"%)",11,MUTED,false);
         }
         java.util.LinkedHashMap<String,int[]> topicTotals=new java.util.LinkedHashMap<>();
-        for(String key:testKeys){try{org.json.JSONObject o=new org.json.JSONObject(prefs.getString(key,"{}"));String topic=o.optString("topic","Тест").trim();if(topic.isEmpty())topic="Тест";int[] values=topicTotals.get(topic);if(values==null){values=new int[2];topicTotals.put(topic,values);}values[0]+=o.optInt("score",0);values[1]+=o.optInt("total",0);}catch(Exception ignored){}}
+        for(String key:testKeys){
+            try{
+                org.json.JSONObject o=new org.json.JSONObject(prefs.getString(key,"{}"));
+                String topic=o.optString("topic","Тест").trim();if(topic.isEmpty())topic="Тест";
+                int attemptTotal=Math.max(0,o.optInt("total",0));
+                if(attemptTotal<=0)continue;
+                int attemptScore=Math.max(0,Math.min(attemptTotal,o.optInt("score",0)));
+                int[] values=topicTotals.get(topic);
+                if(values==null){values=new int[3];topicTotals.put(topic,values);}
+                values[0]+=attemptScore;values[1]+=attemptTotal;values[2]++;
+            }catch(Exception ignored){}
+        }
         addText(testStats,"Тем с результатами: "+topicTotals.size(),11,MUTED,false);
         // A compact chronological chart shows whether recent mini-test results are improving.
         List<BarEntry> testTrendEntries=new ArrayList<>();
@@ -4873,13 +4884,26 @@ public class MainActivity extends Activity {
             testStats.addView(testTrendChart,lp(-1,dp(112),0,3,0,5));
         }
         List<Map.Entry<String,int[]>> rankedTopics=new ArrayList<>(topicTotals.entrySet());
-        java.util.Collections.sort(rankedTopics,(left,right)->Integer.compare(
-                right.getValue()[1]==0?0:right.getValue()[0]*100/right.getValue()[1],
-                left.getValue()[1]==0?0:left.getValue()[0]*100/left.getValue()[1]));
+        java.util.Collections.sort(rankedTopics,(left,right)->{
+            float leftRate=left.getValue()[1]==0?0f:left.getValue()[0]*100f/left.getValue()[1];
+            float rightRate=right.getValue()[1]==0?0f:right.getValue()[0]*100f/right.getValue()[1];
+            return Float.compare(rightRate,leftRate);
+        });
         if(!rankedTopics.isEmpty()){
             Map.Entry<String,int[]> strongest=rankedTopics.get(0);int[] result=strongest.getValue();
-            addText(testStats,"Сильная тема: "+strongest.getKey()+" · "+(result[1]==0?0:result[0]*100/result[1])+"%",11,MUTED,false);
-            if(rankedTopics.size()>1){Map.Entry<String,int[]> weakest=rankedTopics.get(rankedTopics.size()-1);result=weakest.getValue();addText(testStats,"Повторить: "+weakest.getKey()+" · "+(result[1]==0?0:result[0]*100/result[1])+"%",11,MUTED,false);}
+            addText(testStats,"Сильная тема: "+strongest.getKey()+" · "+(result[1]==0?0:Math.round(result[0]*100f/result[1]))+"%",11,MUTED,false);
+            if(rankedTopics.size()>1){
+                Map.Entry<String,int[]> weakest=rankedTopics.get(rankedTopics.size()-1);result=weakest.getValue();
+                addText(testStats,"Повторить: "+weakest.getKey()+" · "+(result[1]==0?0:Math.round(result[0]*100f/result[1]))+"%",11,MUTED,false);
+            }
+            addText(testStats,"СРАВНЕНИЕ РЕЗУЛЬТАТОВ ПО ТЕМАМ",10,MUTED,true);
+            int shownTopics=Math.min(8,rankedTopics.size());
+            for(int i=0;i<shownTopics;i++){
+                Map.Entry<String,int[]> item=rankedTopics.get(i);int[] values=item.getValue();
+                int accuracy=values[1]==0?0:Math.max(0,Math.min(100,Math.round(values[0]*100f/values[1])));
+                addProgressLine(testStats,item.getKey()+" · "+accuracy+"% · "+values[2]+" "+(values[2]==1?"попытка":values[2]<5?"попытки":"попыток"),accuracy);
+            }
+            if(rankedTopics.size()>shownTopics)addText(testStats,"И ещё тем: "+(rankedTopics.size()-shownTopics),10,MUTED,false);
         }
         for(int i=0;i<Math.min(3,testKeys.size());i++){try{org.json.JSONObject o=new org.json.JSONObject(prefs.getString(testKeys.get(i),"{}"));addText(testStats,o.optString("topic","Тест")+" · "+o.optInt("score",0)+"/"+o.optInt("total",0),11,MUTED,false);}catch(Exception ignored){}}
         root.addView(testStats,lp(-1,-2,0,0,0,12));
