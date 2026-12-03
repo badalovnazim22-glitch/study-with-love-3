@@ -6979,6 +6979,16 @@ public class MainActivity extends Activity {
         if(border)stroke=palette.border;
         GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));if(stroke!=0)d.setStroke(dp(1),stroke);return d;
     }
-    private LinearLayout.LayoutParams lp(int w, int h, int l, int t, int r, int b) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w < 0 ? w : dp(w), h < 0 ? h : dp(h)); p.setMargins(dp(l), dp(t), dp(r), dp(b)); return p; }
+    private float accessibilityLayoutScale(){
+        float systemScale=getResources().getDisplayMetrics().scaledDensity/Math.max(0.1f,getResources().getDisplayMetrics().density);
+        float appScale=prefs==null?1f:prefs.getFloat("app_text_scale",1f);
+        return Math.max(1f,Math.min(1.6f,systemScale*appScale));
+    }
+    private LinearLayout.LayoutParams lp(int w, int h, int l, int t, int r, int b) {
+        int resolvedHeight=h<0?h:dp(h>=32?Math.round(h*accessibilityLayoutScale()):h);
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w<0?w:dp(w),resolvedHeight);
+        p.setMargins(dp(l),dp(t),dp(r),dp(b));
+        return p;
+    }
     private int dp(int x) { return (int)(x * getResources().getDisplayMetrics().density + 0.5f); }
 }
