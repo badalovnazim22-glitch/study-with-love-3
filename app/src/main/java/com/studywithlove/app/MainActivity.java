@@ -2150,6 +2150,15 @@ public class MainActivity extends Activity {
         weeklyBar.setMinimumHeight(0);
         weeklyBar.setPadding(0, 0, 0, 0);
         weeklyCard.addView(weeklyBar, lp(-1, 5, 0, 3, 0, 1));
+        int weeklyRemaining = Math.max(0, weeklyGoal - weeklyDone);
+        ThemePalette weeklyPalette = ThemePalette.resolve(this, prefs);
+        String weeklyMotivation = weeklyRemaining == 0
+                ? "Цель недели выполнена — отличная работа! ♡"
+                : "Осталось " + weeklyRemaining + " минут. Это всего "
+                + ((weeklyRemaining + 9) / 10) + " дней по 10 минут в день!";
+        TextView weeklyMotivationText = text(weeklyMotivation, 10, weeklyPalette.accent, false);
+        weeklyMotivationText.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        weeklyCard.addView(weeklyMotivationText, lp(-1, -2, 0, 3, 0, 2));
         LinearLayout daysRow = new LinearLayout(this);
         daysRow.setOrientation(LinearLayout.HORIZONTAL);
         daysRow.setGravity(Gravity.CENTER_VERTICAL);
