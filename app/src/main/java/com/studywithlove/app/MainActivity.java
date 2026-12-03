@@ -4082,9 +4082,10 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         LinearLayout hero=new LinearLayout(this);hero.setOrientation(LinearLayout.VERTICAL);
         hero.setPadding(dp(15),dp(11),dp(15),dp(10));
         ThemePalette examPalette=ThemePalette.resolve(this,prefs);
-        int gradientStart=blendColors(examPalette.surface,examPalette.accent,examPalette.dark?0.24f:0.15f);
-        int gradientMiddle=blendColors(examPalette.surface,examPalette.soft,examPalette.dark?0.20f:0.58f);
-        int gradientEnd=blendColors(examPalette.surface,examPalette.soft,examPalette.dark?0.10f:0.18f);
+        // A brighter, more expressive three-stop gradient while staying tied to the active theme.
+        int gradientStart=blendColors(examPalette.surface,examPalette.accent,examPalette.dark?0.18f:0.30f);
+        int gradientMiddle=blendColors(examPalette.surface,examPalette.soft,examPalette.dark?0.22f:0.36f);
+        int gradientEnd=blendColors(examPalette.surface,examPalette.accent,examPalette.dark?0.28f:0.42f);
         GradientDrawable examHeroGradient=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{gradientStart,gradientMiddle,gradientEnd});
         examHeroGradient.setGradientType(GradientDrawable.LINEAR_GRADIENT);
@@ -4153,11 +4154,12 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                 super.onDraw(c);float h=getHeight(),w=getWidth(),center=h/2f,trackH=dp(7),radius=trackH/2f;
                 float left=dp(1),right=w-dp(1);
                 p.setStyle(android.graphics.Paint.Style.FILL);
-                p.setColor(blendColors(examPalette.accent,examPalette.surface,.78f));
+                p.setColor(blendColors(examPalette.accent,examPalette.surface,.72f));
                 c.drawRoundRect(left,center-trackH/2f,right,center+trackH/2f,radius,radius,p);
                 float fill=Math.max(dp(3),Math.min(right-left,(right-left)*progressValue[0]));
+                // Restore the vivid purple-to-gold progress treatment from the earlier design.
                 p.setShader(new android.graphics.LinearGradient(left,center,left+fill,center,
-                        new int[]{blendColors(examPalette.accent,examPalette.surface,.08f),blendColors(examPalette.accent,examPalette.soft,.28f)},
+                        new int[]{0xFF8068B4,0xFFB88BCF,0xFFD8B45E},
                         null,android.graphics.Shader.TileMode.CLAMP));
                 c.drawRoundRect(left,center-trackH/2f,left+fill,center+trackH/2f,radius,radius,p);p.setShader(null);
                 float knobX=Math.max(left,Math.min(right,left+fill)),knobR=dp(9);
