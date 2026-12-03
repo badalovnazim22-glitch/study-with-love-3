@@ -650,7 +650,7 @@ public class MainActivity extends Activity {
     
     private void applyWelcomeTheme(String theme) {
         ThemePalette palette=ThemePalette.resolveTheme(this,prefs,theme);
-        BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;ON_ACCENT=palette.onAccent;SUCCESS=palette.success;ERROR=palette.error;ON_ACCENT=palette.onAccent;SUCCESS=palette.success;ERROR=palette.error;
+        BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;ON_ACCENT=palette.onAccent;SUCCESS=palette.success;ERROR=palette.error;
         getTheme().applyStyle(ThemePalette.accentStyleForColor(PINK),true);
         if(getWindow()!=null){getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);}
     }
@@ -3235,7 +3235,7 @@ public class MainActivity extends Activity {
         TextView back=text("‹",25,PINK,true);
         back.setGravity(Gravity.CENTER);
         back.setContentDescription("Назад");
-        back.setBackground(shape(themeSurfaceColor(PALE),13,0));
+        back.setBackground(new android.graphics.drawable.InsetDrawable(shape(themeSurfaceColor(PALE),11,0),dp(8)));
         back.setOnClickListener(v->action.run());
         back.setMinimumWidth(dp(48));back.setMinimumHeight(dp(48));
         return back;
