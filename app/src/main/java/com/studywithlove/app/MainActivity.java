@@ -1998,6 +1998,14 @@ public class MainActivity extends Activity {
             resumeButton.setTextSize(14);
             resumeButton.setMaxLines(1);
             resumeButton.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            resumeButton.setBackgroundColor(Color.TRANSPARENT);
+            if (Build.VERSION.SDK_INT >= 21) {
+                resumeButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.TRANSPARENT));
+                resumeButton.setStateListAnimator(null);
+            }
+            resumeButton.setElevation(0);
+            resumeButton.setTextColor(DARK);
+            resumeButton.setMinHeight(dp(38));
             resumeButton.setOnClickListener(v->{
                 if(chapters.containsKey(chapterToResume)&&chapters.get(chapterToResume).contains(topicToResume)){
                     selectedChapter=chapterToResume;
@@ -2152,16 +2160,16 @@ public class MainActivity extends Activity {
         LinearLayout reminder = card();
         reminder.setOrientation(LinearLayout.HORIZONTAL);
         reminder.setGravity(Gravity.CENTER_VERTICAL);
-        reminder.setPadding(dp(8), dp(2), dp(7), dp(2));
-        reminder.setBackground(homePanel(PINK, 15, isDarkAppearance() ? 0.12f : 0.065f));
+        reminder.setPadding(dp(12), dp(8), dp(12), dp(8));
+        reminder.setBackground(homePanel(PINK, 17, isDarkAppearance() ? 0.12f : 0.065f));
         LinearLayout reminderWords = new LinearLayout(this);
         reminderWords.setOrientation(LinearLayout.VERTICAL);
-        addText(reminderWords, "НАПОМИНАНИЯ", 8, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true);
-        addText(reminderWords, reminderSummary(), 9, DARK, false);
+        addText(reminderWords, "НАПОМИНАНИЯ", 10, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true);
+        addText(reminderWords, reminderSummary(), 12, DARK, false);
         reminder.addView(reminderWords, new LinearLayout.LayoutParams(0, -2, 1f));
-        reminder.addView(text("›", 19, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true), lp(20, 24, 2, 0, 0, 0));
+        reminder.addView(text("›", 22, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true), lp(24, 28, 2, 0, 0, 0));
         reminder.setOnClickListener(v -> showReminderSettings());
-        root.addView(reminder, lp(-1, 30, 0, 2, 0, 1));reminder.setTag("home_reminders");
+        root.addView(reminder, lp(-1, 56, 0, 2, 0, 1));reminder.setTag("home_reminders");
 
         TextView made = text("Сделано с любовью ♡", 11, DARK, false);
         made.setGravity(Gravity.CENTER);
