@@ -4206,7 +4206,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                     ThemePalette cardPalette=ThemePalette.resolve(MainActivity.this,prefs);
                     GradientDrawable mainCardBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{blendColors(cardPalette.surface,cardPalette.accent,cardPalette.dark?0.18f:0.10f),blendColors(cardPalette.surface,cardPalette.soft,cardPalette.dark?0.12f:0.32f)});
                     mainCardBg.setCornerRadius(dp(22));mainCardBg.setStroke(dp(1),blendColors(cardPalette.border,cardPalette.accent,0.24f));item.setBackground(mainCardBg);
-                }else{item.setBackground(shape(blendColors(BG,cardBackgroundColor(),0.12f),22,0));}
+                }else{item.setBackground(shape(blendColors(BG,themeSurfaceColor(0xFFF0ECFA),0.18f),22,0));}
                 LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
                 LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);
                 addText(words,isMain?"★ ГЛАВНАЯ ЦЕЛЬ":"ТВОЯ ЦЕЛЬ",10,isMain?PINK:MUTED,true);
