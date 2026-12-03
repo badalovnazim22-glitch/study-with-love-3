@@ -1808,8 +1808,10 @@ public class MainActivity extends Activity {
     private void enlargeSettingsText(View view) {
         if(view instanceof TextView){
             TextView label=(TextView)view;
-            float size=label.getTextSize()/getResources().getDisplayMetrics().scaledDensity;
-            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP,Math.min(38f,Math.max(8f,size+1.5f)));
+            float density=getResources().getDisplayMetrics().density;
+            float scale=effectiveTextScale();
+            float size=label.getTextSize()/Math.max(0.1f,density*scale);
+            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,Math.min(38f,Math.max(8f,size+1.5f))*density*scale);
         }
         if(view instanceof android.view.ViewGroup){
             android.view.ViewGroup group=(android.view.ViewGroup)view;
@@ -6093,7 +6095,7 @@ public class MainActivity extends Activity {
         else if(isThemeTextColor(color))color=DARK;
         else if(isThemeMutedColor(color))color=MUTED;
         if(color==PINK||color==MUTED)color=accessibleTextColor(color,BG,4.5);
-        value=profileDecorations(translate(value)); TextView t = new TextView(this); t.setText(value); float scale=prefs==null?1f:prefs.getFloat("app_text_scale",1f); t.setTextSize(Math.max(8, Math.round(size*scale))); t.setTextColor(color); t.setTypeface(Typeface.create(selectedFontFamily(),bold?Typeface.BOLD:Typeface.NORMAL)); t.setGravity(Gravity.CENTER_VERTICAL); t.setIncludeFontPadding(false); return t; }
+        value=profileDecorations(translate(value)); TextView t = new TextView(this); t.setText(value); float scale=effectiveTextScale(); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,Math.max(8f,size*scale)*getResources().getDisplayMetrics().density); t.setTextColor(color); t.setTypeface(Typeface.create(selectedFontFamily(),bold?Typeface.BOLD:Typeface.NORMAL)); t.setGravity(Gravity.CENTER_VERTICAL); t.setIncludeFontPadding(false); return t; }
     private void applyPressFeedback(View view) {
         if(prefs!=null&&prefs.getBoolean("reduce_motion",false))return;
         view.setOnTouchListener((v,event)->{
@@ -6140,13 +6142,14 @@ public class MainActivity extends Activity {
         CelebrationView(android.content.Context c){super(c);java.util.Random r=new java.util.Random();for(int i=0;i<x.length;i++){x[i]=r.nextFloat();y[i]=-.12f-r.nextFloat()*.7f;speed[i]=.55f+r.nextFloat()*.9f;size[i]=dp(3+r.nextInt(4));rotation[i]=r.nextFloat()*360f;}}
         @Override protected void onDraw(android.graphics.Canvas canvas){super.onDraw(canvas);float w=getWidth(),h=getHeight();for(int i=0;i<x.length;i++){float yy=(y[i]+progress*speed[i]*1.5f)*h;if(yy<0||yy>h)continue;canvas.save();canvas.rotate(rotation[i]+progress*360f,x[i]*w,yy);paint.setColor(colors[i%colors.length]);paint.setStyle(android.graphics.Paint.Style.FILL);canvas.drawOval(x[i]*w-size[i],yy-size[i]*1.5f,x[i]*w+size[i],yy+size[i]*1.5f,paint);canvas.restore();}}
     }
-    private TextView textFixed(String value,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(profileDecorations(translate(value)));t.setTextSize(size);if(isThemeAccentColor(color))color=PINK;else if(isThemeTextColor(color))color=DARK;else if(isThemeMutedColor(color))color=MUTED;t.setTextColor(color);t.setTypeface(Typeface.create(selectedFontFamily(),bold?Typeface.BOLD:Typeface.NORMAL));t.setGravity(Gravity.CENTER_VERTICAL);return t;}
+    private TextView textFixed(String value,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(profileDecorations(translate(value)));t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size*effectiveTextScale()*getResources().getDisplayMetrics().density);if(isThemeAccentColor(color))color=PINK;else if(isThemeTextColor(color))color=DARK;else if(isThemeMutedColor(color))color=MUTED;t.setTextColor(color);t.setTypeface(Typeface.create(selectedFontFamily(),bold?Typeface.BOLD:Typeface.NORMAL));t.setGravity(Gravity.CENTER_VERTICAL);return t;}
     private Button button(String label, boolean primary) {
         label=profileDecorations(translate(label));
         Button b = new Button(this);
-        float scale=prefs==null?1f:prefs.getFloat("app_text_scale",1f);
+        float scale=effectiveTextScale();
+        float density=getResources().getDisplayMetrics().density;
         b.setText(label);
-        b.setTextSize(13.5f*scale);
+        b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,13.5f*scale*density);
         b.setTypeface(Typeface.create(selectedFontFamily(), Typeface.BOLD));
         b.setAllCaps(false);
         b.setLetterSpacing(0.005f);
@@ -6159,11 +6162,11 @@ public class MainActivity extends Activity {
         b.setMaxLines(2);
         b.setEllipsize(android.text.TextUtils.TruncateAt.END);
         if (Build.VERSION.SDK_INT >= 26) {
-            float minSize = Math.max(10f, 10.5f*scale);
-            float maxSize = Math.max(minSize, 14f*scale);
+            float minSize = Math.max(10f, 10.5f*scale)*density;
+            float maxSize = Math.max(minSize, 14f*scale*density);
             b.setAutoSizeTextTypeUniformWithConfiguration(
                     Math.round(minSize), Math.round(maxSize), 1,
-                    android.util.TypedValue.COMPLEX_UNIT_SP);
+                    android.util.TypedValue.COMPLEX_UNIT_PX);
         }
         int accent=PINK;
         int accentDeep=adjustColor(accent,0.78f);
@@ -6986,10 +6989,13 @@ public class MainActivity extends Activity {
         if(border)stroke=palette.border;
         GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));if(stroke!=0)d.setStroke(dp(1),stroke);return d;
     }
-    private float accessibilityLayoutScale(){
+    private float effectiveTextScale(){
         float systemScale=getResources().getDisplayMetrics().scaledDensity/Math.max(0.1f,getResources().getDisplayMetrics().density);
         float appScale=prefs==null?1f:prefs.getFloat("app_text_scale",1f);
-        return Math.max(1f,Math.min(1.6f,systemScale*appScale));
+        return Math.max(0.75f,Math.min(2f,appScale+systemScale-1f));
+    }
+    private float accessibilityLayoutScale(){
+        return Math.max(1f,Math.min(1.8f,effectiveTextScale()));
     }
     private LinearLayout.LayoutParams lp(int w, int h, int l, int t, int r, int b) {
         int resolvedHeight=h<0?h:dp(h>=32?Math.round(h*accessibilityLayoutScale()):h);
