@@ -1484,7 +1484,7 @@ public class MainActivity extends Activity {
         }
         row.setClickable(true);
         row.setFocusable(true);
-        row.addView(toggle,lp(58,42,dp(8),0,0,0));
+        row.addView(toggle,lp(58,42,8,0,0,0));
         host.addView(row,lp(-1,50,0,0,0,0));
         toggle.setOnCheckedChangeListener((button,checked)->{
             prefs.edit().putBoolean(key,checked).apply();
@@ -1912,8 +1912,10 @@ public class MainActivity extends Activity {
         int dailyGoal = prefs.getInt("daily_goal_minutes", 15);
         int dailyDone = studyMinutesForDate(todayKey());
         int remaining = Math.max(0, dailyGoal - dailyDone);
-        String homeSubtitle = returningAfterGap ? "Рада тебя видеть. Давай начнём с малого. · До цели " + remaining + " мин."
-                : (currentStreak() > 0 ? "🔥 Серия: " + currentStreak() + " " + dayWord(currentStreak()) : "Начни новую серию сегодня") + " · Осталось " + remaining + " мин. до цели дня";
+        String goalStatus = remaining == 0 ? "Цель дня выполнена ✓" : "Осталось " + remaining + " мин. до цели дня";
+        String homeSubtitle = returningAfterGap
+                ? "Рада тебя видеть. Давай начнём с малого. · " + goalStatus
+                : (currentStreak() > 0 ? "🔥 Серия: " + currentStreak() + " " + dayWord(currentStreak()) : "Начни новую серию сегодня") + " · " + goalStatus;
         base(greetingTitle, homeSubtitle);
 
         int totalTopics = 0, completedTopics = 0;
@@ -1989,7 +1991,22 @@ public class MainActivity extends Activity {
         }
         continueCard.addView(overallBar, lp(-1, 10, 0, 3, 0, 8));
         TextView completedLabel=text(completedTopics + " из " + totalTopics + " тем завершено",12,MUTED,false);
-        continueCard.addView(completedLabel,lp(-1,-2,0,0,0,0));
+        continueCard.addView(completedLabel,lp(-1,-2,0,0,0,8));
+        if(hasResumeTopic){
+            Button resumeButton=button("▶  Продолжить · "+topicToResume,true);
+            resumeButton.setAllCaps(false);
+            resumeButton.setTextSize(14);
+            resumeButton.setMaxLines(1);
+            resumeButton.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            resumeButton.setOnClickListener(v->{
+                if(chapters.containsKey(chapterToResume)&&chapters.get(chapterToResume).contains(topicToResume)){
+                    selectedChapter=chapterToResume;
+                    selectedTopic=topicToResume;
+                    showTopic(topicToResume);
+                }else showChapters();
+            });
+            continueCard.addView(resumeButton,lp(-1,46,0,0,0,0));
+        }
         root.addView(continueCard, lp(-1, -2, 0, 1, 0, 6));
 
         addDailyMoodCard(root);
@@ -2144,7 +2161,7 @@ public class MainActivity extends Activity {
         reminder.addView(reminderWords, new LinearLayout.LayoutParams(0, -2, 1f));
         reminder.addView(text("›", 19, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true), lp(20, 24, 2, 0, 0, 0));
         reminder.setOnClickListener(v -> showReminderSettings());
-        root.addView(reminder, lp(-1, dp(30), 0, 2, 0, 1));reminder.setTag("home_reminders");
+        root.addView(reminder, lp(-1, 30, 0, 2, 0, 1));reminder.setTag("home_reminders");
 
         TextView made = text("Сделано с любовью ♡", 11, DARK, false);
         made.setGravity(Gravity.CENTER);
@@ -2310,7 +2327,7 @@ public class MainActivity extends Activity {
                 android.widget.Switch toggle=new android.widget.Switch(this);toggle.setShowText(false);toggle.setChecked(visibility.get(key));
                 if(Build.VERSION.SDK_INT>=21){toggle.setThumbTintList(new android.content.res.ColorStateList(new int[][]{new int[]{android.R.attr.state_checked},new int[]{}},new int[]{PINK,0xFFE3E3E8}));toggle.setTrackTintList(new android.content.res.ColorStateList(new int[][]{new int[]{android.R.attr.state_checked},new int[]{}},new int[]{0x66C97891,0x33777777}));}
                 toggle.setOnCheckedChangeListener((button,checked)->visibility.put(key,checked));
-                row.addView(toggle,lp(52,40,dp(4),0,dp(4),0));
+                row.addView(toggle,lp(52,40,4,0,4,0));
                 Button up=button("↑",false),down=button("↓",false);up.setEnabled(index>0);down.setEnabled(index<order.size()-1);
                 row.addView(up,lp(34,38,2,0,2,0));row.addView(down,lp(34,38,2,0,0,0));
                 up.setOnClickListener(v->{java.util.Collections.swap(order,index,index-1);render[0].run();});
@@ -2736,7 +2753,7 @@ public class MainActivity extends Activity {
         android.graphics.drawable.LayerDrawable recordLayers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{recordTrack,recordClip});
         recordLayers.setId(0,android.R.id.background);recordLayers.setId(1,android.R.id.progress);bar.setProgressDrawable(recordLayers);
         bar.setMinimumHeight(dp(4));bar.setIndeterminate(false);
-        record.addView(bar,lp(-1,4,0,dp(7),0,3));
+        record.addView(bar,lp(-1,4,0,7,0,3));
         addText(record,best==0?"До первой отметки: 50 очков":"До следующей отметки: "+(50-progress)+" очков  ·  цель "+next,10,MUTED,false);
         parent.addView(record,lp(-1,-2,0,0,0,12));
     }
@@ -3013,7 +3030,7 @@ public class MainActivity extends Activity {
             chart.getAxisLeft().setTextSize(8f);
             chart.getXAxis().setTextSize(8f);
             chart.getXAxis().setYOffset(1f);
-            chartCard.addView(chart,lp(-1,dp(82),0,0,0,0));
+            chartCard.addView(chart,lp(-1,82,0,0,0,0));
             parent.addView(chartCard,lp(-1,-2,0,0,0,10));
             loadQuizHistoryChart(chart,subject,selectedPeriod[0]);
         } catch (Throwable error) {
@@ -3076,7 +3093,7 @@ public class MainActivity extends Activity {
         stage.addView(animation,new FrameLayout.LayoutParams(dp(92),dp(92),Gravity.CENTER));
         KonfettiView confetti=new KonfettiView(this);
         stage.addView(confetti,new FrameLayout.LayoutParams(-1,dp(110)));
-        parent.addView(stage,lp(-1,dp(104),0,2,0,5));
+        parent.addView(stage,lp(-1,104,0,2,0,5));
         animation.playAnimation();
         stage.post(() -> {
             if(!isFinishing()&&!isDestroyed()&&!prefs.getBoolean("reduce_motion",false)
@@ -3799,7 +3816,7 @@ public class MainActivity extends Activity {
         detailedStatsAction.setPadding(dp(4),dp(8),dp(4),dp(8));
         detailedStatsAction.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         detailedStatsAction.setOnClickListener(v->showDetailedStats());
-        root.addView(detailedStatsAction,lp(-1,dp(42),0,0,0,12));
+        root.addView(detailedStatsAction,lp(-1,42,0,0,0,12));
 
         for (String chapter : chapters.keySet()) {
             List<String> topics = new ArrayList<>();
@@ -3846,15 +3863,15 @@ public class MainActivity extends Activity {
         timerRing=new TimerRingView(this,bg,track,PINK);
         dial.addView(timerRing,new FrameLayout.LayoutParams(-1,-1));
         LinearLayout center=new LinearLayout(this);center.setOrientation(LinearLayout.VERTICAL);center.setGravity(Gravity.CENTER);
-        TextView phase=text(timerIsBreak?"ПЕРЕРЫВ":"ВРЕМЯ ФОКУСА",11,muted,true);phase.setLetterSpacing(0.16f);phase.setGravity(Gravity.CENTER);center.addView(phase,lp(-1,-2,0,0,0,dp(10)));
-        timerDisplay=text(formatTimer(timerRemainingMs),56,fg,true);timerDisplay.setGravity(Gravity.CENTER);timerDisplay.setIncludeFontPadding(false);timerDisplay.setTypeface(android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD));center.addView(timerDisplay,lp(-1,-2,0,0,0,dp(8)));
+        TextView phase=text(timerIsBreak?"ПЕРЕРЫВ":"ВРЕМЯ ФОКУСА",11,muted,true);phase.setLetterSpacing(0.16f);phase.setGravity(Gravity.CENTER);center.addView(phase,lp(-1,-2,0,0,0,10));
+        timerDisplay=text(formatTimer(timerRemainingMs),56,fg,true);timerDisplay.setGravity(Gravity.CENTER);timerDisplay.setIncludeFontPadding(false);timerDisplay.setTypeface(android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD));center.addView(timerDisplay,lp(-1,-2,0,0,0,8));
         TextView hint=text(timerRunning?"Ты в потоке":"Нажми, чтобы начать",13,muted,false);hint.setGravity(Gravity.CENTER);center.addView(hint,lp(-1,-2,0,0,0,0));
         dial.addView(center,new FrameLayout.LayoutParams(-1,-1));screen.addView(dial,new LinearLayout.LayoutParams(diameter,diameter));
-        timerStatus=text(timerIsBreak?"Отдых тоже часть успеха":"Один шаг за раз",14,muted,false);timerStatus.setGravity(Gravity.CENTER);timerStatus.setPadding(dp(12),dp(16),dp(12),dp(12));screen.addView(timerStatus,lp(-1,-2,0,0,0,dp(4)));
-        TextView presetsTitle=text("ДЛИТЕЛЬНОСТЬ ФОКУСА",11,muted,true);presetsTitle.setGravity(Gravity.CENTER);screen.addView(presetsTitle,lp(-1,-2,0,dp(3),0,dp(3)));
+        timerStatus=text(timerIsBreak?"Отдых тоже часть успеха":"Один шаг за раз",14,muted,false);timerStatus.setGravity(Gravity.CENTER);timerStatus.setPadding(dp(12),dp(16),dp(12),dp(12));screen.addView(timerStatus,lp(-1,-2,0,0,0,4));
+        TextView presetsTitle=text("ДЛИТЕЛЬНОСТЬ ФОКУСА",11,muted,true);presetsTitle.setGravity(Gravity.CENTER);screen.addView(presetsTitle,lp(-1,-2,0,3,0,3));
         LinearLayout focusPresets=new LinearLayout(this);focusPresets.setGravity(Gravity.CENTER);focusPresets.setOrientation(LinearLayout.HORIZONTAL);
         for(int minutes:new int[]{15,25,30,45,60}){Button chip=button(minutes+"м",selectedStudyMinutes==minutes);chip.setTextSize(12);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(38),1f);cp.setMargins(dp(2),0,dp(2),0);focusPresets.addView(chip,cp);chip.setOnClickListener(v->{if(timerRunning)return;selectedStudyMinutes=minutes;prefs.edit().putInt("selected_study_minutes",minutes).apply();if(!timerIsBreak)timerRemainingMs=minutes*60000L;showPomodoro();});}
-        screen.addView(focusPresets,lp(-1,dp(40),0,0,0,dp(3)));
+        screen.addView(focusPresets,lp(-1,40,0,0,0,3));
         boolean standardDuration=selectedStudyMinutes==15||selectedStudyMinutes==25||selectedStudyMinutes==30||selectedStudyMinutes==45||selectedStudyMinutes==60;
         Button customDuration=button((standardDuration?"◷  ":"✓  ")+"Своя длительность · "+selectedStudyMinutes+" мин",!standardDuration);
         customDuration.setTextSize(12);
@@ -3872,18 +3889,18 @@ public class MainActivity extends Activity {
                 showPomodoro();
             },initialHour,initialMinute,true).show();
         });
-        screen.addView(customDuration,lp(-1,dp(40),0,0,0,dp(5)));
-        TextView breakTitle=text("КОРОТКИЙ И ДЛИННЫЙ ПЕРЕРЫВ",11,muted,true);breakTitle.setGravity(Gravity.CENTER);screen.addView(breakTitle,lp(-1,-2,0,dp(3),0,dp(3)));
+        screen.addView(customDuration,lp(-1,40,0,0,0,5));
+        TextView breakTitle=text("КОРОТКИЙ И ДЛИННЫЙ ПЕРЕРЫВ",11,muted,true);breakTitle.setGravity(Gravity.CENTER);screen.addView(breakTitle,lp(-1,-2,0,3,0,3));
         LinearLayout breakPresets=new LinearLayout(this);breakPresets.setGravity(Gravity.CENTER);breakPresets.setOrientation(LinearLayout.HORIZONTAL);
         for(int minutes:new int[]{3,5,10}){Button chip=button("Короткий "+minutes,selectedBreakMinutes==minutes);chip.setTextSize(12);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(40),1f);cp.setMargins(dp(2),0,dp(2),0);breakPresets.addView(chip,cp);chip.setOnClickListener(v->{if(timerRunning)return;selectedBreakMinutes=minutes;prefs.edit().putInt("selected_break_minutes",minutes).apply();showPomodoro();});}
-        screen.addView(breakPresets,lp(-1,dp(40),0,0,0,dp(2)));
+        screen.addView(breakPresets,lp(-1,40,0,0,0,2));
         LinearLayout longBreakPresets=new LinearLayout(this);longBreakPresets.setGravity(Gravity.CENTER);longBreakPresets.setOrientation(LinearLayout.HORIZONTAL);
         int longBreak=Math.max(15,prefs.getInt("pomodoro_long_break_minutes",15));
         for(int minutes:new int[]{15,20,30}){Button chip=button("Длинный "+minutes,longBreak==minutes);chip.setTextSize(11);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(38),1f);cp.setMargins(dp(2),0,dp(2),0);longBreakPresets.addView(chip,cp);chip.setOnClickListener(v->{if(timerRunning)return;prefs.edit().putInt("pomodoro_long_break_minutes",minutes).apply();showPomodoro();});}
-        screen.addView(longBreakPresets,lp(-1,dp(40),0,0,0,dp(7)));
+        screen.addView(longBreakPresets,lp(-1,40,0,0,0,7));
         int todaySessions=prefs.getInt("pomodoro_completed_sessions_"+todayKey(),0),weekSessions=0;Calendar weekCursor=Calendar.getInstance(AppTime.zone());SimpleDateFormat weekFmt=new SimpleDateFormat("yyyy-MM-dd",Locale.US);weekFmt.setTimeZone(AppTime.zone());for(int day=0;day<7;day++){weekSessions+=prefs.getInt("pomodoro_completed_sessions_"+weekFmt.format(weekCursor.getTime()),0);weekCursor.add(Calendar.DAY_OF_YEAR,-1);}
         int pauseCount=prefs.getInt("pomodoro_pause_count_"+todayKey(),0);long pauseTotal=prefs.getLong("pomodoro_pause_total_ms_"+todayKey(),0L);String averagePause=pauseCount==0?"—":String.format(Locale.getDefault(),"%.1f мин",(pauseTotal/60000.0)/pauseCount);
-        TextView stats=text("Сегодня: "+todaySessions+" полных сессий   ·   7 дней: "+weekSessions+"\nСреднее время до паузы сегодня: "+averagePause,11,muted,false);stats.setGravity(Gravity.CENTER);stats.setPadding(dp(4),dp(5),dp(4),dp(5));screen.addView(stats,lp(-1,-2,0,0,0,dp(3)));
+        TextView stats=text("Сегодня: "+todaySessions+" полных сессий   ·   7 дней: "+weekSessions+"\nСреднее время до паузы сегодня: "+averagePause,11,muted,false);stats.setGravity(Gravity.CENTER);stats.setPadding(dp(4),dp(5),dp(4),dp(5));screen.addView(stats,lp(-1,-2,0,0,0,3));
         LinearLayout controls=new LinearLayout(this);controls.setGravity(Gravity.CENTER);controls.setOrientation(LinearLayout.HORIZONTAL);
         timerStartButton=button(timerRunning?"Продолжается":"Начать фокус",true);timerStartButton.setEnabled(!timerRunning);timerStartButton.setTextSize(14);
         timerStartButton.setOnClickListener(v->{startTimer();});
@@ -3901,9 +3918,9 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams main=new LinearLayout.LayoutParams(0,dp(44),1.35f);main.setMargins(dp(2),0,dp(2),0);controls.addView(timerStartButton,main);
         LinearLayout.LayoutParams side=new LinearLayout.LayoutParams(0,dp(44),0.72f);side.setMargins(dp(2),0,dp(2),0);controls.addView(timerPauseButton,side);controls.addView(reset,side);
         timerStartButton.setTextSize(12);timerPauseButton.setTextSize(12);reset.setTextSize(12);
-        screen.addView(controls,lp(-1,dp(48),0,dp(6),0,0));
+        screen.addView(controls,lp(-1,48,0,6,0,0));
         timerDisplay.setOnLongClickListener(v->{if(timerRunning)return true;new TimePickerDialog(dialogContext(),(picker,hour,minute)->{selectedStudyMinutes=Math.max(1,Math.min(600,hour*60+minute));prefs.edit().putInt("selected_study_minutes",selectedStudyMinutes).apply();if(!timerIsBreak)timerRemainingMs=selectedStudyMinutes*60000L;showPomodoro();},selectedStudyMinutes/60,selectedStudyMinutes%60,true).show();return true;});
-        root.addView(screen,lp(-1,-2,0,dp(6),0,dp(10)));
+        root.addView(screen,lp(-1,-2,0,6,0,10));
         updateTimerRingProgress(timerRemainingMs);
         if(timerRunning){updateTimerDisplay();timerStartButton.setEnabled(false);timerPauseButton.setEnabled(true);if(timerTick==null){timerTick=new Runnable(){public void run(){updateTimerDisplay();long left=FocusTimerController.remainingUntil(timerEndElapsed);if(left<=0)finishTimerPhase();else timerHandler.postDelayed(this,250);}};timerHandler.post(timerTick);}}
     }
@@ -4038,7 +4055,7 @@ public class MainActivity extends Activity {
         formatToggle.setOnClickListener(v->{formatWeeks[0]=!formatWeeks[0];prefs.edit().putBoolean("exam_countdown_weeks",formatWeeks[0]).apply();if(render[0]!=null)render[0].run();});
         hero.addView(formatToggle,lp(-2,30,0,8,0,0));
         android.widget.ProgressBar prepProgress=new android.widget.ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);prepProgress.setMax(100);prepProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));prepProgress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(themeSurfaceColor(0xFFEADDE2)));
-        TextView prepLabel=text("Подготовка начнётся после добавления цели",11,MUTED,false);hero.addView(prepLabel,lp(-1,20,0,8,0,1));hero.addView(prepProgress,lp(-1,dp(5),0,0,0,0));
+        TextView prepLabel=text("Подготовка начнётся после добавления цели",11,MUTED,false);hero.addView(prepLabel,lp(-1,20,0,8,0,1));hero.addView(prepProgress,lp(-1,5,0,0,0,0));
         render[0]=()->{
             goals.removeAllViews();
             Set<String> ids=new TreeSet<>(prefs.getStringSet("exam_goal_ids",new TreeSet<String>()));
@@ -5243,7 +5260,7 @@ public class MainActivity extends Activity {
             testTrendChart.getAxisLeft().setGridLineWidth(0.7f);
             testTrendChart.getAxisRight().setEnabled(false);
             testTrendChart.animateY(350);
-            testStats.addView(testTrendChart,lp(-1,dp(112),0,3,0,5));
+            testStats.addView(testTrendChart,lp(-1,112,0,3,0,5));
         }
         List<Map.Entry<String,int[]>> rankedTopics=new ArrayList<>(topicTotals.entrySet());
         java.util.Collections.sort(rankedTopics,(left,right)->{
@@ -5402,7 +5419,7 @@ public class MainActivity extends Activity {
             control.setIncludeFontPadding(false);
             control.setBackground(shape(selected?themeAccent:blendColors(PALE,BG,isDarkAppearance()?0.20f:0.15f),18,selected?themeAccent:outline));
             control.setContentDescription(active?"Пауза":"Воспроизвести");
-            row.addView(control,lp(34,34,dp(8),0,0,0));
+            row.addView(control,lp(34,34,8,0,0,0));
             row.setContentDescription(n+". "+descriptions[i]+(active?", играет сейчас":", нажми для воспроизведения"));
             row.setOnClickListener(v->{
                 boolean same=prefs.getString("study_atmosphere",names[0]).equals(n);
@@ -5767,7 +5784,7 @@ public class MainActivity extends Activity {
         dailyCard.addView(quickTitle,lp(-1,-2,0,0,0,6));
         dailyCard.addView(presets,lp(-1,38,0,0,0,2));
         root.addView(dailyCard,lp(-1,-2,0,0,0,15));
-        root.addView(hintRow,lp(-1,-2,dp(3),0,0,18));
+        root.addView(hintRow,lp(-1,-2,3,0,0,18));
 
         Runnable updateReminderControls=()->{
             boolean active=dailySwitch.isChecked();
