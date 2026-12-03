@@ -4071,18 +4071,18 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
     }
 
     private void showExam() {
-        currentScreen="exam";base("Мой экзамен ✨","Выбери главную цель и следи за оставшимися днями");
+        currentScreen="exam";base("Мой экзамен ✨","");
         Set<String> savedIds=new TreeSet<>(prefs.getStringSet("exam_goal_ids",new TreeSet<String>()));
         if(savedIds.isEmpty()&&!prefs.getString("exam_title","").isEmpty()&&!prefs.getString("exam_date","").isEmpty()){
             String legacy="legacy_exam";savedIds.add(legacy);
             prefs.edit().putString("exam_goal_title_"+legacy,prefs.getString("exam_title","")).putString("exam_goal_date_"+legacy,prefs.getString("exam_date","")).putStringSet("exam_goal_ids",savedIds).apply();
         }
-        LinearLayout hero=card();hero.setBackground(shape(themeSurfaceColor(0xFFFFF0F4),24,blendColors(PINK,BG,0.55f)));hero.setPadding(dp(18),dp(16),dp(18),dp(16));
+        LinearLayout hero=card();hero.setBackground(shape(themeSurfaceColor(0xFFFFF0F4),24,0));hero.setPadding(dp(18),dp(16),dp(18),dp(16));
         addText(hero,"ГЛАВНЫЙ ЭКЗАМЕН",11,PINK,true);
         LinearLayout heroRow=new LinearLayout(this);heroRow.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout heroWords=new LinearLayout(this);heroWords.setOrientation(LinearLayout.VERTICAL);
         TextView heroName=text("Главная цель пока не выбрана",15,DARK,true);heroWords.addView(heroName);
-        TextView heroDate=text("Выбери её в списке ниже",12,MUTED,false);heroWords.addView(heroDate);
+        TextView heroDate=text("",12,MUTED,false);heroWords.addView(heroDate);
         heroRow.addView(heroWords,new LinearLayout.LayoutParams(0,-2,1f));
         LinearLayout countdown=new LinearLayout(this);countdown.setOrientation(LinearLayout.VERTICAL);countdown.setGravity(Gravity.CENTER);
         TextView heroDays=text("—",38,PINK,true);heroDays.setGravity(Gravity.CENTER);
@@ -4094,9 +4094,9 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         root.addView(newGoal,lp(-1,48,0,0,0,12));
         Button topicsButton=button("📚  Темы для экзамена   ›",false);
         topicsButton.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
-        topicsButton.setBackground(shape(0x00FFFFFF,16,blendColors(PINK,BG,0.55f)));
+        topicsButton.setBackground(shape(themeSurfaceColor(0xFFFFFFFF),16,0));
         topicsButton.setOnClickListener(v->showExamTopics());
-        root.addView(topicsButton,lp(-1,50,0,0,0,12));
+        root.addView(topicsButton,lp(-1,50,0,0,0,6));
         LinearLayout goals=new LinearLayout(this);goals.setOrientation(LinearLayout.VERTICAL);root.addView(goals,lp(-1,-2,0,0,0,0));
         final Runnable[] render={null};
         final boolean[] formatWeeks={prefs.getBoolean("exam_countdown_weeks",false)};
@@ -4104,7 +4104,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         formatToggle.setPadding(dp(8),dp(5),dp(8),dp(5));formatToggle.setBackground(shape(themeSurfaceColor(0x00FFFFFF),12,blendColors(PINK,BG,0.55f)));
         formatToggle.setOnClickListener(v->{formatWeeks[0]=!formatWeeks[0];prefs.edit().putBoolean("exam_countdown_weeks",formatWeeks[0]).apply();if(render[0]!=null)render[0].run();});
         hero.addView(formatToggle,lp(-2,30,0,8,0,0));
-        android.widget.ProgressBar prepProgress=new android.widget.ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);prepProgress.setMax(100);prepProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));prepProgress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(themeSurfaceColor(0xFFEADDE2)));
+        android.widget.ProgressBar prepProgress=new android.widget.ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);prepProgress.setMax(100);android.graphics.drawable.GradientDrawable progressTrack=new android.graphics.drawable.GradientDrawable();progressTrack.setColor(themeSurfaceColor(0xFFEADDE2));progressTrack.setCornerRadius(dp(8));android.graphics.drawable.GradientDrawable progressFill=new android.graphics.drawable.GradientDrawable();progressFill.setColor(PINK);progressFill.setCornerRadius(dp(8));android.graphics.drawable.ClipDrawable progressClip=new android.graphics.drawable.ClipDrawable(progressFill,Gravity.START,android.graphics.drawable.ClipDrawable.HORIZONTAL);android.graphics.drawable.LayerDrawable progressLayers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{progressTrack,progressClip});progressLayers.setId(0,android.R.id.background);progressLayers.setId(1,android.R.id.progress);prepProgress.setProgressDrawable(progressLayers);
         TextView prepLabel=text("Подготовка начнётся после добавления цели",11,MUTED,false);hero.addView(prepLabel,lp(-1,20,0,8,0,1));hero.addView(prepProgress,lp(-1,5,0,0,0,0));
         render[0]=()->{
             goals.removeAllViews();
@@ -4125,7 +4125,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                 long total=0,elapsed=0;try{java.text.SimpleDateFormat df=new java.text.SimpleDateFormat("yyyy-MM-dd",Locale.US);df.setTimeZone(AppTime.zone());java.util.Date created=df.parse(prefs.getString("exam_goal_created_"+selectedMain,todayKey()));java.util.Date exam=df.parse(mainDate);java.util.Date today=df.parse(todayKey());if(created!=null&&exam!=null&&today!=null){total=Math.max(1,(exam.getTime()-created.getTime())/86400000L+1);elapsed=Math.max(0,Math.min(total,(today.getTime()-created.getTime())/86400000L+1));}}catch(Exception ignored){}
                 prepProgress.setProgress(total>0?(int)Math.min(100,elapsed*100/total):0);prepLabel.setText(total>0?"Прошло "+elapsed+" из "+total+" дней подготовки · "+(elapsed*100/total)+"%":"Прогресс подготовки появится после выбора даты");
                 prefs.edit().putString("exam_main_goal_id",selectedMain).apply();
-            }else{heroName.setText("Главная цель пока не выбрана");heroDate.setText("Добавь цель и отметь её главной");heroDays.setText("—");heroCaption.setText("ДНЕЙ");prepProgress.setProgress(0);prepLabel.setText("Добавь цель, чтобы отслеживать подготовку");formatToggle.setText(formatWeeks[0]?"Недели + дни  ·  Только дни":"Только дни  ·  Недели + дни");}
+            }else{heroName.setText("Главная цель пока не выбрана");heroDate.setText("");heroDays.setText("—");heroCaption.setText("ДНЕЙ");prepProgress.setProgress(0);prepLabel.setText("");formatToggle.setText(formatWeeks[0]?"Недели + дни  ·  Только дни":"Только дни  ·  Недели + дни");}
             newGoal.setVisibility(View.VISIBLE);
             if(order.isEmpty()){LinearLayout empty=card();empty.setBackgroundColor(android.graphics.Color.TRANSPARENT);empty.setGravity(Gravity.CENTER);addText(empty,"Пока нет целей",15,DARK,true);addText(empty,"Добавь первую дату экзамена или важную цель.",13,MUTED,false);goals.addView(empty,lp(-1,-2,0,0,0,10));}
             for(String id:order){
@@ -4138,27 +4138,23 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                 top.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
                 LinearLayout number=new LinearLayout(this);number.setOrientation(LinearLayout.VERTICAL);number.setGravity(Gravity.CENTER);number.setBackgroundColor(android.graphics.Color.TRANSPARENT);TextView big=text(remain<0?"—":String.valueOf(remain),30,PINK,true);big.setGravity(Gravity.CENTER);TextView unit=text(remain==0?"СЕГОДНЯ":"ДНЕЙ",9,MUTED,true);unit.setGravity(Gravity.CENTER);number.addView(big);number.addView(unit);top.addView(number,lp(82,78,8,0,0,0));item.addView(top);
                 LinearLayout actions=new LinearLayout(this);actions.setOrientation(LinearLayout.HORIZONTAL);
-                Button main=button(isMain?"★  Главная цель":"☆  Сделать главной",isMain);main.setGravity(Gravity.CENTER);main.setIncludeFontPadding(false);main.setPadding(dp(2),0,dp(2),0);Button edit=button("Изменить",false),delete=button("Удалить",false);
+                Button main=button(isMain?"★ Главная":"☆ Главной",isMain);main.setGravity(Gravity.CENTER);main.setIncludeFontPadding(false);main.setTextSize(10);main.setPadding(dp(2),0,dp(2),0);Button edit=button("Изменить",false),delete=button("Удалить",false);edit.setTextSize(10);delete.setTextSize(10);
                 main.setOnClickListener(v->{prefs.edit().putString("exam_main_goal_id",id).apply();render[0].run();});
                 edit.setOnClickListener(v->showExamGoalForm(id));
-                delete.setOnClickListener(v->{TextView sparkle=text("✦   ✧   ✦",25,PINK,true);sparkle.setGravity(Gravity.CENTER);item.addView(sparkle,0,lp(-1,34,0,0,0,0));sparkle.setAlpha(0f);sparkle.animate().alpha(1f).translationY(-dp(8)).setDuration(180).start();item.animate().alpha(0f).scaleX(.82f).scaleY(.82f).translationX(dp(28)).setDuration(300).withEndAction(()->{Set<String> updated=new TreeSet<>(prefs.getStringSet("exam_goal_ids",new TreeSet<String>()));updated.remove(id);SharedPreferences.Editor e=prefs.edit().remove("exam_goal_title_"+id).remove("exam_goal_date_"+id).remove("exam_goal_created_"+id).putStringSet("exam_goal_ids",updated);if(id.equals(prefs.getString("exam_main_goal_id","")))e.remove("exam_main_goal_id");e.apply();render[0].run();});});
-                LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(0,dp(48),1f);mp.setMargins(0,dp(8),dp(3),0);actions.addView(main,mp);
-                LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(0,dp(48),.75f);ep.setMargins(dp(3),dp(8),dp(3),0);actions.addView(edit,ep);
-                LinearLayout.LayoutParams dpv=new LinearLayout.LayoutParams(0,dp(48),.65f);dpv.setMargins(dp(3),dp(8),0,0);actions.addView(delete,dpv);
+                delete.setOnClickListener(v->new android.app.AlertDialog.Builder(dialogContext()).setTitle("Удалить цель?").setMessage("Цель «"+goalTitle+"» будет удалена. Это действие нельзя отменить.").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(dialog,which)->{Set<String> updated=new TreeSet<>(prefs.getStringSet("exam_goal_ids",new TreeSet<String>()));updated.remove(id);SharedPreferences.Editor e=prefs.edit().remove("exam_goal_title_"+id).remove("exam_goal_date_"+id).remove("exam_goal_created_"+id).putStringSet("exam_goal_ids",updated);if(id.equals(prefs.getString("exam_main_goal_id","")))e.remove("exam_main_goal_id");e.apply();render[0].run();}).show());
+                LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(0,dp(34),1f);mp.setMargins(0,dp(7),dp(3),0);actions.addView(main,mp);
+                LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(0,dp(34),.75f);ep.setMargins(dp(3),dp(7),dp(3),0);actions.addView(edit,ep);
+                LinearLayout.LayoutParams dpv=new LinearLayout.LayoutParams(0,dp(34),.65f);dpv.setMargins(dp(3),dp(7),0,0);actions.addView(delete,dpv);
                 item.addView(actions);goals.addView(item,lp(-1,-2,0,0,0,10));
             }
         };
         render[0].run();
     }
     private void showExamGoalForm(String editId) {
-        currentScreen="exam";
         boolean isEdit=editId!=null;
-        if(root==null)return;
-        for(int i=root.getChildCount()-1;i>=0;i--){View child=root.getChildAt(i);if("exam_goal_inline_form".equals(child.getTag()))root.removeViewAt(i);}
-        LinearLayout form=card();
-        form.setTag("exam_goal_inline_form");
-        form.setPadding(dp(16),dp(14),dp(16),dp(14));
-        form.setBackground(shape(0xFFFFF7F8,20,blendColors(PINK,BG,0.55f)));
+        LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(18),dp(16),dp(18),dp(14));
+        form.setBackground(shape(themeSurfaceColor(0xFFFFFFFF),22,0));
         addText(form,isEdit?"✎  ИЗМЕНИТЬ ЦЕЛЬ":"✨  НОВАЯ ЦЕЛЬ",12,PINK,true);
         EditText title=new EditText(this);title.setSingleLine(true);title.setTextSize(15);title.setTextColor(DARK);title.setHint("Например, экзамен по математике");title.setPadding(dp(13),dp(8),dp(13),dp(8));title.setBackground(shape(0xFFFFFFFF,14,0xFFEADDE2));
         if(isEdit)title.setText(prefs.getString("exam_goal_title_"+editId,""));
@@ -4167,16 +4163,18 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         EditText date=new EditText(this);date.setSingleLine(true);date.setFocusable(false);date.setClickable(true);date.setTextSize(14);date.setTextColor(DARK);date.setHint("Выбери дату");date.setPadding(dp(13),dp(8),dp(13),dp(8));date.setBackground(shape(0xFFFFFFFF,14,0xFFEADDE2));
         if(isEdit)date.setText(prefs.getString("exam_goal_date_"+editId,""));
         form.addView(date,lp(-1,48,0,6,0,10));
-        date.setOnClickListener(v->{Calendar now=Calendar.getInstance(AppTime.zone());Calendar min=(Calendar)now.clone();min.set(Calendar.HOUR_OF_DAY,0);min.set(Calendar.MINUTE,0);min.set(Calendar.SECOND,0);min.set(Calendar.MILLISECOND,0);android.app.DatePickerDialog dialog=new android.app.DatePickerDialog(dialogContext(),(p,y,m,d)->date.setText(String.format(Locale.US,"%04d-%02d-%02d",y,m+1,d)),now.get(Calendar.YEAR),now.get(Calendar.MONTH),now.get(Calendar.DAY_OF_MONTH));dialog.getDatePicker().setMinDate(min.getTimeInMillis());dialog.show();});
+        date.setOnClickListener(v->{Calendar now=Calendar.getInstance(AppTime.zone());Calendar min=(Calendar)now.clone();min.set(Calendar.HOUR_OF_DAY,0);min.set(Calendar.MINUTE,0);min.set(Calendar.SECOND,0);min.set(Calendar.MILLISECOND,0);android.app.DatePickerDialog picker=new android.app.DatePickerDialog(dialogContext(),(p,y,m,d)->date.setText(String.format(Locale.US,"%04d-%02d-%02d",y,m+1,d)),now.get(Calendar.YEAR),now.get(Calendar.MONTH),now.get(Calendar.DAY_OF_MONTH));picker.getDatePicker().setMinDate(min.getTimeInMillis());picker.show();});
         LinearLayout actions=new LinearLayout(this);actions.setOrientation(LinearLayout.HORIZONTAL);
         Button cancel=button("Отмена",false),save=button(isEdit?"Сохранить изменения":"＋  Добавить цель",true);
-        actions.addView(cancel,new LinearLayout.LayoutParams(0,dp(46),.72f));
-        LinearLayout.LayoutParams saveLp=new LinearLayout.LayoutParams(0,dp(46),1.28f);saveLp.setMargins(dp(6),0,0,0);actions.addView(save,saveLp);
-        form.addView(actions,lp(-1,46,0,3,0,0));
-        cancel.setOnClickListener(v->root.removeView(form));
-        save.setOnClickListener(v->{String n=title.getText().toString().trim(),d=date.getText().toString().trim();if(n.isEmpty()){title.setError("Введи название цели");return;}if(d.isEmpty()){showSavedBanner("Выбери дату","Укажи день экзамена ♡");return;}if(daysUntil(d)<0){showSavedBanner("Неверная дата","Выбери сегодняшнюю или будущую дату");return;}String id=isEdit?editId:String.valueOf(System.currentTimeMillis());Set<String> ids=new TreeSet<>(prefs.getStringSet("exam_goal_ids",new TreeSet<String>()));ids.add(id);SharedPreferences.Editor e=prefs.edit().putString("exam_goal_title_"+id,n).putString("exam_goal_date_"+id,d).putStringSet("exam_goal_ids",ids);if(!isEdit)e.putString("exam_goal_created_"+id,todayKey());if(prefs.getString("exam_main_goal_id","").isEmpty())e.putString("exam_main_goal_id",id);e.apply();StudyWidgetProvider.updateAll(this);showSavedBanner("Цель сохранена","Она появилась в твоём списке ♡");showExam();});
-        root.addView(form,Math.min(2,root.getChildCount()),lp(-1,-2,0,0,0,12));
-        form.setAlpha(0f);form.setTranslationY(-dp(8));form.animate().alpha(1f).translationY(0f).setDuration(190).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        actions.addView(cancel,new LinearLayout.LayoutParams(0,dp(44),.72f));
+        LinearLayout.LayoutParams saveLp=new LinearLayout.LayoutParams(0,dp(44),1.28f);saveLp.setMargins(dp(6),0,0,0);actions.addView(save,saveLp);
+        form.addView(actions,lp(-1,44,0,3,0,0));
+        android.app.Dialog dialog=new android.app.Dialog(dialogContext());dialog.setContentView(form);
+        android.view.Window window=dialog.getWindow();if(window!=null){window.setBackgroundDrawableResource(android.R.color.transparent);window.setLayout((int)(getResources().getDisplayMetrics().widthPixels-dp(36)), -2);window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);android.view.WindowManager.LayoutParams attrs=window.getAttributes();attrs.dimAmount=0.38f;window.setAttributes(attrs);}
+        cancel.setOnClickListener(v->dialog.dismiss());
+        save.setOnClickListener(v->{String n=title.getText().toString().trim(),d=date.getText().toString().trim();if(n.isEmpty()){title.setError("Введи название цели");return;}if(d.isEmpty()){showSavedBanner("Выбери дату","Укажи день экзамена ♡");return;}if(daysUntil(d)<0){showSavedBanner("Неверная дата","Выбери сегодняшнюю или будущую дату");return;}String id=isEdit?editId:String.valueOf(System.currentTimeMillis());Set<String> ids=new TreeSet<>(prefs.getStringSet("exam_goal_ids",new TreeSet<String>()));ids.add(id);SharedPreferences.Editor e=prefs.edit().putString("exam_goal_title_"+id,n).putString("exam_goal_date_"+id,d).putStringSet("exam_goal_ids",ids);if(!isEdit)e.putString("exam_goal_created_"+id,todayKey());if(prefs.getString("exam_main_goal_id","").isEmpty())e.putString("exam_main_goal_id",id);e.apply();StudyWidgetProvider.updateAll(this);dialog.dismiss();showSavedBanner("Цель сохранена","Она появилась в твоём списке ♡");showExam();});
+        dialog.show();if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);dialog.getWindow().setLayout((int)(getResources().getDisplayMetrics().widthPixels-dp(36)),-2);}
+        form.setAlpha(0f);form.setTranslationY(dp(10));form.animate().alpha(1f).translationY(0f).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
     }
     private void showExamTopics(){
         currentScreen="exam_topics";
