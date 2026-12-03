@@ -1026,7 +1026,7 @@ public class MainActivity extends Activity {
         if (view instanceof Button) {
             android.view.ViewGroup.LayoutParams params = view.getLayoutParams();
             int compactHeight = dp(48);
-            if (params != null && params.height > compactHeight) {
+            if (params != null && params.height > 0 && params.height < compactHeight) {
                 params.height = compactHeight;
                 view.setLayoutParams(params);
             }
@@ -3237,6 +3237,7 @@ public class MainActivity extends Activity {
         back.setContentDescription("Назад");
         back.setBackground(shape(themeSurfaceColor(PALE),13,0));
         back.setOnClickListener(v->action.run());
+        back.setMinimumWidth(dp(48));back.setMinimumHeight(dp(48));
         return back;
     }
 
@@ -3246,7 +3247,7 @@ public class MainActivity extends Activity {
         base("", "");
         LinearLayout lessonTop=new LinearLayout(this);
         lessonTop.setGravity(Gravity.CENTER_VERTICAL);
-        TextView lessonBack=createStandardBackButton(()->showHome());lessonTop.addView(lessonBack,lp(32,32,0,0,10,0));
+        TextView lessonBack=createStandardBackButton(()->showHome());lessonTop.addView(lessonBack,lp(48,48,0,0,10,0));
         TextView pageTitle=text("Уроки 📚",25,DARK,true);
         pageTitle.setGravity(Gravity.CENTER_VERTICAL);pageTitle.setSingleLine(true);pageTitle.setIncludeFontPadding(false);
         lessonTop.addView(pageTitle,new LinearLayout.LayoutParams(0,dp(44),1f));
