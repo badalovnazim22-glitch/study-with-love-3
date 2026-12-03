@@ -4056,6 +4056,20 @@ public class MainActivity extends Activity {
     private void saveForegroundUsage() { appUsageStartedElapsed=0L; }
 
     @Override protected void onResume() { super.onResume(); foregroundActivity=this; AppUpdater.resumePendingInstall(this); activityVisible=true; appUsageStartedElapsed=SystemClock.elapsedRealtime(); if(prefs!=null){int pendingReminder=prefs.getInt("pending_reminder_id",-1);long pendingAt=prefs.getLong("pending_reminder_at",0L);if(pendingReminder>0){prefs.edit().putLong("reminder_opened_at_"+pendingReminder,System.currentTimeMillis()).remove("pending_reminder_id").remove("pending_reminder_at").apply();}if(pinWasBackgrounded&&!prefs.getString("app_pin_hash","").isEmpty()){pinWasBackgrounded=false;showPinLockDialog();}String previousTheme=appliedThemeKey;boolean previousDark=appliedDarkAppearance;applySavedTheme();updateSystemBarIcons();if(!previousTheme.equals(appliedThemeKey)||previousDark!=appliedDarkAppearance)showScreenByKey(currentScreen);if(scheduledThemeTick!=null)settingsHandler.removeCallbacks(scheduledThemeTick);scheduledThemeTick=new Runnable(){public void run(){if(isFinishing())return;String before=appliedThemeKey;boolean beforeDark=appliedDarkAppearance;applySavedTheme();if(!before.equals(appliedThemeKey)||beforeDark!=appliedDarkAppearance){updateSystemBarIcons();showScreenByKey(currentScreen);}settingsHandler.postDelayed(this,60000L);}};settingsHandler.postDelayed(scheduledThemeTick,60000L);updateAchievementDates();scheduleReminders(this);rescheduleFutureLetterReminders(this);WeeklyReportReceiver.schedule(this);WeeklyBackupReceiver.schedule(this);StudyWidgetProvider.updateAll(this);if(prefs.getBoolean("timer_finish_prompt_pending",false)){prefs.edit().putBoolean("timer_finish_prompt_pending",false).apply();showTimerFinishPrompt();}} }
+    @Override public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        int scrollY=activeScrollView==null?0:activeScrollView.getScrollY();
+        long quizRemaining=quizActive&&quizTimed&&quizDeadline>0L?Math.max(0L,quizDeadline-SystemClock.elapsedRealtime()):-1L;
+        applySavedTheme();
+        updateSystemBarIcons();
+        showScreenByKey(currentScreen);
+        if(quizRemaining>=0L&&quizActive&&quizTimed){
+            quizDeadline=SystemClock.elapsedRealtime()+quizRemaining;
+            quizSeconds=(int)Math.max(1L,(quizRemaining+999L)/1000L);
+        }
+        if(activeScrollView!=null)activeScrollView.post(()->activeScrollView.scrollTo(0,scrollY));
+    }
+
     @Override protected void onPause() { if(scheduledThemeTick!=null)settingsHandler.removeCallbacks(scheduledThemeTick);if(!pinDialogVisible&&!prefs.getString("app_pin_hash","").isEmpty()){pinUnlocked=false;pinWasBackgrounded=true;}if(foregroundActivity==this)foregroundActivity=null;activityVisible=false;saveForegroundUsage();appUsageStartedElapsed=0L;super.onPause(); }
 
     private void showMessage() {
