@@ -1052,7 +1052,10 @@ public class MainActivity extends Activity {
         navigatingBack=false;
         LinearLayout shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);
-        shell.setBackgroundColor(BG);
+        int homeLavender = 0xFFEDE5FA;
+        int screenBg = "home".equals(currentScreen) && !isDarkAppearance() ? homeLavender : BG;
+        shell.setBackgroundColor(screenBg);
+        if (getWindow() != null) getWindow().setStatusBarColor(screenBg);
         ScrollView scroll = new ScrollView(this);
         activeScrollView = scroll;
         // Единое поведение прокрутки для всех экранов приложения.
@@ -1065,7 +1068,7 @@ public class MainActivity extends Activity {
         root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setClipChildren(false);
         root.setClipToPadding(false);
-        root.setPadding(dp(15), dp(12), dp(15), currentScreen.equals("home") ? dp(132) : dp(112)); root.setBackgroundColor(BG); // Keep the home feature grid clear of the floating navigation.
+        root.setPadding(dp(15), dp(12), dp(15), currentScreen.equals("home") ? dp(132) : dp(112)); root.setBackgroundColor(screenBg); // Keep the home feature grid clear of the floating navigation.
         installThemeFontListener(root);
         String customBg=prefs.getString("custom_background_uri","");
         if(!customBg.isEmpty()){try{if(!customBg.equals(cachedBackgroundUri)||cachedBackgroundBitmap==null){java.io.InputStream in=getContentResolver().openInputStream(android.net.Uri.parse(customBg));if(in!=null){android.graphics.Bitmap decoded=android.graphics.BitmapFactory.decodeStream(in);in.close();cachedBackgroundBitmap=decoded;cachedBackgroundUri=customBg;}}if(cachedBackgroundBitmap!=null){Drawable photo=new android.graphics.drawable.BitmapDrawable(getResources(),cachedBackgroundBitmap);photo.setAlpha(42);root.setBackground(photo);}}catch(Exception ignored){}}
@@ -1257,7 +1260,7 @@ public class MainActivity extends Activity {
         LinearLayout brandRow = new LinearLayout(this);
         brandRow.setGravity(Gravity.CENTER_VERTICAL);
         brandRow.setPadding(dp(12), dp(7), dp(8), dp(7));
-        brandRow.setBackground(shape(themeSurfaceColor(0xFFFCEEF2), 30, 0));
+        brandRow.setBackground(shape(Color.WHITE, 30, 0));
         TextView flower = text("✿", 16, PINK, true);
         brandRow.addView(flower, lp(24, 24, 0, 0, 7, 0));
         TextView brand = text("STUDY WITH LOVE", 9, PINK, true);
@@ -1986,7 +1989,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         // Refined progress panel: concise hierarchy and less vertical waste.
         LinearLayout continueCard = card();
         continueCard.setPadding(dp(22), dp(21), dp(22), dp(21));
-        continueCard.setBackground(homePanel(PINK, 19, isDarkAppearance() ? 0.15f : 0.085f));
+        continueCard.setBackground(shape(Color.WHITE, 19, 0xFFE5DCF2));
         continueCard.setElevation(0f);
         TextView progressCaption=text("ТВОЙ ПРОГРЕСС",11,PINK,true);
         continueCard.addView(progressCaption,lp(-1,-2,0,0,0,4));
@@ -2008,21 +2011,37 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
         }
         continueCard.addView(overallBar, lp(-1, 10, 0, 3, 0, 8));
-        TextView completedLabel=text(completedTopics + " из " + totalTopics + " тем завершено",12,MUTED,false);
-        continueCard.addView(completedLabel,lp(-1,-2,0,0,0,8));
+        LinearLayout completedRow = new LinearLayout(this);
+        completedRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView completedLabel=text(completedTopics + " из " + totalTopics + " тем завершено",12,DARK,false);
+        completedRow.addView(completedLabel,new LinearLayout.LayoutParams(0,dp(20),1f));
+        LinearLayout progressDots = new LinearLayout(this);
+        progressDots.setGravity(Gravity.CENTER_VERTICAL);
+        for (int dotIndex=0; dotIndex<3; dotIndex++) {
+            View dot = new View(this);
+            GradientDrawable dotShape = new GradientDrawable();
+            dotShape.setShape(GradientDrawable.OVAL);
+            dotShape.setColor(dotIndex==0 ? 0xFF8F75C7 : 0xFFD9D0E8);
+            dot.setBackground(dotShape);
+            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(dotIndex==0?7:5),dp(dotIndex==0?7:5));
+            dotLp.setMargins(dp(3),0,dp(2),0);
+            progressDots.addView(dot,dotLp);
+        }
+        completedRow.addView(progressDots);
+        continueCard.addView(completedRow,lp(-1,-2,0,0,0,8));
         if(hasResumeTopic){
             Button resumeButton=button("▶  Продолжить · "+topicToResume,true);
             resumeButton.setAllCaps(false);
             resumeButton.setTextSize(14);
             resumeButton.setMaxLines(1);
             resumeButton.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            resumeButton.setBackgroundColor(Color.TRANSPARENT);
+            resumeButton.setBackground(shape(0xFF9477CA,14,0));
             if (Build.VERSION.SDK_INT >= 21) {
-                resumeButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.TRANSPARENT));
+                resumeButton.setBackgroundTintList(null);
                 resumeButton.setStateListAnimator(null);
             }
-            resumeButton.setElevation(0);
-            resumeButton.setTextColor(DARK);
+            resumeButton.setElevation(dp(1));
+            resumeButton.setTextColor(Color.WHITE);
             resumeButton.setMinHeight(dp(38));
             resumeButton.setOnClickListener(v->{
                 if(chapters.containsKey(chapterToResume)&&chapters.get(chapterToResume).contains(topicToResume)){
@@ -2050,9 +2069,9 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             statCard.setGravity(Gravity.CENTER_VERTICAL);
             statCard.setPadding(dp(5), dp(4), dp(3), dp(4));
             int[][] lightSurfaces = {
-                    {0xFFF4F7FF, 0xFFE8EFFB},
-                    {0xFFF8F5FF, 0xFFEEE9FA},
-                    {0xFFF3F8FC, 0xFFE7F0F7}
+                    {0xFFEDE3FA, 0xFFDCCCF1},
+                    {0xFFE8DDF8, 0xFFD8C8EF},
+                    {0xFFEFE4FB, 0xFFDDCEF2}
             };
             int[][] darkSurfaces = {
                     {0xFF343F55, 0xFF293448},
@@ -2168,7 +2187,10 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         aiCard.setOrientation(LinearLayout.HORIZONTAL);
         aiCard.setGravity(Gravity.CENTER_VERTICAL);
         aiCard.setPadding(dp(14), dp(10), dp(14), dp(10));
-        aiCard.setBackground(homePanel(PINK, 20, isDarkAppearance() ? 0.18f : 0.11f));
+        aiCard.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFFE8DDF8,0xFFDCCBF1,0xFFEDE4FB}));
+        ((GradientDrawable)aiCard.getBackground()).setCornerRadius(dp(20));
+        aiCard.setElevation(0f);
         TextView aiIcon = text("✧", 28, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true);
         aiIcon.setGravity(Gravity.CENTER);
         aiCard.addView(aiIcon, lp(42, 44, 0, 0, 10, 0));
@@ -2177,7 +2199,9 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         addText(aiWords, "Есть вопросы по теме?", 15, DARK, true);
         addText(aiWords, "Спроси ИИ-помощника", 12, MUTED, false);
         aiCard.addView(aiWords, new LinearLayout.LayoutParams(0, -2, 1f));
-        aiCard.addView(text("›", 27, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true));
+        HomeAiRobotView aiRobot = new HomeAiRobotView(this);
+        aiCard.addView(aiRobot,lp(78,72,4,0,0,0));
+        aiCard.addView(text("›", 27, 0xFF8064B9, true));
         aiCard.setOnClickListener(v -> launchAiTutor());
         root.addView(aiCard, lp(-1, -2, 0, 0, 0, 8));aiCard.setTag("home_ai");
 
@@ -2228,22 +2252,21 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER);
             tile.setPadding(dp(1),dp(5),dp(1),dp(4));
-            tile.setBackground(homePanel(iconColors[index],9,isDarkAppearance()?0.16f:0.075f));
+            tile.setBackground(shape(Color.WHITE,13,0xFFD8C9EE));
             tile.setElevation(0f);
 
             FrameLayout iconPlate=new FrameLayout(this);
             iconPlate.setForegroundGravity(Gravity.CENTER);
-            // Индивидуальная цветная подложка с мягким градиентом под каждую иллюстрацию.
-            int iconTint=iconColors[index];
+            // Единый насыщенный фиолетовый круг с белым символом.
             GradientDrawable iconBackground=new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{blendColors(iconTint,Color.WHITE,0.78f),blendColors(iconTint,Color.WHITE,0.91f)}
+                new int[]{0xFFB39BE3,0xFF8063C0}
             );
-            iconBackground.setCornerRadius(dp(16));
-            iconBackground.setStroke(dp(1),blendColors(iconTint,Color.WHITE,0.34f));
+            iconBackground.setShape(GradientDrawable.OVAL);
+            iconBackground.setStroke(dp(1),0xFFCFBFF0);
             iconPlate.setBackground(iconBackground);
             if(Build.VERSION.SDK_INT>=21)iconPlate.setElevation(dp(2));
-            HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index+1,iconColors[index]);
+            HomeFeatureArtView featureArt=new HomeFeatureArtView(this,index+1,Color.WHITE);
             iconPlate.addView(featureArt,new FrameLayout.LayoutParams(-1,-1));
             iconPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             LinearLayout.LayoutParams iconPlateLp=lp(40,40,0,0,0,3);
@@ -2287,6 +2310,32 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         }
     }
 
+    private static class HomeAiRobotView extends View {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        HomeAiRobotView(Context c){super(c);setLayerType(View.LAYER_TYPE_SOFTWARE,null);setContentDescription("Милый фиолетовый робот-помощник");}
+        @Override protected void onDraw(android.graphics.Canvas c){
+            super.onDraw(c);
+            float sx=getWidth()/82f, sy=getHeight()/76f;
+            c.save();c.scale(sx,sy);
+            p.setStyle(android.graphics.Paint.Style.FILL);p.setShader(null);
+            p.setColor(0x33745AA8);p.setShadowLayer(5,0,3,0x44745AA8);c.drawOval(13,65,69,73,p);p.clearShadowLayer();
+            p.setColor(0xFFBCA7EB);c.drawRoundRect(8,25,19,53,6,6,p);c.drawRoundRect(63,25,74,53,6,6,p);
+            p.setShader(new android.graphics.LinearGradient(18,8,62,61,0xFFFDFBFF,0xFFB9A5E8,android.graphics.Shader.TileMode.CLAMP));
+            p.setShadowLayer(5,0,3,0x44705AA6);c.drawRoundRect(13,15,69,65,16,16,p);p.setShader(null);p.clearShadowLayer();
+            p.setColor(0xFF8E73CB);c.drawRoundRect(28,5,54,20,7,7,p);
+            p.setColor(0xFFBDA8EB);c.drawRoundRect(30,3,52,17,6,6,p);
+            p.setColor(0xFF8064BD);c.drawCircle(41,2.5f,3,p);p.setColor(0xFFE9DFFF);c.drawCircle(41,2.5f,1.4f,p);
+            p.setShader(new android.graphics.LinearGradient(19,24,62,57,0xFF26365D,0xFF101B3B,android.graphics.Shader.TileMode.CLAMP));
+            c.drawRoundRect(19,25,63,54,10,10,p);p.setShader(null);
+            p.setColor(0xFF79E6F2);p.setShadowLayer(3,0,0,0xAA79E6F2);
+            c.drawOval(28,34,34,40,p);c.drawOval(48,34,54,40,p);p.clearShadowLayer();
+            p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(2.2f);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            p.setColor(0xFF79E6F2);c.drawArc(35,39,47,49,15,150,false,p);p.setStyle(android.graphics.Paint.Style.FILL);
+            p.setColor(0xFFFFD98A);c.drawCircle(12,17,2,p);c.drawCircle(70,12,1.8f,p);
+            c.restore();
+        }
+    }
+
     private class HomeFeatureArtView extends View{
         private final android.graphics.Paint paint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final int kind,accent;
@@ -2298,7 +2347,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         }
         @Override protected void onDraw(android.graphics.Canvas canvas){
             super.onDraw(canvas);float w=getWidth(),h=getHeight();if(w<=0||h<=0)return;
-            int ink=blendColors(accent,0xFF34384A,0.18f);
+            int ink=Color.WHITE;
             canvas.save();canvas.translate(w*.5f,h*.5f);canvas.scale(w/48f,h/48f);
             if(kind==1){
                 // Sound: restrained headphones with two sound waves.
