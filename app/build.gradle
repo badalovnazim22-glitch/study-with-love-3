@@ -21,8 +21,8 @@ android {
         applicationId 'com.studywithlove.app'
         minSdk 23
         targetSdk 35
-        versionCode 406
-        versionName '5.297'
+        versionCode 407
+        versionName '5.298'
         // Launcher icon refresh: minimalist graphite and ivory book
     }
 
@@ -51,6 +51,8 @@ dependencies {
     implementation 'com.google.firebase:firebase-analytics'
     implementation 'androidx.core:core:1.15.0'
     implementation 'com.airbnb.android:lottie:6.7.1'
+    // Lightweight blur effects for translucent glass surfaces (API 21+)
+    implementation 'com.github.Dimezis:BlurView:version-2.0.6'
     implementation 'androidx.dynamicanimation:dynamicanimation:1.1.0'
     implementation 'com.facebook.shimmer:shimmer:0.5.0'
     implementation 'com.google.android.material:material:1.12.0'
