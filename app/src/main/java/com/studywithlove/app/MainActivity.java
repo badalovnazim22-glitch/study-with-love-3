@@ -1659,7 +1659,7 @@ public class MainActivity extends Activity {
         for(int i=0;i<textScales.length;i++){
             final float scale=textScales[i];
             boolean selected=Math.abs(activeScale-scale)<0.01f;
-            TextView choice=text((selected?"✓ ":"")+textScaleNames[i],11,selected?0xFFFFFFFF:PINK,true);
+            TextView choice=text((selected?"✓ ":"")+textScaleNames[i],11,selected?0xFFFFFFFF:PINK,true);choice.setTextColor(selected?onAccentTextColorForGradient(adjustColor(PINK,1.12f),adjustColor(PINK,0.78f)):accessibleTextColor(PINK,isDarkAppearance()?0xFF292530:PALE,4.5));
             choice.setGravity(Gravity.CENTER);
             choice.setMaxLines(1);
             choice.setSingleLine(true);
@@ -1667,6 +1667,7 @@ public class MainActivity extends Activity {
             choice.setPadding(dp(2),dp(9),dp(2),dp(9));
             if(selected){GradientDrawable activeSegment=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{adjustColor(PINK,1.12f),adjustColor(PINK,0.78f)});activeSegment.setCornerRadius(dp(12));activeSegment.setStroke(dp(1),adjustColor(PINK,0.78f));choice.setBackground(activeSegment);}else choice.setBackground(shape(isDarkAppearance()?0xFF292530:0x00FFFFFF,10,0));
             LinearLayout.LayoutParams scaleLp=new LinearLayout.LayoutParams(0,dp(42),1f);
+            scaleLp.height=dp(Math.round(42*accessibilityLayoutScale()));
             scaleLp.setMargins(dp(1),0,dp(1),0);
             scaleStrip.addView(choice,scaleLp);
             choice.setOnClickListener(v->{prefs.edit().putFloat("app_text_scale",scale).apply();showSettings();});
@@ -6195,6 +6196,12 @@ public class MainActivity extends Activity {
     private int onAccentTextColor(int background){
         int white=0xFFFFFFFF,black=0xFF111111;
         return contrastRatio(white,background)>=contrastRatio(black,background)?white:black;
+    }
+    private int onAccentTextColorForGradient(int first,int second){
+        int white=0xFFFFFFFF,black=0xFF111111;
+        double whiteMin=Math.min(contrastRatio(white,first),contrastRatio(white,second));
+        double blackMin=Math.min(contrastRatio(black,first),contrastRatio(black,second));
+        return whiteMin>=blackMin?white:black;
     }
     private int accessibleTextColor(int foreground,int background,double minimum){
         if(contrastRatio(foreground,background)>=minimum)return foreground;
