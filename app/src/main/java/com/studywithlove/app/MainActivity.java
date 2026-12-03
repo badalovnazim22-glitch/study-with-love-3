@@ -823,7 +823,7 @@ public class MainActivity extends Activity {
             goalBar.setIndeterminate(false);
             goalBar.setMax(100);
             goalBar.setProgress(Math.min(100, goalPercent));
-            goalBar.setProgressDrawable(roundedAchievementProgress(isDarkAppearance() ? 0xFF514650 : 0xFFECE6F4, 0xFF9184C9));
+            goalBar.setProgressDrawable(roundedAchievementProgress(isDarkAppearance() ? 0xFF514650 : 0xFFECE6F4, PINK));
             goalSummary.addView(goalBar, lp(-1, 7, 0, 6, 0, 0));
             container.addView(goalSummary, lp(-1, -2, 0, 2, 0, 5));
         }
@@ -1842,7 +1842,7 @@ public class MainActivity extends Activity {
         private void addDailyMoodCard(LinearLayout host) {
         LinearLayout moodCard = card();
         moodCard.setPadding(dp(13), dp(10), dp(13), dp(10));
-        addText(moodCard, "КАК ТЫ СЕБЯ ЧУВСТВУЕШЬ?", 11, isDarkAppearance()?0xFFC5B9F0:0xFF7776B8, true);
+        addText(moodCard, "КАК ТЫ СЕБЯ ЧУВСТВУЕШЬ?", 11, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):0xFF7776B8, true);
         TextView hint = text("Выбери настроение — подскажу, с чего начать.", 12, MUTED, false);
         moodCard.addView(hint, lp(-1, -2, 0, 2, 0, 7));
         String[] faces = {"😴", "😌", "🙂", "😊", "⚡"};
@@ -1860,7 +1860,7 @@ public class MainActivity extends Activity {
             option.setGravity(Gravity.CENTER);
             option.setPadding(dp(2), dp(4), dp(2), dp(4));
             boolean active = selected.equals(String.valueOf(i));
-            option.setBackground(shape(active ? (isDarkAppearance()?0xFF34324B:0xFFECEBFA) : 0x00FFFFFF, 14, active ? (isDarkAppearance()?0xFF9D91D4:0xFFAAA2DA) : 0));
+            option.setBackground(shape(active ? (isDarkAppearance()?blendColors(PINK,BG,0.72f):blendColors(PINK,BG,0.88f)) : 0x00FFFFFF, 14, active ? (isDarkAppearance()?PINK:0xFFAAA2DA) : 0));
             TextView face = text(faces[i], 22, DARK, false);
             face.setGravity(Gravity.CENTER);
             option.addView(face, lp(-1, 32, 0, 0, 0, 1));
@@ -2072,7 +2072,7 @@ public class MainActivity extends Activity {
         weeklyBar.setMax(100);
         weeklyBar.setProgress(weeklyPercent);
         if (Build.VERSION.SDK_INT >= 21) {
-            weeklyBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF9184C9));
+            weeklyBar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));
             weeklyBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
         }
         weeklyBar.setMinimumHeight(0);
@@ -2125,7 +2125,7 @@ public class MainActivity extends Activity {
         addText(aiWords, "Есть вопросы по теме?", 15, DARK, true);
         addText(aiWords, "Спроси ИИ-помощника", 12, MUTED, false);
         aiCard.addView(aiWords, new LinearLayout.LayoutParams(0, -2, 1f));
-        aiCard.addView(text("›", 27, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true));
+        aiCard.addView(text("›", 27, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true));
         aiCard.setOnClickListener(v -> launchAiTutor());
         root.addView(aiCard, lp(-1, -2, 0, 0, 0, 8));aiCard.setTag("home_ai");
 
@@ -2139,10 +2139,10 @@ public class MainActivity extends Activity {
         reminder.setBackground(homePanel(PINK, 15, isDarkAppearance() ? 0.12f : 0.065f));
         LinearLayout reminderWords = new LinearLayout(this);
         reminderWords.setOrientation(LinearLayout.VERTICAL);
-        addText(reminderWords, "НАПОМИНАНИЯ", 8, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true);
+        addText(reminderWords, "НАПОМИНАНИЯ", 8, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true);
         addText(reminderWords, reminderSummary(), 9, DARK, false);
         reminder.addView(reminderWords, new LinearLayout.LayoutParams(0, -2, 1f));
-        reminder.addView(text("›", 19, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true), lp(20, 24, 2, 0, 0, 0));
+        reminder.addView(text("›", 19, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true), lp(20, 24, 2, 0, 0, 0));
         reminder.setOnClickListener(v -> showReminderSettings());
         root.addView(reminder, lp(-1, dp(30), 0, 2, 0, 1));reminder.setTag("home_reminders");
 
