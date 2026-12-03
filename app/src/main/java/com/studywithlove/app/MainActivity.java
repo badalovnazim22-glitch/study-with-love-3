@@ -1853,7 +1853,7 @@ public class MainActivity extends Activity {
     private void applySavedTheme() {
         ThemePalette palette=ThemePalette.resolve(this,prefs);
         appliedThemeKey=palette.theme;appliedDarkAppearance=palette.dark;
-        BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;
+        BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;ON_ACCENT=palette.onAccent;SUCCESS=palette.success;ERROR=palette.error;
         applyAccentOverlay(palette.theme);
         if(getWindow()!=null){
             getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(BG));
@@ -1959,7 +1959,7 @@ public class MainActivity extends Activity {
         int dailyGoal = prefs.getInt("daily_goal_minutes", 15);
         int dailyDone = studyMinutesForDate(todayKey());
         int remaining = Math.max(0, dailyGoal - dailyDone);
-        String goalStatus = remaining == 0 ? "Сегодня ты уже многое сделал(а). Отдыхай с лёгким сердцем ♡" : remaining <= 5 ? "Ещё немного — и цель будет рядом. У тебя получится ♡" : "До цели осталось " + remaining + " мин. — двигайся в своём темпе ♡";
+        String goalStatus = remaining == 0 ? g("Сегодня ты уже многое сделала. Отдыхай с лёгким сердцем ♡","Сегодня ты уже многое сделал. Отдыхай с лёгким сердцем ♡") : remaining <= 5 ? "Ещё немного — и цель будет рядом. У тебя получится ♡" : "До цели осталось " + remaining + " мин. — двигайся в своём темпе ♡";
         String homeSubtitle = returningAfterGap
                 ? "Рада тебя видеть. Давай начнём с малого. · " + goalStatus
                 : (currentStreak() > 0 ? "🔥 Серия: " + currentStreak() + " " + dayWord(currentStreak()) : "Начни новую серию сегодня") + " · " + goalStatus;
