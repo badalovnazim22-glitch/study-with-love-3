@@ -4160,7 +4160,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                         null,android.graphics.Shader.TileMode.CLAMP));
                 c.drawRoundRect(left,center-trackH/2f,left+fill,center+trackH/2f,radius,radius,p);p.setShader(null);
                 float knobX=Math.max(left,Math.min(right,left+fill)),knobR=dp(7);
-                p.setColor(0xFFFFFCFF);p.setShadowLayer(dp(1.5f),0,dp(1),0x26000000);
+                p.setColor(0xFFFFFCFF);p.setShadowLayer(dp(2),0,dp(1),0x26000000);
                 c.drawCircle(knobX,center,knobR,p);p.clearShadowLayer();
                 p.setColor(0xFFAA91D2);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(dp(1));
                 c.drawCircle(knobX,center,knobR,p);p.setStyle(android.graphics.Paint.Style.FILL);
