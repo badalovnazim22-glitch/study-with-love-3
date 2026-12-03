@@ -4146,7 +4146,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                 main.setOnClickListener(v->animateExamMainGoalSelection(main,()->{prefs.edit().putString("exam_main_goal_id",id).apply();render[0].run();}));
                 edit.setOnClickListener(v->showExamGoalForm(id));
                 delete.setOnClickListener(v->showExamDeleteConfirmation(goalTitle,()->{Set<String> updated=new TreeSet<>(prefs.getStringSet("exam_goal_ids",new TreeSet<String>()));updated.remove(id);SharedPreferences.Editor e=prefs.edit().remove("exam_goal_title_"+id).remove("exam_goal_date_"+id).remove("exam_goal_created_"+id).putStringSet("exam_goal_ids",updated);if(id.equals(prefs.getString("exam_main_goal_id","")))e.remove("exam_main_goal_id");e.apply();render[0].run();}));
-                actions.setGravity(Gravity.CENTER_VERTICAL);actions.addView(main,lp(76,76,0,9,12,0));actions.addView(edit,lp(76,76,0,9,12,0));actions.addView(delete,lp(76,76,0,9,0,0));
+                actions.setGravity(Gravity.CENTER_VERTICAL);actions.addView(main,lp(48,48,0,5,7,0));actions.addView(edit,lp(48,48,0,5,7,0));actions.addView(delete,lp(48,48,0,5,0,0));
                 item.addView(actions);
                 final long[] lastGoalTap={0L};
                 top.setClickable(true);
