@@ -21,8 +21,8 @@ android {
         applicationId 'com.studywithlove.app'
         minSdk 23
         targetSdk 35
-        versionCode 399
-        versionName '5.290'
+        versionCode 400
+        versionName '5.291'
         // Launcher icon refresh: minimalist graphite and ivory book
     }
 
@@ -55,6 +55,11 @@ dependencies {
     implementation 'com.facebook.shimmer:shimmer:0.5.0'
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'com.github.bumptech.glide:glide:4.16.0'
+
+    // Rich scalable custom SVG icons (metallic gradients, ribbons, fine paths)
+    implementation 'com.caverock:androidsvg-aar:1.4'
+    // Animated VectorDrawable support for lightweight icon transitions
+    implementation 'androidx.vectordrawable:vectordrawable-animated:1.2.0'
 
     // Quiz celebration effects
     implementation 'nl.dionsegijn:konfetti-xml:2.0.5'
