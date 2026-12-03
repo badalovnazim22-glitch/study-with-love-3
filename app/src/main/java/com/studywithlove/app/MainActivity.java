@@ -6177,7 +6177,7 @@ public class MainActivity extends Activity {
         int accentDeep=adjustColor(accent,0.78f);
         int outline=blendColors(accent,BG,isDarkAppearance()?0.38f:0.62f);
         b.setElevation(primary ? dp(2) : 0);
-        b.setTextColor(primary ? onAccentTextColor() : (isDarkAppearance()?DARK:accentDeep));
+        b.setTextColor(primary ? onAccentTextColorForGradient(isDarkAppearance()?0xFF3A3343:adjustColor(accent,0.92f),isDarkAppearance()?0xFF292530:accentDeep) : (isDarkAppearance()?DARK:accentDeep));
         android.graphics.drawable.Drawable bg;
         if(primary){
             GradientDrawable gradient=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
