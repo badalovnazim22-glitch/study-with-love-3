@@ -47,7 +47,7 @@ public final class ThemePalette {
             case "lavender": bg=0xFFF8F7FC;accent=0xFF71639B;soft=0xFFF0EDFA;ink=0xFF292638;muted=0xFF858096;surface=0xFFFFFFFF;border=0xFFE5E1EF;break;
             case "lilac": bg=0xFFF7F6FC;accent=0xFFA18BCB;soft=0xFFF0EDFA;ink=0xFF302B40;muted=0xFF858096;surface=0xFFFFFFFF;border=0xFFE5E1EF;break;
             case "mint": bg=0xFFF5FAF7;accent=0xFF659B86;soft=0xFFEAF5EF;ink=0xFF34443D;muted=0xFF60786B;surface=0xFFFEFFFE;border=0xFFDCEBE2;break;
-            case "night": bg=0xFF17151D;accent=0xFFE39AB5;soft=0xFF302735;ink=0xFFF4EAF0;muted=0xFFC8BDC8;surface=0xFF25212B;border=0xFF403541;break;
+            case "night": bg=0xFF191A1D;accent=0xFFB9BEC7;soft=0xFF303238;ink=0xFFF1F2F4;muted=0xFFB2B6BE;surface=0xFF25272C;border=0xFF41444B;break;
             case "white": bg=0xFFF7F8FA;accent=0xFF65758B;soft=0xFFE9EDF2;ink=0xFF303844;muted=0xFF65717F;surface=0xFFFFFFFF;border=0xFFDCE1E8;break;
             case "brown": bg=0xFFF7F1EA;accent=0xFF8B6046;soft=0xFFEDE0D2;ink=0xFF49382E;muted=0xFF796657;surface=0xFFFFFCF7;border=0xFFE6D8C9;break;
             case "gold": bg=0xFFFFF8DF;accent=0xFFC49318;soft=0xFFF5E2A6;ink=0xFF49340B;muted=0xFF795B1E;surface=0xFFFFFBEA;border=0xFFE9D79A;break;
