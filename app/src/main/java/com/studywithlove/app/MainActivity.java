@@ -387,7 +387,28 @@ public class MainActivity extends Activity {
         scheduleReminders(this); rescheduleFutureLetterReminders(this); WeeklyReportReceiver.schedule(this); WeeklyBackupReceiver.schedule(this); StudyWidgetProvider.updateAll(this);
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 20);
-        if (!prefs.getBoolean("welcome_done", false)) showWelcome(); else { showHome(); handleQuickAction(getIntent()); }
+        if (!prefs.getBoolean("welcome_done", false)) showWelcome();
+        else if (state != null) {
+            currentScreen=state.getString("saved_screen","home");
+            selectedChapter=state.getString("saved_chapter",selectedChapter);
+            selectedTopic=state.getString("saved_topic",selectedTopic);
+            quizDifficulty=state.getInt("saved_quiz_difficulty",quizDifficulty);
+            quizTimed=state.getBoolean("saved_quiz_timed",quizTimed);
+            quizScore=state.getInt("saved_quiz_score",quizScore);
+            quizStreak=state.getInt("saved_quiz_streak",quizStreak);
+            quizBestStreak=state.getInt("saved_quiz_best_streak",quizBestStreak);
+            quizRoundCorrect=state.getInt("saved_quiz_round_correct",quizRoundCorrect);
+            quizLevel=state.getInt("saved_quiz_level",quizLevel);
+            englishQuestionIndex=state.getInt("saved_english_question_index",englishQuestionIndex);
+            englishQuestionCount=state.getInt("saved_english_question_count",englishQuestionCount);
+            englishRoundCorrect=state.getInt("saved_english_round_correct",englishRoundCorrect);
+            englishBestStreak=state.getInt("saved_english_best_streak",englishBestStreak);
+            int[] savedOrder=state.getIntArray("saved_english_question_order");
+            if(savedOrder!=null){englishQuestionOrder.clear();for(int item:savedOrder)englishQuestionOrder.add(item);}
+            if("math_quiz_game".equals(currentScreen)){quizActive=true;showMathQuizQuestion();}
+            else if("english_quiz_game".equals(currentScreen)){quizActive=true;showEnglishQuizQuestion();}
+            else showScreenByKey(currentScreen);
+        } else { showHome(); handleQuickAction(getIntent()); }
         if(!prefs.getString("app_pin_hash","").isEmpty())showPinLockDialog();
         AppUpdater.scheduleAutomaticChecks(this);
         if(prefs.getBoolean("welcome_done",false)){
@@ -416,6 +437,27 @@ public class MainActivity extends Activity {
         else if("com.studywithlove.app.SHORTCUT_LETTER".equals(action)){intent.setAction(null);showFutureLetters();}
         else if("com.studywithlove.app.SHORTCUT_DIARY".equals(action)){intent.setAction(null);showDiary();}
     }
+    @Override protected void onSaveInstanceState(Bundle outState){
+        super.onSaveInstanceState(outState);
+        outState.putString("saved_screen",currentScreen);
+        outState.putString("saved_chapter",selectedChapter);
+        outState.putString("saved_topic",selectedTopic);
+        outState.putInt("saved_quiz_difficulty",quizDifficulty);
+        outState.putBoolean("saved_quiz_timed",quizTimed);
+        outState.putInt("saved_quiz_score",quizScore);
+        outState.putInt("saved_quiz_streak",quizStreak);
+        outState.putInt("saved_quiz_best_streak",quizBestStreak);
+        outState.putInt("saved_quiz_round_correct",quizRoundCorrect);
+        outState.putInt("saved_quiz_level",quizLevel);
+        outState.putInt("saved_english_question_index",englishQuestionIndex);
+        outState.putInt("saved_english_question_count",englishQuestionCount);
+        outState.putInt("saved_english_round_correct",englishRoundCorrect);
+        outState.putInt("saved_english_best_streak",englishBestStreak);
+        int[] order=new int[englishQuestionOrder.size()];
+        for(int i=0;i<englishQuestionOrder.size();i++)order[i]=englishQuestionOrder.get(i);
+        outState.putIntArray("saved_english_question_order",order);
+    }
+
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);handleQuickAction(intent);}
     private void launchAiTutor() {
         // Открываем ИИ независимо от дополнительных учебных данных.
@@ -1765,7 +1807,7 @@ public class MainActivity extends Activity {
         if(view instanceof TextView){
             TextView label=(TextView)view;
             float size=label.getTextSize()/getResources().getDisplayMetrics().scaledDensity;
-            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP,Math.min(38f,Math.max(12f,size+1.5f)));
+            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP,Math.min(38f,Math.max(8f,size+1.5f)));
         }
         if(view instanceof android.view.ViewGroup){
             android.view.ViewGroup group=(android.view.ViewGroup)view;
@@ -4216,7 +4258,12 @@ public class MainActivity extends Activity {
         TextView diaryTitle=text("Дневник успехов ♡",23,DARK,true);diaryTitle.setLetterSpacing(-0.02f);diaryTitleRow.addView(diaryTitle,new LinearLayout.LayoutParams(0,dp(42),1f));
         HeaderActionIconView diaryTopSearch=new HeaderActionIconView(this,1,PINK);diaryTopSearch.setContentDescription("Поиск по дневнику");diaryTitleRow.addView(diaryTopSearch,lp(40,40,0,0,0,0));root.addView(diaryTitleRow,lp(-1,46,0,0,0,3));
         addText(root,"МАЛЕНЬКАЯ ПОБЕДА СЕГОДНЯ",11,PINK,true);
-        EditText note=new EditText(this);note.setHint("Сегодня у меня получилось...");if(prefs.getBoolean("diary_prefill_timer_win",false)){note.setText(g("Я завершила фокус-сессию и уделила время своей цели. ♡","Я завершил фокус-сессию и уделил время своей цели. ♡"));prefs.edit().remove("diary_prefill_timer_win").apply();}note.setTextSize(17);note.setTextColor(DARK);note.setHintTextColor(MUTED);note.setGravity(Gravity.TOP);note.setMinLines(3);note.setPadding(dp(2),dp(10),dp(2),dp(10));note.setBackgroundColor(0x00000000);
+        EditText note=new EditText(this);note.setHint("Сегодня у меня получилось...");
+        String savedDiaryDraft=prefs.getString("diary_draft","");
+        if(!savedDiaryDraft.isEmpty())note.setText(savedDiaryDraft);
+        else if(prefs.getBoolean("diary_prefill_timer_win",false)){note.setText(g("Я завершила фокус-сессию и уделила время своей цели. ♡","Я завершил фокус-сессию и уделил время своей цели. ♡"));prefs.edit().remove("diary_prefill_timer_win").apply();}
+        note.setTextSize(17);note.setTextColor(DARK);note.setHintTextColor(MUTED);note.setGravity(Gravity.TOP);note.setMinLines(3);note.setPadding(dp(2),dp(10),dp(2),dp(10));note.setBackgroundColor(0x00000000);
+        note.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int count,int after){}public void onTextChanged(CharSequence s,int st,int before,int count){prefs.edit().putString("diary_draft",s.toString()).apply();}public void afterTextChanged(android.text.Editable e){}});
         root.addView(note,lp(-1,104,0,0,0,7));
         final String[] selectedTag={"Учёба"}, editingId={null}, activeFilter={"Все"}, queryValue={""};
         Set<String> customTags=new TreeSet<>(prefs.getStringSet("diary_custom_tags",new TreeSet<String>()));
@@ -4317,7 +4364,7 @@ public class MainActivity extends Activity {
         closeSearchButton.setOnClickListener(v->closeDiarySearch.run());
         search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int count){queryValue[0]=s.toString();clear.setVisibility(s.length()>0?View.VISIBLE:View.GONE);render[0].run();}public void afterTextChanged(android.text.Editable e){}});
         clear.setOnClickListener(v->search.setText(""));
-        save.setOnClickListener(v->{String value=note.getText().toString().trim();if(value.isEmpty()){note.setError("Напиши хотя бы пару слов");return;}Set<String> ids=new TreeSet<>(prefs.getStringSet("diary_ids",new TreeSet<String>()));String id=editingId[0]==null?String.valueOf(System.currentTimeMillis()):editingId[0];ids.add(id);prefs.edit().putString("diary_"+id,value).putString("diary_tag_"+id,selectedTag[0]).putStringSet("diary_ids",ids).apply();editingId[0]=null;note.setText("");save.setText("✦  Сохранить победу");render[0].run();showSavedBanner("Запись сохранена","Твоя маленькая победа осталась в дневнике ♡");});
+        save.setOnClickListener(v->{String value=note.getText().toString().trim();if(value.isEmpty()){note.setError("Напиши хотя бы пару слов");return;}Set<String> ids=new TreeSet<>(prefs.getStringSet("diary_ids",new TreeSet<String>()));String id=editingId[0]==null?String.valueOf(System.currentTimeMillis()):editingId[0];ids.add(id);prefs.edit().putString("diary_"+id,value).putString("diary_tag_"+id,selectedTag[0]).putStringSet("diary_ids",ids).remove("diary_draft").apply();editingId[0]=null;note.setText("");save.setText("✦  Сохранить победу");render[0].run();showSavedBanner("Запись сохранена","Твоя маленькая победа осталась в дневнике ♡");});
         render[0].run();
     }
 
@@ -5539,6 +5586,7 @@ public class MainActivity extends Activity {
             case "reminders": showReminderSettings(); break;
             case "message": showMessage(); break;
             case "math_quiz": showQuizHub(); break;
+            case "math_quiz_game": quizActive=true; showMathQuizQuestion(); break;
             case "math_quiz_result": showQuizHub(); break;
             case "english_quiz": showEnglishQuiz(); break;
             case "english_quiz_game": showEnglishQuizQuestion(); break;
@@ -6028,7 +6076,8 @@ public class MainActivity extends Activity {
         if(isThemeAccentColor(color))color=PINK;
         else if(isThemeTextColor(color))color=DARK;
         else if(isThemeMutedColor(color))color=MUTED;
-        value=profileDecorations(translate(value)); TextView t = new TextView(this); t.setText(value); float scale=prefs==null?1f:prefs.getFloat("app_text_scale",1f); t.setTextSize(Math.max(12, Math.round(size*scale))); t.setTextColor(color); t.setTypeface(Typeface.create(selectedFontFamily(),bold?Typeface.BOLD:Typeface.NORMAL)); t.setGravity(Gravity.CENTER_VERTICAL); return t; }
+        if(color==PINK||color==MUTED)color=accessibleTextColor(color,BG,4.5);
+        value=profileDecorations(translate(value)); TextView t = new TextView(this); t.setText(value); float scale=prefs==null?1f:prefs.getFloat("app_text_scale",1f); t.setTextSize(Math.max(8, Math.round(size*scale))); t.setTextColor(color); t.setTypeface(Typeface.create(selectedFontFamily(),bold?Typeface.BOLD:Typeface.NORMAL)); t.setGravity(Gravity.CENTER_VERTICAL); t.setIncludeFontPadding(false); return t; }
     private void applyPressFeedback(View view) {
         if(prefs!=null&&prefs.getBoolean("reduce_motion",false))return;
         view.setOnTouchListener((v,event)->{
@@ -6127,8 +6176,19 @@ public class MainActivity extends Activity {
         applyPressFeedback(b);
         return b;
     }
-    private int onAccentTextColor(){return 0xFFFFFFFF;}
-    private int onAccentTextColor(int background){return 0xFFFFFFFF;}
+    private int onAccentTextColor(){return onAccentTextColor(adjustColor(PINK,0.78f));}
+    private int onAccentTextColor(int background){
+        int white=0xFFFFFFFF,black=0xFF111111;
+        return contrastRatio(white,background)>=contrastRatio(black,background)?white:black;
+    }
+    private int accessibleTextColor(int foreground,int background,double minimum){
+        if(contrastRatio(foreground,background)>=minimum)return foreground;
+        int black=0xFF111111,white=0xFFFFFFFF;
+        int target=contrastRatio(black,background)>=contrastRatio(white,background)?black:white;
+        int low=0,high=100;
+        for(int i=0;i<8;i++){int mid=(low+high)/2;int candidate=blendColors(foreground,target,mid/100f);if(contrastRatio(candidate,background)>=minimum)high=mid;else low=mid+1;}
+        return blendColors(foreground,target,high/100f);
+    }
     private double contrastRatio(int first,int second){
         double a=relativeLuminance(first),b=relativeLuminance(second);
         return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
