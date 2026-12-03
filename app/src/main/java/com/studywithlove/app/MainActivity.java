@@ -4081,7 +4081,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         addText(hero,"ГЛАВНЫЙ ЭКЗАМЕН",11,PINK,true);
         LinearLayout heroRow=new LinearLayout(this);heroRow.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout heroWords=new LinearLayout(this);heroWords.setOrientation(LinearLayout.VERTICAL);
-        TextView heroName=text("Главная цель пока не выбрана",18,DARK,true);heroName.setTextSize(18);heroWords.addView(heroName);
+        TextView heroName=text("Главная цель пока не выбрана",21,DARK,true);heroName.setTextSize(21);heroWords.addView(heroName);
         TextView heroDate=text("",12,MUTED,false);heroWords.addView(heroDate);
         heroRow.addView(heroWords,new LinearLayout.LayoutParams(0,-2,1f));
         LinearLayout countdown=new LinearLayout(this);countdown.setOrientation(LinearLayout.VERTICAL);countdown.setGravity(Gravity.CENTER);
@@ -4140,22 +4140,36 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                 top.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
                 LinearLayout number=new LinearLayout(this);number.setOrientation(LinearLayout.VERTICAL);number.setGravity(Gravity.CENTER);number.setBackgroundColor(android.graphics.Color.TRANSPARENT);TextView big=text(remain<0?"—":String.valueOf(remain),30,PINK,true);big.setGravity(Gravity.CENTER);TextView unit=text(remain==0?"СЕГОДНЯ":"ДНЕЙ",9,MUTED,true);unit.setGravity(Gravity.CENTER);number.addView(big);number.addView(unit);top.addView(number,lp(82,78,8,0,0,0));item.addView(top);
                 LinearLayout actions=new LinearLayout(this);actions.setOrientation(LinearLayout.HORIZONTAL);actions.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-                TextView main=examGoalIconButton(isMain?"★":"☆",isMain?"Главная цель":"Сделать главной",isMain?PINK:DARK,isMain?0x22FFFFFF:0x12A18CBF);
-                TextView edit=examGoalIconButton("✎","Изменить цель",DARK,0x12A18CBF);
-                TextView delete=examGoalIconButton("🗑","Удалить цель",0xFFB84B5A,0x18D65B70);
-                main.setOnClickListener(v->{prefs.edit().putString("exam_main_goal_id",id).apply();render[0].run();});
+                TextView main=examGoalIconButton("★",isMain?"Главная цель":"Сделать главной",0xFFD6A52E,isMain?0x30E9B949:0x18E9B949);
+                TextView edit=examGoalIconButton("✎","Изменить цель",0xFF718096,0x12718B9E);
+                TextView delete=examGoalIconButton("✕","Удалить цель",0xFFCE5364,0x18D65B70);
+                main.setOnClickListener(v->animateExamMainGoalSelection(main,()->{prefs.edit().putString("exam_main_goal_id",id).apply();render[0].run();}));
                 edit.setOnClickListener(v->showExamGoalForm(id));
                 delete.setOnClickListener(v->showExamDeleteConfirmation(goalTitle,()->{Set<String> updated=new TreeSet<>(prefs.getStringSet("exam_goal_ids",new TreeSet<String>()));updated.remove(id);SharedPreferences.Editor e=prefs.edit().remove("exam_goal_title_"+id).remove("exam_goal_date_"+id).remove("exam_goal_created_"+id).putStringSet("exam_goal_ids",updated);if(id.equals(prefs.getString("exam_main_goal_id","")))e.remove("exam_main_goal_id");e.apply();render[0].run();}));
-                actions.addView(main,lp(38,36,0,7,7,0));actions.addView(edit,lp(38,36,0,7,7,0));actions.addView(delete,lp(38,36,0,7,0,0));
-                item.addView(actions);goals.addView(item,lp(-1,-2,0,0,0,10));
+                actions.addView(main,lp(30,30,0,7,6,0));actions.addView(edit,lp(30,30,0,7,6,0));actions.addView(delete,lp(30,30,0,7,0,0));
+                item.addView(actions);
+                final long[] lastGoalTap={0L};
+                top.setClickable(true);
+                top.setOnTouchListener((view,event)->{if(event.getAction()==android.view.MotionEvent.ACTION_UP){long now=android.os.SystemClock.elapsedRealtime();if(now-lastGoalTap[0]<330){lastGoalTap[0]=0;animateExamMainGoalSelection(main,()->{prefs.edit().putString("exam_main_goal_id",id).apply();render[0].run();});return true;}lastGoalTap[0]=now;}return false;});
+                goals.addView(item,lp(-1,-2,0,0,0,10));
             }
         };
         render[0].run();
     }
     private TextView examGoalIconButton(String glyph,String description,int color,int backgroundColor){
-        TextView icon=text(glyph,20,color,true);icon.setGravity(Gravity.CENTER);icon.setIncludeFontPadding(false);
-        icon.setContentDescription(description);icon.setBackground(shape(themeSurfaceColor(backgroundColor),13,0));
+        TextView icon=text(glyph,16,color,true);icon.setGravity(Gravity.CENTER);icon.setIncludeFontPadding(false);
+        icon.setContentDescription(description);icon.setBackground(shape(themeSurfaceColor(backgroundColor),11,0));
         icon.setClickable(true);icon.setFocusable(true);return icon;
+    }
+
+    private void animateExamMainGoalSelection(View star,Runnable onSelected){
+        star.animate().cancel();
+        star.setScaleX(1f);star.setScaleY(1f);star.setRotation(0f);
+        star.animate().scaleX(1.24f).scaleY(1.24f).rotation(12f).setDuration(135)
+            .setInterpolator(new android.view.animation.DecelerateInterpolator())
+            .withEndAction(()->star.animate().scaleX(1f).scaleY(1f).rotation(0f).setDuration(190)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(1.8f))
+                .withEndAction(()->{if(onSelected!=null)onSelected.run();}).start()).start();
     }
 
     private void showExamDeleteConfirmation(String goalTitle,Runnable onConfirm){
