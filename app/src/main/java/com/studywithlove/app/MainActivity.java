@@ -160,7 +160,7 @@ public class MainActivity extends Activity {
     }
     public static volatile boolean activityVisible=false;
     private static volatile MainActivity foregroundActivity;
-    private int BG = 0xFFF8F7FC, PINK = 0xFF8070A8, PALE = 0xFFF0EDFA, DARK = 0xFF292638, MUTED = 0xFF858096;
+    private int BG = 0xFFF8F7FC, PINK = 0xFF8070A8, PALE = 0xFFF0EDFA, DARK = 0xFF292638, MUTED = 0xFF858096, ON_ACCENT = 0xFFFFFFFF, SUCCESS = 0xFF287A43, ERROR = 0xFFB64242;
     private int progressMonthOffset = 0;
     private LinearLayout progressCalendarHost;
     private LinearLayout statsCalendarHost;
@@ -650,7 +650,7 @@ public class MainActivity extends Activity {
     
     private void applyWelcomeTheme(String theme) {
         ThemePalette palette=ThemePalette.resolveTheme(this,prefs,theme);
-        BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;
+        BG=palette.background;PINK=palette.accent;PALE=palette.soft;DARK=palette.text;MUTED=palette.muted;ON_ACCENT=palette.onAccent;SUCCESS=palette.success;ERROR=palette.error;ON_ACCENT=palette.onAccent;SUCCESS=palette.success;ERROR=palette.error;
         getTheme().applyStyle(ThemePalette.accentStyleForColor(PINK),true);
         if(getWindow()!=null){getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);}
     }
@@ -1293,7 +1293,7 @@ public class MainActivity extends Activity {
                 TextView back=text("‹",25,PINK,true);
                 back.setGravity(Gravity.CENTER);
                 back.setContentDescription("Назад");
-                back.setBackground(shape(themeSurfaceColor(PALE),13,0));
+                back.setBackground(new android.graphics.drawable.InsetDrawable(shape(themeSurfaceColor(PALE),11,0),dp(8)));
                 back.setOnClickListener(v->handleBackNavigation());
                 back.setMinimumWidth(dp(48));back.setMinimumHeight(dp(48));
                 titleRow.addView(back,lp(48,48,0,0,10,0));
@@ -1959,7 +1959,7 @@ public class MainActivity extends Activity {
         int dailyGoal = prefs.getInt("daily_goal_minutes", 15);
         int dailyDone = studyMinutesForDate(todayKey());
         int remaining = Math.max(0, dailyGoal - dailyDone);
-        String goalStatus = remaining == 0 ? "Цель дня выполнена ✓" : "Осталось " + remaining + " мин. до цели дня";
+        String goalStatus = remaining == 0 ? "Сегодня ты уже многое сделал(а). Отдыхай с лёгким сердцем ♡" : remaining <= 5 ? "Ещё немного — и цель будет рядом. У тебя получится ♡" : "До цели осталось " + remaining + " мин. — двигайся в своём темпе ♡";
         String homeSubtitle = returningAfterGap
                 ? "Рада тебя видеть. Давай начнём с малого. · " + goalStatus
                 : (currentStreak() > 0 ? "🔥 Серия: " + currentStreak() + " " + dayWord(currentStreak()) : "Начни новую серию сегодня") + " · " + goalStatus;
@@ -2952,9 +2952,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    private int quizFeedbackBackground(boolean correct){return isDarkAppearance()?(correct?0xFF203A30:0xFF422A2D):(correct?0xFFE4F4E8:0xFFFFE8E8);}
-    private int quizFeedbackBorder(boolean correct){return isDarkAppearance()?(correct?0xFF47785B:0xFF875052):(correct?0xFF75B987:0xFFE58A8A);}
-    private int quizFeedbackText(boolean correct){return isDarkAppearance()?(correct?0xFFB5E8C7:0xFFFFB9B9):(correct?0xFF287A43:0xFFB64242);}
+    private int quizFeedbackBackground(boolean correct){return blendColors(correct?SUCCESS:ERROR,BG,isDarkAppearance()?0.78f:0.90f);}
+    private int quizFeedbackBorder(boolean correct){return blendColors(correct?SUCCESS:ERROR,BG,isDarkAppearance()?0.32f:0.42f);}
+    private int quizFeedbackText(boolean correct){return accessibleTextColor(correct?SUCCESS:ERROR,quizFeedbackBackground(correct),4.5);}
 
     private void submitMathQuizAnswer(int answer) {
         if(!quizActive)return;
@@ -2979,7 +2979,7 @@ public class MainActivity extends Activity {
         try { unlockQuizAwards(); } catch (Throwable error) { Log.e("StudyWithLove","Math quiz awards update failed",error); }
         currentScreen="math_quiz_result";
         recordQuizAttempt("math",quizScore,quizRoundCorrect,quizBestStreak,quizDifficulty,quizTimed);
-        base(timeout?"Время вышло! ⏰":"Игра окончена",timeout?"Нужно отвечать чуть быстрее — попробуешь ещё раз?":"Ничего страшного! Ошибки помогают учиться.");
+        base(timeout?"Время вышло! ⏰":"Игра окончена",timeout?"Сегодня темп был непростым — завтра получится лучше ♡":"Ничего страшного, каждая попытка помогает. Завтра получится ещё лучше ♡");
         LinearLayout result=new LinearLayout(this);result.setOrientation(LinearLayout.VERTICAL);result.setGravity(Gravity.CENTER);result.setPadding(0,dp(12),0,dp(16));
         addText(result,"ТВОЙ РЕЗУЛЬТАТ",12,PINK,true);
         LinearLayout scoreLine=new LinearLayout(this);scoreLine.setGravity(Gravity.CENTER);
@@ -3883,7 +3883,7 @@ public class MainActivity extends Activity {
             int chapterPercent = sum / topics.size();
             LinearLayout section = card();
             TextView chapterBadge = text("✿  РАЗДЕЛ " + (new ArrayList<>(chapters.keySet()).indexOf(chapter) + 1), 12, PINK, true);
-            chapterBadge.setBackground(shape(themeSurfaceColor(0xFFFFEEF3), 16, isDarkAppearance()?0xFF49404B:0xFFFFD5E1));
+            chapterBadge.setBackground(shape(themeSurfaceColor(PALE), 16, blendColors(PINK,BG,0.55f)));
             chapterBadge.setPadding(dp(10), dp(7), dp(10), dp(7));
             section.addView(chapterBadge, lp(-2, -2, 0, 0, 0, 8));
             addText(section, chapter.replaceFirst("^[^ ]+\\s*", ""), 17, DARK, true);
@@ -5395,9 +5395,9 @@ public class MainActivity extends Activity {
             SimpleDateFormat heatmapDateKey=new SimpleDateFormat("yyyy-MM-dd",Locale.US);heatmapDateKey.setTimeZone(AppTime.zone());String key=heatmapDateKey.format(date.getTime());
             int mins=studyMinutesForDate(key);boolean studied=days.contains(key)||mins>0;
             boolean isToday=key.equals(todayKey());boolean future=date.after(today);
-            int fill=studied?PINK:themeSurfaceColor(isToday?0xFFFFE3EC:0xFFF8F3F5);
+            int fill=studied?PINK:themeSurfaceColor(isToday?PALE:blendColors(PALE,BG,0.45f));
             int stroke=isToday?PINK:0;
-            TextView cell=text(String.valueOf(day),11,studied?0xFFFFFFFF:(future?0xFFBEB4B9:MUTED),true);
+            TextView cell=text(String.valueOf(day),11,studied?onAccentTextColor(PINK):(future?MUTED:MUTED),true);
             cell.setGravity(Gravity.CENTER);cell.setBackground(shape(fill,11,stroke));
             android.widget.GridLayout.LayoutParams p=new android.widget.GridLayout.LayoutParams();p.width=0;p.height=dp(34);p.columnSpec=android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED,1f);p.setMargins(dp(2),dp(2),dp(2),dp(2));grid.addView(cell,p);
             cell.setContentDescription(new SimpleDateFormat("d MMMM",new Locale("ru")).format(date.getTime())+(studied?", учёба "+mins+" минут":", без отметок"));
@@ -6200,10 +6200,9 @@ public class MainActivity extends Activity {
         applyPressFeedback(b);
         return b;
     }
-    private int onAccentTextColor(){return onAccentTextColor(adjustColor(PINK,0.78f));}
+    private int onAccentTextColor(){return ON_ACCENT;}
     private int onAccentTextColor(int background){
-        int white=0xFFFFFFFF,black=0xFF111111;
-        return contrastRatio(white,background)>=contrastRatio(black,background)?white:black;
+        return ThemePalette.contrastRatio(0xFFFFFFFF,background)>=ThemePalette.contrastRatio(0xFF111111,background)?0xFFFFFFFF:0xFF111111;
     }
     private int onAccentTextColorForGradient(int first,int second){
         int white=0xFFFFFFFF,black=0xFF111111;
