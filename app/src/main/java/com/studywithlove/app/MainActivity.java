@@ -1596,9 +1596,9 @@ public class MainActivity extends Activity {
         styleFormField(name);
         profile.addView(name,lp(-1,54,0,2,0,10));
         addText(profile,"ФОРМА ОБРАЩЕНИЯ",11,PINK,true);
-        String gender=prefs.getString("profile_gender","female");FrameLayout genderRow=settingsSegmentedSelector(new String[]{"Девушка","Парень"},"male".equals(gender)?1:0,new OnAction[]{()->{prefs.edit().putString("profile_gender","female").apply();showSettings();},()->{prefs.edit().putString("profile_gender","male").apply();showSettings();}});profile.addView(genderRow,lp(-1,48,0,4,0,8));
+        String gender=prefs.getString("profile_gender","female");FrameLayout genderRow=settingsSegmentedSelector(new String[]{"Девушка","Парень"},"male".equals(gender)?1:0,new OnAction[]{()->prefs.edit().putString("profile_gender","female").apply(),()->prefs.edit().putString("profile_gender","male").apply()});profile.addView(genderRow,lp(-1,48,0,4,0,8));
         addText(profile,"ОБРАЩЕНИЕ",11,PINK,true);
-        String addressStyle=prefs.getString("address_style","you");FrameLayout addressRow=settingsSegmentedSelector(new String[]{"На ты","На вы"},"formal".equals(addressStyle)?1:0,new OnAction[]{()->{prefs.edit().putString("address_style","you").apply();showSettings();},()->{prefs.edit().putString("address_style","formal").apply();showSettings();}});profile.addView(addressRow,lp(-1,44,0,4,0,8));addText(profile,"АВАТАР",11,PINK,true);android.widget.GridLayout avatarGrid=new android.widget.GridLayout(this);avatarGrid.setColumnCount(6);String[] profileAvatars={"🌸","🐰","🦋","🐱","🌷","⭐"};String currentAvatar=prefs.getString("onboarding_avatar","🌸");for(String avatarChoice:profileAvatars){TextView av=text(avatarChoice,23,currentAvatar.equals(avatarChoice)?PINK:DARK,true);av.setGravity(Gravity.CENTER);av.setBackground(shape(currentAvatar.equals(avatarChoice)?blendColors(PINK,Color.WHITE,0.78f):themeSurfaceColor(PALE),14,currentAvatar.equals(avatarChoice)?PINK:0));android.widget.GridLayout.LayoutParams avp=new android.widget.GridLayout.LayoutParams();avp.width=0;avp.height=dp(52);avp.columnSpec=android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED,1f);avp.setMargins(dp(2),dp(2),dp(2),dp(2));avatarGrid.addView(av,avp);av.setElevation(dp(currentAvatar.equals(avatarChoice)?2:0));av.setOnClickListener(v->{prefs.edit().putString("onboarding_avatar",avatarChoice).apply();showSettings();});}TextView moreAvatar=text("＋",21,PINK,true);moreAvatar.setGravity(Gravity.CENTER);moreAvatar.setBackground(shape(themeSurfaceColor(PALE),14,blendColors(PINK,BG,0.30f)));android.widget.GridLayout.LayoutParams moreAvatarLp=new android.widget.GridLayout.LayoutParams();moreAvatarLp.width=0;moreAvatarLp.height=dp(48);moreAvatarLp.columnSpec=android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED,1f);moreAvatarLp.setMargins(dp(2),dp(2),dp(2),dp(2));avatarGrid.addView(moreAvatar,moreAvatarLp);moreAvatar.setOnClickListener(v->{String[] extra={"⭐","📚","🌻","🧸","🍓","💗","🦄","🐼","🐨","🍀","🌙","✨","🎀","🐥","🪻","🌈","🍒","🧁","🪴","💜"};android.widget.GridLayout choices=new android.widget.GridLayout(this);choices.setColumnCount(4);android.app.AlertDialog picker=new android.app.AlertDialog.Builder(dialogContext()).setTitle("Другие аватары").setView(choices).setNegativeButton("Закрыть",null).create();for(String emoji:extra){TextView option=text(emoji,25,DARK,false);option.setGravity(Gravity.CENTER);option.setBackground(shape(themeSurfaceColor(PALE),14,blendColors(PALE,BG,0.20f)));android.widget.GridLayout.LayoutParams ep=new android.widget.GridLayout.LayoutParams();ep.width=dp(54);ep.height=dp(54);ep.setMargins(dp(3),dp(3),dp(3),dp(3));choices.addView(option,ep);option.setOnClickListener(q->{prefs.edit().putString("onboarding_avatar",emoji).apply();picker.dismiss();showSettings();});}android.widget.ScrollView scroll=new android.widget.ScrollView(this);scroll.setPadding(dp(8),dp(4),dp(8),dp(4));scroll.addView(choices);picker.setView(scroll);picker.show();});profile.addView(avatarGrid,lp(-1,60,0,4,0,10));
+        String addressStyle=prefs.getString("address_style","you");FrameLayout addressRow=settingsSegmentedSelector(new String[]{"На ты","На вы"},"formal".equals(addressStyle)?1:0,new OnAction[]{()->prefs.edit().putString("address_style","you").apply(),()->prefs.edit().putString("address_style","formal").apply()});profile.addView(addressRow,lp(-1,44,0,4,0,8));addText(profile,"АВАТАР",11,PINK,true);android.widget.GridLayout avatarGrid=new android.widget.GridLayout(this);avatarGrid.setColumnCount(6);String[] profileAvatars={"🌸","🐰","🦋","🐱","🌷","⭐"};String currentAvatar=prefs.getString("onboarding_avatar","🌸");for(String avatarChoice:profileAvatars){TextView av=text(avatarChoice,23,currentAvatar.equals(avatarChoice)?PINK:DARK,true);av.setGravity(Gravity.CENTER);av.setBackground(shape(currentAvatar.equals(avatarChoice)?blendColors(PINK,Color.WHITE,0.78f):themeSurfaceColor(PALE),14,currentAvatar.equals(avatarChoice)?PINK:0));android.widget.GridLayout.LayoutParams avp=new android.widget.GridLayout.LayoutParams();avp.width=0;avp.height=dp(52);avp.columnSpec=android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED,1f);avp.setMargins(dp(2),dp(2),dp(2),dp(2));avatarGrid.addView(av,avp);av.setElevation(dp(currentAvatar.equals(avatarChoice)?2:0));av.setOnClickListener(v->{prefs.edit().putString("onboarding_avatar",avatarChoice).apply();showSettings();});}TextView moreAvatar=text("＋",21,PINK,true);moreAvatar.setGravity(Gravity.CENTER);moreAvatar.setBackground(shape(themeSurfaceColor(PALE),14,blendColors(PINK,BG,0.30f)));android.widget.GridLayout.LayoutParams moreAvatarLp=new android.widget.GridLayout.LayoutParams();moreAvatarLp.width=0;moreAvatarLp.height=dp(48);moreAvatarLp.columnSpec=android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED,1f);moreAvatarLp.setMargins(dp(2),dp(2),dp(2),dp(2));avatarGrid.addView(moreAvatar,moreAvatarLp);moreAvatar.setOnClickListener(v->{String[] extra={"⭐","📚","🌻","🧸","🍓","💗","🦄","🐼","🐨","🍀","🌙","✨","🎀","🐥","🪻","🌈","🍒","🧁","🪴","💜"};android.widget.GridLayout choices=new android.widget.GridLayout(this);choices.setColumnCount(4);android.app.AlertDialog picker=new android.app.AlertDialog.Builder(dialogContext()).setTitle("Другие аватары").setView(choices).setNegativeButton("Закрыть",null).create();for(String emoji:extra){TextView option=text(emoji,25,DARK,false);option.setGravity(Gravity.CENTER);option.setBackground(shape(themeSurfaceColor(PALE),14,blendColors(PALE,BG,0.20f)));android.widget.GridLayout.LayoutParams ep=new android.widget.GridLayout.LayoutParams();ep.width=dp(54);ep.height=dp(54);ep.setMargins(dp(3),dp(3),dp(3),dp(3));choices.addView(option,ep);option.setOnClickListener(q->{prefs.edit().putString("onboarding_avatar",emoji).apply();picker.dismiss();showSettings();});}android.widget.ScrollView scroll=new android.widget.ScrollView(this);scroll.setPadding(dp(8),dp(4),dp(8),dp(4));scroll.addView(choices);picker.setView(scroll);picker.show();});profile.addView(avatarGrid,lp(-1,60,0,4,0,10));
         addSettingsToggle(profile,"Показывать талисман и эмодзи","mascot_enabled",true,null);
         Button saveName=button("Сохранить имя",true);saveName.setOnClickListener(v->{String value=name.getText().toString().trim();if(value.isEmpty()){name.setError("Введи имя");return;}prefs.edit().putString("display_name",value).apply();showAppMessage("Имя сохранено ♡");});
         profile.addView(saveName,lp(-1,48,0,0,0,0));root.addView(profile,lp(-1,-2,0,0,0,4));
@@ -1650,7 +1650,7 @@ public class MainActivity extends Activity {
         int selectedScale=1;
         for(int i=0;i<textScales.length;i++)if(Math.abs(activeScale-textScales[i])<0.01f)selectedScale=i;
         OnAction[] scaleActions=new OnAction[textScales.length];
-        for(int i=0;i<textScales.length;i++){final float scale=textScales[i];scaleActions[i]=()->{prefs.edit().putFloat("app_text_scale",scale).apply();showSettings();};}
+        for(int i=0;i<textScales.length;i++){final float scale=textScales[i];scaleActions[i]=()->{prefs.edit().putFloat("app_text_scale",scale).apply();refreshSettingsWithFade();};}
         FrameLayout scaleStrip=settingsSegmentedSelector(textScaleNames,selectedScale,scaleActions);
         fontSizeGroup.addView(scaleStrip,lp(-1,48,0,5,0,0));
         appearance.addView(fontSizeGroup,lp(-1,-2,0,4,0,6));
@@ -6960,18 +6960,20 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
 
     private FrameLayout settingsSegmentedSelector(String[] labels,int selectedIndex,OnAction[] actions){
         FrameLayout track=new FrameLayout(this);
-        track.setBackground(shape(PALE,18,0));
+        track.setBackground(shape(PALE,20,0));
+        track.setClipToOutline(true);
         View indicator=new View(this);
-        indicator.setBackground(shape(PINK,15,0));
+        indicator.setBackground(shape(PINK,17,0));
         FrameLayout.LayoutParams indicatorLp=new FrameLayout.LayoutParams(0,dp(36),Gravity.START|Gravity.CENTER_VERTICAL);
         indicatorLp.leftMargin=dp(3);
         track.addView(indicator,indicatorLp);
         LinearLayout row=new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         TextView[] options=new TextView[labels.length];
+        final int[] current={Math.max(0,Math.min(selectedIndex,labels.length-1))};
         for(int i=0;i<labels.length;i++){
             final int index=i;
-            TextView option=text(labels[i],labels.length>2?11:13,i==selectedIndex?Color.WHITE:DARK,true);
+            TextView option=text(labels[i],labels.length>2?11:13,i==current[0]?Color.WHITE:DARK,true);
             option.setGravity(Gravity.CENTER);
             option.setMaxLines(1);
             option.setSingleLine(true);
@@ -6979,7 +6981,21 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             option.setPadding(dp(2),0,dp(2),0);
             options[i]=option;
             row.addView(option,new LinearLayout.LayoutParams(0,dp(42),1f));
-            option.setOnClickListener(v->{if(actions!=null&&index<actions.length&&actions[index]!=null)actions[index].go();});
+            option.setOnClickListener(v->{
+                if(index==current[0])return;
+                current[0]=index;
+                int width=Math.max(0,(track.getWidth()-dp(6))/labels.length);
+                android.animation.ObjectAnimator slide=android.animation.ObjectAnimator.ofFloat(indicator,View.TRANSLATION_X,indicator.getTranslationX(),index*width);
+                slide.setDuration(260);
+                slide.setInterpolator(new android.view.animation.PathInterpolator(0.2f,0.8f,0.2f,1f));
+                slide.start();
+                for(int j=0;j<options.length;j++){
+                    TextView item=options[j];
+                    item.animate().alpha(j==index?1f:0.78f).setDuration(160).start();
+                    item.setTextColor(j==index?Color.WHITE:DARK);
+                }
+                if(actions!=null&&index<actions.length&&actions[index]!=null)actions[index].go();
+            });
         }
         track.addView(row,new FrameLayout.LayoutParams(-1,-1));
         track.post(()->{
@@ -6987,9 +7003,18 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)indicator.getLayoutParams();
             p.width=segmentWidth;
             indicator.setLayoutParams(p);
-            indicator.setTranslationX(selectedIndex*segmentWidth);
+            indicator.setTranslationX(current[0]*segmentWidth);
         });
         return track;
+    }
+
+    private void refreshSettingsWithFade(){
+        final View previous=root;
+        if(previous==null){showSettings();return;}
+        previous.animate().alpha(0f).setDuration(110).withEndAction(()->{
+            showSettings();
+            if(root!=null){root.setAlpha(0f);root.animate().alpha(1f).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();}
+        }).start();
     }
 
     private interface OnAction { void go(); }
