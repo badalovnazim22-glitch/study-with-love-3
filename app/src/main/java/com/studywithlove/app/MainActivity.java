@@ -4143,7 +4143,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                 p.setColor(0xFF8876A8);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(dp(2));c.drawCircle(fill,h/2f,dp(6),p);p.setStyle(android.graphics.Paint.Style.FILL);
             }
         };
-        prepBar.setLayerType(View.LAYER_TYPE_SOFTWARE,null);hero.addView(prepBar,lp(-1,dp(10),0,0,0,0));
+        prepBar.setLayerType(View.LAYER_TYPE_SOFTWARE,null);hero.addView(prepBar,lp(-1,10,0,0,0,0));
         root.addView(hero,lp(-1,-2,0,0,0,13));
 
         Button newGoal=button("＋  Новая цель",false);
@@ -4226,7 +4226,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                         private final android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
                         @Override protected void onDraw(android.graphics.Canvas c){float h=getHeight(),w=getWidth(),r=h/2f;p.setColor(blendColors(PINK,BG,.7f));c.drawRoundRect(0,0,w,h,r,r,p);p.setShader(new android.graphics.LinearGradient(0,0,w*progressValue[0],0,0xFF8068B4,0xFFD8B45E,android.graphics.Shader.TileMode.CLAMP));c.drawRoundRect(0,0,w*progressValue[0],h,r,r,p);p.setShader(null);}
                     };
-                    bottom.addView(miniProgress,lp(82,8,dp(7),0,0,0));
+                    bottom.addView(miniProgress,lp(82,8,7,0,0,0));
                 }
                 item.addView(bottom);
                 item.setOnLongClickListener(v->{showExamDeleteConfirmation(goalTitle,()->{Set<String> updated=new TreeSet<>(prefs.getStringSet("exam_goal_ids",new TreeSet<String>()));updated.remove(id);SharedPreferences.Editor e=prefs.edit().remove("exam_goal_title_"+id).remove("exam_goal_date_"+id).remove("exam_goal_created_"+id).putStringSet("exam_goal_ids",updated);if(id.equals(prefs.getString("exam_main_goal_id","")))e.remove("exam_main_goal_id");e.apply();render[0].run();});return true;});
