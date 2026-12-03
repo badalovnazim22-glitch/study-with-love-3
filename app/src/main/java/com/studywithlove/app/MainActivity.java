@@ -405,7 +405,7 @@ public class MainActivity extends Activity {
             englishBestStreak=state.getInt("saved_english_best_streak",englishBestStreak);
             int[] savedOrder=state.getIntArray("saved_english_question_order");
             if(savedOrder!=null){englishQuestionOrder.clear();for(int item:savedOrder)englishQuestionOrder.add(item);}
-            if("math_quiz_game".equals(currentScreen)){quizActive=true;showMathQuizQuestion();}
+            if("math_quiz_game".equals(currentScreen)||("math_quiz".equals(currentScreen)&&state.getBoolean("saved_quiz_active",false))){quizActive=true;showMathQuizQuestion();}
             else if("english_quiz_game".equals(currentScreen)){quizActive=true;showEnglishQuizQuestion();}
             else showScreenByKey(currentScreen);
         } else { showHome(); handleQuickAction(getIntent()); }
@@ -440,6 +440,7 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle outState){
         super.onSaveInstanceState(outState);
         outState.putString("saved_screen",currentScreen);
+        outState.putBoolean("saved_quiz_active",quizActive);
         outState.putString("saved_chapter",selectedChapter);
         outState.putString("saved_topic",selectedTopic);
         outState.putInt("saved_quiz_difficulty",quizDifficulty);
@@ -4062,7 +4063,7 @@ public class MainActivity extends Activity {
         long quizRemaining=quizActive&&quizTimed&&quizDeadline>0L?Math.max(0L,quizDeadline-SystemClock.elapsedRealtime()):-1L;
         applySavedTheme();
         updateSystemBarIcons();
-        showScreenByKey(currentScreen);
+        if("math_quiz".equals(currentScreen)&&quizActive)showMathQuizQuestion();else showScreenByKey(currentScreen);
         if(quizRemaining>=0L&&quizActive&&quizTimed){
             quizDeadline=SystemClock.elapsedRealtime()+quizRemaining;
             quizSeconds=(int)Math.max(1L,(quizRemaining+999L)/1000L);
