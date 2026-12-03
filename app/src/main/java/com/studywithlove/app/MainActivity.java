@@ -1157,6 +1157,16 @@ public class MainActivity extends Activity {
             android.widget.FrameLayout.LayoutParams navParams=new android.widget.FrameLayout.LayoutParams(-1,dp(62),Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
             navParams.leftMargin=dp(24);navParams.rightMargin=dp(24);navParams.bottomMargin=dp(10);
             overlay.addView(navigation,navParams);
+            if(Build.VERSION.SDK_INT>=21){
+                overlay.setOnApplyWindowInsetsListener((view,insets)->{
+                    int safeBottom=0;
+                    if(Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.navigationBars()|android.view.WindowInsets.Type.displayCutout());safeBottom=bars.bottom;}
+                    else safeBottom=insets.getSystemWindowInsetBottom();
+                    android.widget.FrameLayout.LayoutParams safeParams=(android.widget.FrameLayout.LayoutParams)navigation.getLayoutParams();
+                    safeParams.bottomMargin=dp(10)+safeBottom;navigation.setLayoutParams(safeParams);
+                    return insets;
+                });
+            }
             navigation.setTranslationY(0f);navigation.setAlpha(1f);
             setContentView(overlay);
         } else {
@@ -1956,9 +1966,9 @@ public class MainActivity extends Activity {
         // Refined progress panel: concise hierarchy and less vertical waste.
         LinearLayout continueCard = card();
         continueCard.setPadding(dp(22), dp(21), dp(22), dp(21));
-        continueCard.setBackground(homePanel(0xFF9D91D4, 19, isDarkAppearance() ? 0.15f : 0.085f));
+        continueCard.setBackground(homePanel(PINK, 19, isDarkAppearance() ? 0.15f : 0.085f));
         continueCard.setElevation(0f);
-        TextView progressCaption=text("ТВОЙ ПРОГРЕСС",11,0xFF8D82C2,true);
+        TextView progressCaption=text("ТВОЙ ПРОГРЕСС",11,PINK,true);
         continueCard.addView(progressCaption,lp(-1,-2,0,0,0,4));
         TextView encouragement=text("Каждый урок приближает к цели",21,DARK,true);
         encouragement.setMaxLines(2);
@@ -1968,13 +1978,13 @@ public class MainActivity extends Activity {
         overallHead.setGravity(Gravity.CENTER_VERTICAL);
         overallHead.addView(text("Учебный план", 13, DARK, true),
                 new LinearLayout.LayoutParams(0, dp(22), 1f));
-        overallHead.addView(text(overall + "%", 19, 0xFF8275B8, true));
+        overallHead.addView(text(overall + "%", 19, PINK, true));
         continueCard.addView(overallHead, lp(-1, 25, 0, 0, 0, 3));
         ProgressBar overallBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         overallBar.setMax(100);
         overallBar.setProgress(overall);
         if (Build.VERSION.SDK_INT >= 21) {
-            overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF9184C9));
+            overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));
             overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
         }
         continueCard.addView(overallBar, lp(-1, 10, 0, 3, 0, 8));
@@ -2048,14 +2058,14 @@ public class MainActivity extends Activity {
         int weeklyDone = weeklyMinutesLast7Days();
         int weeklyPercent = weeklyGoal <= 0 ? 0 : Math.min(100, weeklyDone * 100 / weeklyGoal);
         LinearLayout weeklyCard = card();
-        weeklyCard.setBackground(homePanel(0xFF9D91D4, 21, isDarkAppearance() ? 0.12f : 0.07f));
+        weeklyCard.setBackground(homePanel(PINK, 21, isDarkAppearance() ? 0.12f : 0.07f));
         weeklyCard.setElevation(0f);
         weeklyCard.setPadding(dp(14), dp(9), dp(14), dp(7));
         LinearLayout weeklyHead = new LinearLayout(this);
         weeklyHead.setGravity(Gravity.CENTER_VERTICAL);
-        weeklyHead.addView(text("НЕДЕЛЬНАЯ ЦЕЛЬ", 11, 0xFF8D82C2, true),
+        weeklyHead.addView(text("НЕДЕЛЬНАЯ ЦЕЛЬ", 11, PINK, true),
                 new LinearLayout.LayoutParams(0, dp(20), 1f));
-        weeklyHead.addView(text(weeklyPercent + "%", 13, 0xFF8275B8, true));
+        weeklyHead.addView(text(weeklyPercent + "%", 13, PINK, true));
         weeklyCard.addView(weeklyHead, lp(-1, 18, 0, 0, 0, 1));
         addText(weeklyCard, weeklyDone + " из " + weeklyGoal + " минут", 14, DARK, true);
         ProgressBar weeklyBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -2084,12 +2094,12 @@ public class MainActivity extends Activity {
             LinearLayout dayCell = new LinearLayout(this);
             dayCell.setOrientation(LinearLayout.VERTICAL);
             dayCell.setGravity(Gravity.CENTER);
-            TextView dayName = text(weekLabels[dayIndex], 9, isToday ? 0xFF8275B8 : MUTED, true);
+            TextView dayName = text(weekLabels[dayIndex], 9, isToday ? PINK : MUTED, true);
             dayName.setGravity(Gravity.CENTER);
             dayCell.addView(dayName, lp(-1, 14, 0, 0, 0, 2));
-            if (isToday) dayCell.setBackground(homePanel(0xFF9D91D4, 10, isDarkAppearance() ? 0.22f : 0.13f));
+            if (isToday) dayCell.setBackground(homePanel(PINK, 10, isDarkAppearance() ? 0.22f : 0.13f));
             TextView dayMark = text(dayMinutes > 0 ? "●" : "·",
-                    dayMinutes > 0 ? 15 : 14, dayMinutes > 0 ? 0xFF8D82C2 : MUTED, true);
+                    dayMinutes > 0 ? 15 : 14, dayMinutes > 0 ? PINK : MUTED, true);
             dayMark.setGravity(Gravity.CENTER);
             dayCell.addView(dayMark, lp(-1, 18, 0, 0, 0, 0));
             TextView minutesLabel = text(dayMinutes > 0 ? dayMinutes + "м" : "—", 9, MUTED, false);
@@ -2106,8 +2116,8 @@ public class MainActivity extends Activity {
         aiCard.setOrientation(LinearLayout.HORIZONTAL);
         aiCard.setGravity(Gravity.CENTER_VERTICAL);
         aiCard.setPadding(dp(14), dp(10), dp(14), dp(10));
-        aiCard.setBackground(homePanel(0xFFB9A5E8, 20, isDarkAppearance() ? 0.18f : 0.11f));
-        TextView aiIcon = text("✧", 28, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true);
+        aiCard.setBackground(homePanel(PINK, 20, isDarkAppearance() ? 0.18f : 0.11f));
+        TextView aiIcon = text("✧", 28, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true);
         aiIcon.setGravity(Gravity.CENTER);
         aiCard.addView(aiIcon, lp(42, 44, 0, 0, 10, 0));
         LinearLayout aiWords = new LinearLayout(this);
@@ -2126,7 +2136,7 @@ public class MainActivity extends Activity {
         reminder.setOrientation(LinearLayout.HORIZONTAL);
         reminder.setGravity(Gravity.CENTER_VERTICAL);
         reminder.setPadding(dp(8), dp(2), dp(7), dp(2));
-        reminder.setBackground(homePanel(0xFF8F91CF, 15, isDarkAppearance() ? 0.12f : 0.065f));
+        reminder.setBackground(homePanel(PINK, 15, isDarkAppearance() ? 0.12f : 0.065f));
         LinearLayout reminderWords = new LinearLayout(this);
         reminderWords.setOrientation(LinearLayout.VERTICAL);
         addText(reminderWords, "НАПОМИНАНИЯ", 8, isDarkAppearance()?0xFFC5B9F0:0xFF8583C9, true);
@@ -2666,7 +2676,7 @@ public class MainActivity extends Activity {
         LinearLayout question=card();question.setGravity(Gravity.CENTER);question.setPadding(dp(12),dp(22),dp(12),dp(22));addText(question,"ВЫБЕРИ ПРАВИЛЬНЫЙ ПЕРЕВОД",11,MUTED,true);TextView prompt=text(q[0],30,DARK,true);prompt.setGravity(Gravity.CENTER);question.addView(prompt,lp(-1,66,0,5,0,0));root.addView(question,lp(-1,-2,0,0,0,14));
         List<String> choices=new ArrayList<>();choices.add(q[1]);while(choices.size()<4){String[] candidate=englishWords[quizDifficulty][quizRandom.nextInt(englishWords[quizDifficulty].length)];if(!choices.contains(candidate[1]))choices.add(candidate[1]);}java.util.Collections.shuffle(choices,quizRandom);
         List<Button> answerButtons=new ArrayList<>();final boolean[] answerChosen={false};
-        for(int i=0;i<4;i+=2){LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);for(int j=i;j<i+2;j++){String answer=choices.get(j);Button option=button(answer,false);option.setTextSize(14);option.setAllCaps(false);option.setMinWidth(0);option.setMinimumWidth(0);option.setMaxLines(2);option.setEllipsize(android.text.TextUtils.TruncateAt.END);option.setGravity(Gravity.CENTER);option.setPadding(dp(6),dp(7),dp(6),dp(7));answerButtons.add(option);option.setOnClickListener(v->{if(!quizActive||!"english_quiz_game".equals(currentScreen)||answerChosen[0])return;answerChosen[0]=true;boolean correct=answer.equals(q[1]);if(!correct)saveEnglishReviewWord(q);for(Button candidate:answerButtons){candidate.setEnabled(false);String candidateText=candidate.getText().toString();if(candidateText.equals(q[1])){candidate.setBackground(shape(0xFFE1F4E7,20,0xFF54A96C));candidate.setTextColor(0xFF216B39);candidate.animate().scaleX(1.035f).scaleY(1.035f).setDuration(170).withEndAction(()->candidate.animate().scaleX(1f).scaleY(1f).setDuration(190).start()).start();}else if(candidate==option&&!correct){candidate.setBackground(shape(0xFFFFE8E8,20,0xFFE58A8A));candidate.setTextColor(0xFFB64242);}}
+        for(int i=0;i<4;i+=2){LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);for(int j=i;j<i+2;j++){String answer=choices.get(j);Button option=button(answer,false);option.setTextSize(14);option.setAllCaps(false);option.setMinWidth(0);option.setMinimumWidth(0);option.setMaxLines(2);option.setEllipsize(android.text.TextUtils.TruncateAt.END);option.setGravity(Gravity.CENTER);option.setPadding(dp(6),dp(7),dp(6),dp(7));answerButtons.add(option);option.setOnClickListener(v->{if(!quizActive||!"english_quiz_game".equals(currentScreen)||answerChosen[0])return;answerChosen[0]=true;boolean correct=answer.equals(q[1]);if(!correct)saveEnglishReviewWord(q);for(Button candidate:answerButtons){candidate.setEnabled(false);String candidateText=candidate.getText().toString();if(candidateText.equals(q[1])){candidate.setBackground(shape(quizFeedbackBackground(true),20,quizFeedbackBorder(true)));candidate.setTextColor(quizFeedbackText(true));candidate.animate().scaleX(1.035f).scaleY(1.035f).setDuration(170).withEndAction(()->candidate.animate().scaleX(1f).scaleY(1f).setDuration(190).start()).start();}else if(candidate==option&&!correct){candidate.setBackground(shape(quizFeedbackBackground(false),20,quizFeedbackBorder(false)));candidate.setTextColor(quizFeedbackText(false));}}
             haptic(option,correct);if(correct){quizStreak++;animateEnglishStreak(quizFlameView,quizStreakLabel,quizStreak);quizStreakLabel.setText(String.valueOf(quizStreak));}else{quizStreak=0;if(quizStreakLabel!=null){quizStreakLabel.setText("0");quizStreakLabel.setBackground(shape(blendColors(PALE,BG,0.12f),18,0));if(quizFlameView!=null){quizFlameView.animate().cancel();quizFlameView.setScaleX(1f);quizFlameView.setScaleY(1f);}}}
             new Handler(Looper.getMainLooper()).postDelayed(()->submitEnglishQuizAnswer(correct),360);});option.setIncludeFontPadding(false);LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(0,dp(72),1f);op.setMargins(dp(5),0,dp(5),0);row.addView(option,op);}root.addView(row,lp(-1,72,0,0,0,8));}
 
@@ -2853,7 +2863,7 @@ public class MainActivity extends Activity {
         final boolean[] mathAnswerChosen={false};
         for(int i=0;i<4;i+=2){
             LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
-            for(int j=i;j<i+2;j++){final int answer=choices.get(j);Button option=button(String.valueOf(answer),false);option.setTextSize(20);option.setAllCaps(false);option.setMinWidth(0);option.setMinimumWidth(0);option.setMaxLines(1);option.setGravity(Gravity.CENTER);option.setPadding(dp(6),dp(8),dp(6),dp(8));option.setOnClickListener(v->{if(!quizActive||mathAnswerChosen[0])return;mathAnswerChosen[0]=true;boolean correct=answer==quizAnswer;option.setBackground(shape(correct?0xFFE4F4E8:0xFFFFE8E8,22,correct?0xFF75B987:0xFFE58A8A));option.setTextColor(correct?0xFF287A43:0xFFB64242);if(correct){option.setElevation(dp(5));option.animate().scaleX(1.045f).scaleY(1.045f).setDuration(150).withEndAction(()->option.animate().scaleX(1f).scaleY(1f).setDuration(190).start()).start();}if(!correct){for(int k=0;k<row.getChildCount();k++){View child=row.getChildAt(k);if(child instanceof Button&&((Button)child).getText().toString().equals(String.valueOf(quizAnswer))){child.setBackground(shape(0xFFE4F4E8,22,0xFF75B987));((Button)child).setTextColor(0xFF287A43);}}}haptic(option,correct);new Handler(Looper.getMainLooper()).postDelayed(()->submitMathQuizAnswer(answer),250);});LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(0,dp(62),1f);op.setMargins(dp(5),0,dp(5),0);row.addView(option,op);}
+            for(int j=i;j<i+2;j++){final int answer=choices.get(j);Button option=button(String.valueOf(answer),false);option.setTextSize(20);option.setAllCaps(false);option.setMinWidth(0);option.setMinimumWidth(0);option.setMaxLines(1);option.setGravity(Gravity.CENTER);option.setPadding(dp(6),dp(8),dp(6),dp(8));option.setOnClickListener(v->{if(!quizActive||mathAnswerChosen[0])return;mathAnswerChosen[0]=true;boolean correct=answer==quizAnswer;option.setBackground(shape(quizFeedbackBackground(correct),22,quizFeedbackBorder(correct)));option.setTextColor(quizFeedbackText(correct));if(correct){option.setElevation(dp(5));option.animate().scaleX(1.045f).scaleY(1.045f).setDuration(150).withEndAction(()->option.animate().scaleX(1f).scaleY(1f).setDuration(190).start()).start();}if(!correct){for(int k=0;k<row.getChildCount();k++){View child=row.getChildAt(k);if(child instanceof Button&&((Button)child).getText().toString().equals(String.valueOf(quizAnswer))){child.setBackground(shape(quizFeedbackBackground(true),22,quizFeedbackBorder(true)));((Button)child).setTextColor(quizFeedbackText(true));}}}haptic(option,correct);new Handler(Looper.getMainLooper()).postDelayed(()->submitMathQuizAnswer(answer),250);});LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(0,dp(62),1f);op.setMargins(dp(5),0,dp(5),0);row.addView(option,op);}
             root.addView(row,lp(-1,-2,0,0,0,8));
         }
         if(quizTimed){
@@ -2869,6 +2879,10 @@ public class MainActivity extends Activity {
             quizHandler.post(quizTick);
         }
     }
+
+    private int quizFeedbackBackground(boolean correct){return isDarkAppearance()?(correct?0xFF203A30:0xFF422A2D):(correct?0xFFE4F4E8:0xFFFFE8E8);}
+    private int quizFeedbackBorder(boolean correct){return isDarkAppearance()?(correct?0xFF47785B:0xFF875052):(correct?0xFF75B987:0xFFE58A8A);}
+    private int quizFeedbackText(boolean correct){return isDarkAppearance()?(correct?0xFFB5E8C7:0xFFFFB9B9):(correct?0xFF287A43:0xFFB64242);}
 
     private void submitMathQuizAnswer(int answer) {
         if(!quizActive)return;
@@ -3531,7 +3545,7 @@ public class MainActivity extends Activity {
     private void acceptMiniAnswer(MiniQuestion q,String userAnswer,int index,boolean wrongOnly,View source){
         boolean correct=normalizeAnswer(userAnswer).equals(normalizeAnswer(q.answer));
         if(correct){miniScore++;clearMistake(q);haptic(source,true);playCorrectAnswerSound();}else{miniWrongQuestions.add(q);recordMistake(q,userAnswer);haptic(source,false);if(source!=null)source.animate().translationX(dp(8)).setDuration(45).withEndAction(()->source.animate().translationX(-dp(8)).setDuration(45).withEndAction(()->source.animate().translationX(0).setDuration(45).start()).start()).start();}
-        if(source instanceof Button){Button chosen=(Button)source;chosen.setBackground(shape(correct?0xFFE4F4E8:0xFFFFE8E8,22,correct?0xFF75B987:0xFFE58A8A));chosen.setTextColor(correct?0xFF287A43:0xFFB64242);new Handler(android.os.Looper.getMainLooper()).postDelayed(()->{if(!isFinishing()){chosen.setBackground(shape(0xFFFFFFFF,22,0xFFEADDE2));chosen.setTextColor(DARK);}},1050);}
+        if(source instanceof Button){Button chosen=(Button)source;chosen.setBackground(shape(quizFeedbackBackground(correct),22,quizFeedbackBorder(correct)));chosen.setTextColor(quizFeedbackText(correct));new Handler(android.os.Looper.getMainLooper()).postDelayed(()->{if(!isFinishing()){chosen.setBackground(shape(0xFFFFFFFF,22,0xFFEADDE2));chosen.setTextColor(DARK);}},1050);}
         boolean immediate=prefs.getBoolean("show_correct_immediately",true);
         if(!correct&&!immediate){if(miniDeferredFeedback.length()>0)miniDeferredFeedback.append("\\n\\n");miniDeferredFeedback.append("• ").append(q.prompt).append("\\nПравильный ответ: ").append(q.answer).append("\\n").append(q.explanation);}
         TextView feedback=text(correct?"✓  Верно! "+q.explanation:immediate?("✦  Правильный ответ: "+q.answer+"\\n"+q.explanation):"Ответ сохранён. Разбор появится в конце теста.",13,correct?0xFF287A43:0xFF9B4A58,true);feedback.setPadding(dp(12),dp(10),dp(12),dp(10));feedback.setBackground(shape(correct?0xFFF0F8F1:0xFFFFF2F2,14,0));root.addView(feedback,lp(-1,-2,0,7,0,4));
@@ -4342,7 +4356,9 @@ public class MainActivity extends Activity {
                 Math.min(getResources().getDisplayMetrics().widthPixels - dp(32), dp(420)), -2,
                 Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         params.setMargins(dp(16), dp(12), dp(16), 0);
+        if(Build.VERSION.SDK_INT>=21){overlay.setOnApplyWindowInsetsListener((view,insets)->{int safeTop;if(Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.statusBars()|android.view.WindowInsets.Type.displayCutout());safeTop=bars.top;}else safeTop=insets.getSystemWindowInsetTop();android.widget.FrameLayout.LayoutParams safe=(android.widget.FrameLayout.LayoutParams)view.getLayoutParams();safe.topMargin=dp(12)+safeTop;view.setLayoutParams(safe);return insets;});}
         decor.addView(overlay, params);
+        if(Build.VERSION.SDK_INT>=21)overlay.requestApplyInsets();
         overlay.setAlpha(0f);
         overlay.setTranslationY(dp(18));
         overlay.animate().alpha(1f).translationY(0).setDuration(220).start();
