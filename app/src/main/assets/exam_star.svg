@@ -1,13 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff8eb"/><stop offset=".52" stop-color="#f2e2cb"/><stop offset="1" stop-color="#fff4e5"/></linearGradient>
- <linearGradient id="gold" x1=".12" y1=".08" x2=".85" y2=".95"><stop stop-color="#fffdf0"/><stop offset=".18" stop-color="#e9d4a7"/><stop offset=".38" stop-color="#fff8d9"/><stop offset=".57" stop-color="#b78b4e"/><stop offset=".73" stop-color="#fff2c7"/><stop offset="1" stop-color="#9d7040"/></linearGradient>
+  <linearGradient id="gold" x1=".12" y1=".08" x2=".85" y2=".95"><stop stop-color="#fffdf0"/><stop offset=".18" stop-color="#e9d4a7"/><stop offset=".38" stop-color="#fff8d9"/><stop offset=".57" stop-color="#b78b4e"/><stop offset=".73" stop-color="#fff2c7"/><stop offset="1" stop-color="#9d7040"/></linearGradient>
  <radialGradient id="glow"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#ffe6a4" stop-opacity="0"/></radialGradient>
  <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 </defs>
-<rect x="8" y="8" width="496" height="496" rx="112" fill="url(#tile)"/>
-<path d="M52 122Q72 30 190 25" fill="none" stroke="#fff" stroke-width="13" opacity=".55" stroke-linecap="round"/>
-<path d="M82 400Q112 480 210 486" fill="none" stroke="#fff" stroke-width="8" opacity=".35" stroke-linecap="round"/>
 <path d="M256 74 C275 190 305 218 438 256 C305 294 275 322 256 438 C237 322 207 294 74 256 C207 218 237 190 256 74Z" fill="#8c6338" opacity=".22" transform="translate(0 10)"/>
 <path d="M256 74 C275 190 305 218 438 256 C305 294 275 322 256 438 C237 322 207 294 74 256 C207 218 237 190 256 74Z" fill="url(#gold)" stroke="#b58a50" stroke-width="4"/>
 <path d="M256 91 C265 197 297 225 416 256 C297 287 265 315 256 421 C247 315 215 287 96 256 C215 225 247 197 256 91Z" fill="none" stroke="#fff9e8" stroke-width="5" opacity=".9"/>
