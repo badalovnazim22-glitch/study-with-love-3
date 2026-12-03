@@ -4081,7 +4081,17 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         final int lavender=themeSurfaceColor(0xFFF0ECFA), outline=blendColors(PINK,BG,0.46f);
         LinearLayout hero=new LinearLayout(this);hero.setOrientation(LinearLayout.VERTICAL);
         hero.setPadding(dp(18),dp(16),dp(18),dp(15));
-        hero.setBackground(shape(lavender,25,0));
+        ThemePalette examPalette=ThemePalette.resolve(this,prefs);
+        int gradientStart=blendColors(examPalette.surface,examPalette.accent,examPalette.dark?0.24f:0.15f);
+        int gradientMiddle=blendColors(examPalette.surface,examPalette.soft,examPalette.dark?0.20f:0.58f);
+        int gradientEnd=blendColors(examPalette.surface,examPalette.soft,examPalette.dark?0.10f:0.18f);
+        GradientDrawable examHeroGradient=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{gradientStart,gradientMiddle,gradientEnd});
+        examHeroGradient.setGradientType(GradientDrawable.LINEAR_GRADIENT);
+        examHeroGradient.setCornerRadius(dp(25));
+        examHeroGradient.setStroke(dp(1),blendColors(examPalette.border,examPalette.surface,0.28f));
+        hero.setBackground(examHeroGradient);
+        if(Build.VERSION.SDK_INT>=21)hero.setElevation(dp(1));
         addText(hero,"ГЛАВНЫЙ ЭКЗАМЕН",11,MUTED,true);
 
         LinearLayout heroRow=new LinearLayout(this);heroRow.setGravity(Gravity.CENTER_VERTICAL);
