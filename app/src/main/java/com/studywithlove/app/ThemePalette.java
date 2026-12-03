@@ -8,12 +8,13 @@ import android.os.Build;
 /** Single source of truth for application theme colors and effective day/night state. */
 public final class ThemePalette {
     public final String theme;
-    public final int background, accent, soft, text, muted, surface, border;
-    public final boolean dark;
+    public final int background, accent, decorativeAccent, onAccent, success, error, soft, text, muted, surface, border;
+    public final boolean dark, accentDecorative;
 
-    private ThemePalette(String theme,int background,int accent,int soft,int text,int muted,int surface,int border,boolean dark) {
-        this.theme=theme;this.background=background;this.accent=accent;this.soft=soft;
-        this.text=text;this.muted=muted;this.surface=surface;this.border=border;this.dark=dark;
+    private ThemePalette(String theme,int background,int accent,int decorativeAccent,int onAccent,int success,int error,int soft,int text,int muted,int surface,int border,boolean dark,boolean accentDecorative) {
+        this.theme=theme;this.background=background;this.accent=accent;this.decorativeAccent=decorativeAccent;
+        this.onAccent=onAccent;this.success=success;this.error=error;this.soft=soft;
+        this.text=text;this.muted=muted;this.surface=surface;this.border=border;this.dark=dark;this.accentDecorative=accentDecorative;
     }
 
     public static String effectiveTheme(Context context,SharedPreferences prefs) {
@@ -80,7 +81,41 @@ public final class ThemePalette {
         }
         boolean dark=isDark(bg);
         if(prefs!=null&&prefs.contains("app_accent_color")&&!"custom".equals(theme)&&!"system".equals(theme))accent=prefs.getInt("app_accent_color",accent);
-        return new ThemePalette(theme,bg,accent,soft,ink,muted,surface,border,dark);
+        int decorativeAccent=accent;
+        boolean accentDecorative=contrastRatio(accent,bg)<4.5;
+        accent=ensureContrast(accent,bg,4.5);
+        int onAccent=contrastRatio(0xFFFFFFFF,accent)>=contrastRatio(0xFF111111,accent)?0xFFFFFFFF:0xFF111111;
+        int success=ensureContrast(0xFF287A43,bg,4.5);
+        int error=ensureContrast(0xFFB64242,bg,4.5);
+        return new ThemePalette(theme,bg,accent,decorativeAccent,onAccent,success,error,soft,ink,muted,surface,border,dark,accentDecorative);
+    }
+
+    public static double contrastRatio(int first,int second) {
+        double a=relativeLuminance(first),b=relativeLuminance(second);
+        return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
+    }
+    private static double relativeLuminance(int color) {
+        double r=linear((color>>16)&255),g=linear((color>>8)&255),b=linear(color&255);
+        return 0.2126*r+0.7152*g+0.0722*b;
+    }
+    private static int ensureContrast(int foreground,int background,double minimum) {
+        if(contrastRatio(foreground,background)>=minimum)return foreground;
+        int black=0xFF111111,white=0xFFFFFFFF;
+        int target=contrastRatio(black,background)>=contrastRatio(white,background)?black:white;
+        int low=0,high=100;
+        for(int i=0;i<10;i++) {
+            int mid=(low+high)/2;
+            int candidate=blend(foreground,target,mid/100f);
+            if(contrastRatio(candidate,background)>=minimum)high=mid;else low=mid+1;
+        }
+        return blend(foreground,target,high/100f);
+    }
+    private static int blend(int foreground,int background,float weight) {
+        float w=Math.max(0f,Math.min(1f,weight));
+        return android.graphics.Color.rgb(
+                Math.round(android.graphics.Color.red(foreground)*(1-w)+android.graphics.Color.red(background)*w),
+                Math.round(android.graphics.Color.green(foreground)*(1-w)+android.graphics.Color.green(background)*w),
+                Math.round(android.graphics.Color.blue(foreground)*(1-w)+android.graphics.Color.blue(background)*w));
     }
 
     private static boolean isDark(int color) {
