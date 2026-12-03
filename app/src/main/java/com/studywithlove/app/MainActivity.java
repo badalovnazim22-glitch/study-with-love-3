@@ -4140,9 +4140,9 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                 top.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
                 LinearLayout number=new LinearLayout(this);number.setOrientation(LinearLayout.VERTICAL);number.setGravity(Gravity.CENTER);number.setBackgroundColor(android.graphics.Color.TRANSPARENT);TextView big=text(remain<0?"—":String.valueOf(remain),30,PINK,true);big.setGravity(Gravity.CENTER);TextView unit=text(remain==0?"СЕГОДНЯ":"ДНЕЙ",9,MUTED,true);unit.setGravity(Gravity.CENTER);number.addView(big);number.addView(unit);top.addView(number,lp(82,78,8,0,0,0));item.addView(top);
                 LinearLayout actions=new LinearLayout(this);actions.setOrientation(LinearLayout.HORIZONTAL);actions.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-                TextView main=examGoalIconButton(isMain?"✦":"✧",isMain?"Главная цель":"Сделать главной",0xFFB58A45,0xFFF4EBDD);
-                TextView edit=examGoalIconButton("✎","Изменить цель",0xFF9B879D,0xFFECE8F0);
-                TextView delete=examGoalIconButton("▤","Удалить цель",0xFFB77D8D,0xFFF4E4EA);
+                ImageView main=examGoalIconButton("exam_star.svg","Сделать главной целью");
+                ImageView edit=examGoalIconButton("exam_pencil.svg","Изменить цель");
+                ImageView delete=examGoalIconButton("exam_delete.svg","Удалить цель");
                 main.setOnClickListener(v->animateExamMainGoalSelection(main,()->{prefs.edit().putString("exam_main_goal_id",id).apply();render[0].run();}));
                 edit.setOnClickListener(v->showExamGoalForm(id));
                 delete.setOnClickListener(v->showExamDeleteConfirmation(goalTitle,()->{Set<String> updated=new TreeSet<>(prefs.getStringSet("exam_goal_ids",new TreeSet<String>()));updated.remove(id);SharedPreferences.Editor e=prefs.edit().remove("exam_goal_title_"+id).remove("exam_goal_date_"+id).remove("exam_goal_created_"+id).putStringSet("exam_goal_ids",updated);if(id.equals(prefs.getString("exam_main_goal_id","")))e.remove("exam_main_goal_id");e.apply();render[0].run();}));
@@ -4156,16 +4156,18 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         };
         render[0].run();
     }
-    private TextView examGoalIconButton(String glyph,String description,int color,int backgroundColor){
-        TextView icon=text(glyph,34,color,true);icon.setGravity(Gravity.CENTER);icon.setIncludeFontPadding(true);
-        icon.setPadding(0,0,0,0);icon.setMinHeight(0);icon.setMinimumHeight(0);icon.setMinWidth(0);icon.setMinimumWidth(0);
-        icon.setContentDescription(description);icon.setBackground(shape(themeSurfaceColor(backgroundColor),25,0));
+    private ImageView examGoalIconButton(String assetName,String description){
+        ImageView icon=new ImageView(this);
+        try{com.caverock.androidsvg.SVG svg=com.caverock.androidsvg.SVG.getFromAsset(getAssets(),assetName);icon.setImageDrawable(new android.graphics.drawable.PictureDrawable(svg.renderToPicture()));}
+        catch(Exception error){android.util.Log.e("StudyWithLove","Unable to load exam icon: "+assetName,error);}
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);icon.setAdjustViewBounds(true);icon.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+        icon.setContentDescription(description);icon.setBackgroundColor(Color.TRANSPARENT);icon.setPadding(0,0,0,0);
         icon.setClickable(true);icon.setFocusable(true);return icon;
     }
 
     private void animateExamMainGoalSelection(View star,Runnable onSelected){
         star.animate().cancel();
-        if(star instanceof TextView){((TextView)star).setText("✦");((TextView)star).setTextColor(0xFFB58A45);}
+        
         star.setScaleX(0.72f);star.setScaleY(0.72f);star.setRotation(-28f);star.setAlpha(0.72f);
         star.animate().scaleX(1.28f).scaleY(1.28f).rotation(14f).alpha(1f).setDuration(175)
             .setInterpolator(new android.view.animation.OvershootInterpolator(1.25f))
