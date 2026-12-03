@@ -1025,7 +1025,7 @@ public class MainActivity extends Activity {
     private void compactButtons(View view) {
         if (view instanceof Button) {
             android.view.ViewGroup.LayoutParams params = view.getLayoutParams();
-            int compactHeight = dp(44);
+            int compactHeight = dp(48);
             if (params != null && params.height > compactHeight) {
                 params.height = compactHeight;
                 view.setLayoutParams(params);
@@ -1280,7 +1280,8 @@ public class MainActivity extends Activity {
             TextView settings = text("⚙", 19, PINK, false); settings.setGravity(Gravity.CENTER);
             settings.setBackgroundColor(android.graphics.Color.TRANSPARENT);
             settings.setContentDescription("Открыть настройки");
-            brandRow.addView(settings, lp(42, 44, 5, 0, 0, 0));
+            settings.setMinimumWidth(dp(48));settings.setMinimumHeight(dp(48));
+            brandRow.addView(settings, lp(48, 48, 5, 0, 0, 0));
             settings.setOnClickListener(v -> {settings.animate().rotationBy(90f).scaleX(1.18f).scaleY(1.18f).setDuration(170).withEndAction(()->{settings.animate().rotationBy(90f).scaleX(1f).scaleY(1f).setDuration(180).start();showSettings();}).start();});
         }
         root.addView(brandRow, lp(-1, 48, 0, 0, 0, 16));
@@ -1294,17 +1295,18 @@ public class MainActivity extends Activity {
                 back.setContentDescription("Назад");
                 back.setBackground(shape(themeSurfaceColor(PALE),13,0));
                 back.setOnClickListener(v->handleBackNavigation());
-                titleRow.addView(back,lp(32,32,0,0,10,0));
+                back.setMinimumWidth(dp(48));back.setMinimumHeight(dp(48));
+                titleRow.addView(back,lp(48,48,0,0,10,0));
                 TextView h = text(title, 22, DARK, true);
                 h.setLetterSpacing(-0.02f);
-                titleRow.addView(h,new LinearLayout.LayoutParams(0,dp(40),1f));
+                titleRow.addView(h,new LinearLayout.LayoutParams(0,dp(48),1f));
                 if("math_quiz".equals(currentScreen)||"english_quiz".equals(currentScreen)){
                     TextView awards=text("🏅",21,PINK,true);awards.setGravity(Gravity.CENTER);
-                    awards.setBackground(shape(themeSurfaceColor(PALE),13,0));awards.setContentDescription("Достижения");
+                    awards.setBackground(shape(themeSurfaceColor(PALE),13,0));awards.setContentDescription("Достижения");awards.setMinimumWidth(dp(48));awards.setMinimumHeight(dp(48));
                     awards.setOnClickListener(v->{if("math_quiz".equals(currentScreen))showMathQuizAchievements();else showEnglishQuizAchievements();});
-                    titleRow.addView(awards,lp(40,40,0,0,0,0));
+                    titleRow.addView(awards,lp(48,48,0,0,0,0));
                 }
-                root.addView(titleRow,lp(-1,40,0,0,0,10));
+                root.addView(titleRow,lp(-1,48,0,0,0,10));
             } else {
                 TextView h = text(title, 23, DARK, true);
                 h.setLetterSpacing(-0.02f);
@@ -1542,15 +1544,14 @@ public class MainActivity extends Activity {
             showSettingsInternal();
         } catch (RuntimeException error) {
             android.util.Log.e("StudyWithLove", "Failed to open settings", error);
-            String details = error.getClass().getSimpleName() + (error.getMessage() == null ? "" : ": " + error.getMessage());
             try {
                 new android.app.AlertDialog.Builder(dialogContext())
                     .setTitle("Не удалось открыть настройки")
-                    .setMessage(details)
+                    .setMessage("Произошла внутренняя ошибка. Попробуй открыть настройки ещё раз.")
                     .setPositiveButton("Понятно", null)
                     .show();
             } catch (RuntimeException dialogError) {
-                android.widget.Toast.makeText(this, "Ошибка настроек: " + details, android.widget.Toast.LENGTH_LONG).show();
+                android.widget.Toast.makeText(this, "Не удалось открыть настройки. Попробуй ещё раз.", android.widget.Toast.LENGTH_LONG).show();
             }
         }
     }
@@ -1860,7 +1861,7 @@ public class MainActivity extends Activity {
             getWindow().setStatusBarColor(BG);
             getWindow().setNavigationBarColor(BG);
             if(Build.VERSION.SDK_INT>=29){getWindow().setStatusBarContrastEnforced(false);getWindow().setNavigationBarContrastEnforced(false);}
-            if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(true);
+            if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
             updateSystemBarIcons();
         }
     }
@@ -4272,9 +4273,9 @@ public class MainActivity extends Activity {
         currentScreen="diary";
         base("","");
         LinearLayout diaryTitleRow=new LinearLayout(this);diaryTitleRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView diaryBack=createStandardBackButton(()->showHome());diaryTitleRow.addView(diaryBack,lp(32,32,0,0,10,0));
+        TextView diaryBack=createStandardBackButton(()->showHome());diaryBack.setMinimumWidth(dp(48));diaryBack.setMinimumHeight(dp(48));diaryTitleRow.addView(diaryBack,lp(48,48,0,0,10,0));
         TextView diaryTitle=text("Дневник успехов ♡",23,DARK,true);diaryTitle.setLetterSpacing(-0.02f);diaryTitleRow.addView(diaryTitle,new LinearLayout.LayoutParams(0,dp(42),1f));
-        HeaderActionIconView diaryTopSearch=new HeaderActionIconView(this,1,PINK);diaryTopSearch.setContentDescription("Поиск по дневнику");diaryTitleRow.addView(diaryTopSearch,lp(40,40,0,0,0,0));root.addView(diaryTitleRow,lp(-1,46,0,0,0,3));
+        HeaderActionIconView diaryTopSearch=new HeaderActionIconView(this,1,PINK);diaryTopSearch.setContentDescription("Поиск по дневнику");diaryTopSearch.setMinimumWidth(dp(48));diaryTopSearch.setMinimumHeight(dp(48));diaryTitleRow.addView(diaryTopSearch,lp(48,48,0,0,0,0));root.addView(diaryTitleRow,lp(-1,50,0,0,0,3));
         addText(root,"МАЛЕНЬКАЯ ПОБЕДА СЕГОДНЯ",11,PINK,true);
         EditText note=new EditText(this);note.setHint("Сегодня у меня получилось...");
         String savedDiaryDraft=prefs.getString("diary_draft","");
@@ -4286,14 +4287,14 @@ public class MainActivity extends Activity {
         final String[] selectedTag={"Учёба"}, editingId={null}, activeFilter={"Все"}, queryValue={""};
         Set<String> customTags=new TreeSet<>(prefs.getStringSet("diary_custom_tags",new TreeSet<String>()));
         LinearLayout tags=new LinearLayout(this);tags.setOrientation(LinearLayout.HORIZONTAL);tags.setGravity(Gravity.CENTER_VERTICAL);
-        HorizontalScrollView tagScroll=new HorizontalScrollView(this);tagScroll.setHorizontalScrollBarEnabled(false);tagScroll.addView(tags);root.addView(tagScroll,lp(-1,38,0,0,0,7));
+        HorizontalScrollView tagScroll=new HorizontalScrollView(this);tagScroll.setHorizontalScrollBarEnabled(false);tagScroll.addView(tags);root.addView(tagScroll,lp(-1,48,0,0,0,7));
         Runnable[] render={null};
         Runnable[] refreshTags=new Runnable[1];
         refreshTags[0]=()->{
             tags.removeAllViews();
             List<String> names=new ArrayList<>();names.add("Учёба");names.add("Дисциплина");names.add("Отдых");names.add("Прогресс");for(String t:customTags)if(!names.contains(t))names.add(t);
-            for(String tag:names){TextView chip=text("#"+tag,11,tag.equals(selectedTag[0])?PINK:MUTED,true);chip.setGravity(Gravity.CENTER);chip.setPadding(dp(8),dp(4),dp(8),dp(4));chip.setBackground(shape(themeSurfaceColor(tag.equals(selectedTag[0])?0xFFFFE8EF:0xFFF7F3F4),16,tag.equals(selectedTag[0])?PINK:blendColors(PINK,BG,0.55f)));tags.addView(chip,lp(-2,36,0,0,6,0));chip.setOnClickListener(v->{selectedTag[0]=tag;for(int k=0;k<tags.getChildCount();k++){TextView q=(TextView)tags.getChildAt(k);boolean on=q.getText().toString().equals("#"+tag);q.setTextColor(on?PINK:MUTED);q.setBackground(shape(themeSurfaceColor(on?0xFFFFE8EF:0xFFF7F3F4),18,on?PINK:blendColors(PINK,BG,0.55f)));}});}
-            TextView addTag=text("＋ Свой тег",10,PINK,true);addTag.setGravity(Gravity.CENTER);addTag.setPadding(dp(8),dp(4),dp(8),dp(4));addTag.setBackground(shape(themeSurfaceColor(PALE),16,blendColors(PINK,BG,0.55f)));tags.addView(addTag,lp(-2,36,0,0,0,0));
+            for(String tag:names){TextView chip=text("#"+tag,11,tag.equals(selectedTag[0])?PINK:MUTED,true);chip.setGravity(Gravity.CENTER);chip.setPadding(dp(8),dp(4),dp(8),dp(4));chip.setBackground(shape(themeSurfaceColor(tag.equals(selectedTag[0])?0xFFFFE8EF:0xFFF7F3F4),16,tag.equals(selectedTag[0])?PINK:blendColors(PINK,BG,0.55f)));chip.setMinHeight(dp(48));tags.addView(chip,lp(-2,48,0,0,6,0));chip.setOnClickListener(v->{selectedTag[0]=tag;for(int k=0;k<tags.getChildCount();k++){TextView q=(TextView)tags.getChildAt(k);boolean on=q.getText().toString().equals("#"+tag);q.setTextColor(on?PINK:MUTED);q.setBackground(shape(themeSurfaceColor(on?0xFFFFE8EF:0xFFF7F3F4),18,on?PINK:blendColors(PINK,BG,0.55f)));}});}
+            TextView addTag=text("＋ Свой тег",10,PINK,true);addTag.setGravity(Gravity.CENTER);addTag.setPadding(dp(8),dp(4),dp(8),dp(4));addTag.setBackground(shape(themeSurfaceColor(PALE),16,blendColors(PINK,BG,0.55f)));addTag.setMinHeight(dp(48));tags.addView(addTag,lp(-2,48,0,0,0,0));
             addTag.setOnClickListener(v->{EditText input=new EditText(this);input.setSingleLine(true);input.setTextSize(15);input.setTextColor(DARK);input.setHint("Например: Книги");input.setPadding(dp(12),dp(8),dp(12),dp(8));input.setBackground(shape(themeSurfaceColor(0xFFFFFFFF),14,blendColors(PINK,BG,0.55f)));LinearLayout wrap=new LinearLayout(this);wrap.setPadding(dp(20),dp(8),dp(20),0);wrap.addView(input,lp(-1,48,0,0,0,0));new android.app.AlertDialog.Builder(dialogContext()).setTitle("Новый хэштег").setView(wrap).setNegativeButton("Отмена",null).setPositiveButton("Добавить",(d,w)->{String tag=input.getText().toString().trim().replace("#","").replaceAll("\\s+","");if(tag.isEmpty()){showAppMessage("Введи название тега");return;}customTags.add(tag);prefs.edit().putStringSet("diary_custom_tags",customTags).apply();selectedTag[0]=tag;refreshTags[0].run();if(render[0]!=null)render[0].run();}).show();});
         };
         refreshTags[0].run();
@@ -4388,9 +4389,12 @@ public class MainActivity extends Activity {
 
     private void showAppMessage(String message) {
         if (message == null || message.trim().isEmpty()) return;
-        String lower = message.toLowerCase(new Locale("ru"));
-        boolean warning = lower.contains("не удалось") || lower.contains("ошиб") || lower.contains("недоступ") || lower.contains("не распознан");
-        showSavedBanner(warning ? "Обрати внимание" : "Study with Love", message);
+        showSavedBanner("Study with Love", message);
+    }
+
+    private void showAppWarning(String message) {
+        if (message == null || message.trim().isEmpty()) return;
+        showSavedBanner("Обрати внимание", message);
     }
 
     public static boolean showForegroundReminder(String message) {
