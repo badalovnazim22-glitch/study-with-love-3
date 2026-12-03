@@ -2752,7 +2752,7 @@ public class MainActivity extends Activity {
             haptic(option,correct);if(correct){quizStreak++;animateEnglishStreak(quizFlameView,quizStreakLabel,quizStreak);quizStreakLabel.setText(String.valueOf(quizStreak));}else{quizStreak=0;if(quizStreakLabel!=null){quizStreakLabel.setText("0");quizStreakLabel.setBackground(shape(blendColors(PALE,BG,0.12f),18,0));if(quizFlameView!=null){quizFlameView.animate().cancel();quizFlameView.setScaleX(1f);quizFlameView.setScaleY(1f);}}}
             new Handler(Looper.getMainLooper()).postDelayed(()->submitEnglishQuizAnswer(correct),360);});option.setIncludeFontPadding(false);LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(0,dp(72),1f);op.setMargins(dp(5),0,dp(5),0);row.addView(option,op);}root.addView(row,lp(-1,72,0,0,0,8));}
 
-        if(quizTimed){quizTick=()->{if(!quizActive||!"english_quiz_game".equals(currentScreen))return;long left=quizDeadline-SystemClock.elapsedRealtime();if(left<=0){if(quizTimerLabel!=null)quizTimerLabel.setText("0 сек");if(quizTimerBar!=null)quizTimerBar.setProgress(0);endEnglishQuiz(true);return;}int sec=(int)((left+999)/1000);if(quizTimerLabel!=null){quizTimerLabel.setText(sec+" сек");quizTimerLabel.setTextColor(sec<=3?0xFFC65B5B:DARK);}if(quizTimerBar!=null){quizTimerBar.setProgress((int)Math.max(0,Math.min(1000,left*1000L/(quizSeconds*1000L))));if(Build.VERSION.SDK_INT>=21)quizTimerBar.setProgressTintList(android.content.res.ColorStateList.valueOf(sec<=3?0xFFC65B5B:0xFF4B9FAF));}quizHandler.postDelayed(quizTick,50);};quizHandler.post(quizTick);}
+        if(quizTimed){quizTick=()->{if(!quizActive||!"english_quiz_game".equals(currentScreen))return;long left=quizDeadline-SystemClock.elapsedRealtime();if(left<=0){if(quizTimerLabel!=null)quizTimerLabel.setText("0 сек");if(quizTimerBar!=null)quizTimerBar.setProgress(0);endEnglishQuiz(true);return;}int sec=(int)((left+999)/1000);if(quizTimerLabel!=null){quizTimerLabel.setText(sec+" сек");quizTimerLabel.setTextColor(sec<=3?0xFFC65B5B:DARK);}if(quizTimerBar!=null){quizTimerBar.setProgress((int)Math.max(0,Math.min(1000,left*1000L/(quizSeconds*1000L))));if(Build.VERSION.SDK_INT>=21)quizTimerBar.setProgressTintList(android.content.res.ColorStateList.valueOf(sec<=3?ERROR:PINK));}quizHandler.postDelayed(quizTick,50);};quizHandler.post(quizTick);}
     }
 
     private void animateEnglishStreak(TextView flame,TextView label,int streak){
@@ -3909,7 +3909,7 @@ public class MainActivity extends Activity {
         currentScreen="pomodoro";
         base("Таймер","");
         int bg=themeSurfaceColor(0xFFFFFFFF);
-        int track=themeSurfaceColor(0xFFFCEEF2);
+        int track=themeSurfaceColor(PALE);
         int fg=DARK;
         int muted=MUTED;
         if(timerRemainingMs<=0)timerRemainingMs=(timerIsBreak?selectedBreakMinutes:selectedStudyMinutes)*60000L;
@@ -5407,7 +5407,7 @@ public class MainActivity extends Activity {
         LinearLayout legend=new LinearLayout(this);legend.setGravity(Gravity.CENTER_VERTICAL);
         View dot=new View(this);dot.setBackground(shape(PINK,20,0));legend.addView(dot,lp(9,9,0,0,6,0));
         TextView studiedLabel=text("Занимался(ась)",10,MUTED,false);legend.addView(studiedLabel);
-        View todayDot=new View(this);todayDot.setBackground(shape(0xFFFFE3EC,20,PINK));legend.addView(todayDot,lp(9,9,0,0,6,0));
+        View todayDot=new View(this);todayDot.setBackground(shape(PALE,20,PINK));legend.addView(todayDot,lp(9,9,0,0,6,0));
         TextView todayLabel=text("Сегодня",10,MUTED,false);legend.addView(todayLabel,lp(-2,-2,0,0,0,0));
         box.addView(legend,lp(-1,18,0,2,0,0));
         if(statsCalendarHost!=null){statsCalendarHost.removeAllViews();statsCalendarHost.addView(box,lp(-1,-2,0,0,0,0));}
@@ -5492,7 +5492,7 @@ public class MainActivity extends Activity {
                 words.addView(playing,lp(-1,-2,0,2,0,0));
             }
             row.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
-            TextView control=text(active?"Ⅱ":"▶",active?15:14,selected?0xFFFFFFFF:themeAccent,true);
+            TextView control=text(active?"Ⅱ":"▶",active?15:14,selected?ON_ACCENT:themeAccent,true);
             control.setGravity(Gravity.CENTER);
             control.setIncludeFontPadding(false);
             control.setBackground(shape(selected?themeAccent:blendColors(PALE,BG,isDarkAppearance()?0.20f:0.15f),18,selected?themeAccent:outline));
