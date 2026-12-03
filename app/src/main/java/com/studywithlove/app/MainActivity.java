@@ -4082,15 +4082,12 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         LinearLayout hero=new LinearLayout(this);hero.setOrientation(LinearLayout.VERTICAL);
         hero.setPadding(dp(15),dp(11),dp(15),dp(10));
         ThemePalette examPalette=ThemePalette.resolve(this,prefs);
-        // A brighter, more expressive three-stop gradient while staying tied to the active theme.
-        int gradientStart=blendColors(examPalette.surface,examPalette.accent,examPalette.dark?0.18f:0.30f);
-        int gradientMiddle=blendColors(examPalette.surface,examPalette.soft,examPalette.dark?0.22f:0.36f);
-        int gradientEnd=blendColors(examPalette.surface,examPalette.accent,examPalette.dark?0.28f:0.42f);
-        GradientDrawable examHeroGradient=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{gradientStart,gradientMiddle,gradientEnd});
+        // Clean pearl-lavender glass finish: no grey cast or harsh white hotspots.
+        GradientDrawable examHeroGradient=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{0xFFF0EAFE,0xFFFCFAFF,0xFFECE4FC});
         examHeroGradient.setGradientType(GradientDrawable.LINEAR_GRADIENT);
         examHeroGradient.setCornerRadius(dp(25));
-        examHeroGradient.setStroke(dp(1),blendColors(examPalette.border,examPalette.surface,0.28f));
+        examHeroGradient.setStroke(dp(1),0xFFD9CFF0);
         hero.setBackground(examHeroGradient);
         if(Build.VERSION.SDK_INT>=21)hero.setElevation(dp(1));
         addText(hero,"ГЛАВНЫЙ ЭКЗАМЕН",11,MUTED,true);
@@ -4162,10 +4159,10 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                         new int[]{0xFF8068B4,0xFFB88BCF,0xFFD8B45E},
                         null,android.graphics.Shader.TileMode.CLAMP));
                 c.drawRoundRect(left,center-trackH/2f,left+fill,center+trackH/2f,radius,radius,p);p.setShader(null);
-                float knobX=Math.max(left,Math.min(right,left+fill)),knobR=dp(9);
-                p.setColor(blendColors(examPalette.surface,0xFFFFFFFF,.35f));p.setShadowLayer(dp(3),0,dp(2),0x44000000);
+                float knobX=Math.max(left,Math.min(right,left+fill)),knobR=dp(7);
+                p.setColor(0xFFFFFCFF);p.setShadowLayer(dp(1.5f),0,dp(1),0x26000000);
                 c.drawCircle(knobX,center,knobR,p);p.clearShadowLayer();
-                p.setColor(examPalette.accent);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(dp(2));
+                p.setColor(0xFFAA91D2);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(dp(1));
                 c.drawCircle(knobX,center,knobR,p);p.setStyle(android.graphics.Paint.Style.FILL);
             }
         };
