@@ -1988,7 +1988,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
 
         // Refined progress panel: concise hierarchy and less vertical waste.
         LinearLayout continueCard = card();
-        continueCard.setPadding(dp(22), dp(21), dp(22), dp(21));
+        continueCard.setPadding(dp(18), dp(16), dp(18), dp(16));
         continueCard.setBackground(shape(Color.WHITE, 19, 0xFFE5DCF2));
         continueCard.setElevation(0f);
         TextView progressCaption=text("ТВОЙ ПРОГРЕСС",11,PINK,true);
@@ -2010,7 +2010,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));
             overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
         }
-        continueCard.addView(overallBar, lp(-1, 10, 0, 3, 0, 8));
+        continueCard.addView(overallBar, lp(-1, 13, 0, 3, 0, 6));
         LinearLayout completedRow = new LinearLayout(this);
         completedRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView completedLabel=text(completedTopics + " из " + totalTopics + " тем завершено",12,DARK,false);
@@ -2032,7 +2032,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         if(hasResumeTopic){
             Button resumeButton=button("▶  Продолжить · "+topicToResume,true);
             resumeButton.setAllCaps(false);
-            resumeButton.setTextSize(14);
+            resumeButton.setTextSize(13);
             resumeButton.setMaxLines(1);
             resumeButton.setEllipsize(android.text.TextUtils.TruncateAt.END);
             resumeButton.setBackground(shape(0xFF9477CA,14,0));
@@ -2042,7 +2042,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             }
             resumeButton.setElevation(dp(1));
             resumeButton.setTextColor(Color.WHITE);
-            resumeButton.setMinHeight(dp(38));
+            resumeButton.setMinHeight(dp(34));
             resumeButton.setOnClickListener(v->{
                 if(chapters.containsKey(chapterToResume)&&chapters.get(chapterToResume).contains(topicToResume)){
                     selectedChapter=chapterToResume;
@@ -2050,7 +2050,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                     showTopic(topicToResume);
                 }else showChapters();
             });
-            continueCard.addView(resumeButton,lp(-1,46,0,0,0,0));
+            continueCard.addView(resumeButton,lp(-1,40,0,0,0,0));
         }
         root.addView(continueCard, lp(-1, -2, 0, 1, 0, 6));
 
@@ -2085,8 +2085,9 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             statCard.setBackground(glass);
             statCard.setElevation(0f);
 
-            HomeStatsIllustrationView illustration = new HomeStatsIllustrationView(this, statIndex);
-            statCard.addView(illustration, lp(40, 42, 0, 0, 3, 0));
+            TextView statIcon = text(new String[]{"🔥", "📚", "🏆"}[statIndex], 29, PINK, true);
+            statIcon.setGravity(Gravity.CENTER);
+            statCard.addView(statIcon, lp(40, 44, 0, 0, 3, 0));
 
             LinearLayout statWords = new LinearLayout(this);
             statWords.setOrientation(LinearLayout.VERTICAL);
@@ -2122,14 +2123,14 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         LinearLayout weeklyCard = card();
         weeklyCard.setBackground(homePanel(PINK, 21, isDarkAppearance() ? 0.12f : 0.07f));
         weeklyCard.setElevation(0f);
-        weeklyCard.setPadding(dp(14), dp(9), dp(14), dp(7));
+        weeklyCard.setPadding(dp(14), dp(12), dp(14), dp(11));
         LinearLayout weeklyHead = new LinearLayout(this);
         weeklyHead.setGravity(Gravity.CENTER_VERTICAL);
-        weeklyHead.addView(text("НЕДЕЛЬНАЯ ЦЕЛЬ", 11, PINK, true),
+        weeklyHead.addView(text("НЕДЕЛЬНАЯ ЦЕЛЬ", 12, PINK, true),
                 new LinearLayout.LayoutParams(0, dp(20), 1f));
         weeklyHead.addView(text(weeklyPercent + "%", 13, PINK, true));
-        weeklyCard.addView(weeklyHead, lp(-1, 18, 0, 0, 0, 1));
-        addText(weeklyCard, weeklyDone + " из " + weeklyGoal + " минут", 14, DARK, true);
+        weeklyCard.addView(weeklyHead, lp(-1, 20, 0, 0, 0, 2));
+        addText(weeklyCard, weeklyDone + " из " + weeklyGoal + " минут", 17, DARK, true);
         ProgressBar weeklyBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         weeklyBar.setMax(100);
         weeklyBar.setProgress(weeklyPercent);
@@ -2139,7 +2140,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         }
         weeklyBar.setMinimumHeight(0);
         weeklyBar.setPadding(0, 0, 0, 0);
-        weeklyCard.addView(weeklyBar, lp(-1, 5, 0, 3, 0, 1));
+        weeklyCard.addView(weeklyBar, lp(-1, 7, 0, 5, 0, 3));
         int weeklyRemaining = Math.max(0, weeklyGoal - weeklyDone);
         ThemePalette weeklyPalette = ThemePalette.resolve(this, prefs);
         String weeklyMotivation = weeklyRemaining == 0
@@ -2148,7 +2149,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                 + ((weeklyRemaining + 9) / 10) + " дней по 10 минут в день!";
         TextView weeklyMotivationText = text(weeklyMotivation, 10, weeklyPalette.accent, false);
         weeklyMotivationText.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        weeklyCard.addView(weeklyMotivationText, lp(-1, -2, 0, 3, 0, 2));
+        weeklyCard.addView(weeklyMotivationText, lp(-1, -2, 0, 2, 0, 4));
         LinearLayout daysRow = new LinearLayout(this);
         daysRow.setOrientation(LinearLayout.HORIZONTAL);
         daysRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -2176,34 +2177,34 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             TextView minutesLabel = text(dayMinutes > 0 ? dayMinutes + "м" : "—", 9, MUTED, false);
             minutesLabel.setGravity(Gravity.CENTER);
             dayCell.addView(minutesLabel, lp(-1, 13, 0, 0, 0, 0));
-            daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(42), 1f));
+            daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(48), 1f));
             weekDay.add(Calendar.DAY_OF_YEAR, 1);
         }
-        weeklyCard.addView(daysRow, lp(-1, 42, 0, 1, 0, 0));
+        weeklyCard.addView(daysRow, lp(-1, 48, 0, 3, 0, 0));
         root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 8));
         weeklyCard.setTag("home_weekly");
 
         LinearLayout aiCard = card();
         aiCard.setOrientation(LinearLayout.HORIZONTAL);
         aiCard.setGravity(Gravity.CENTER_VERTICAL);
-        aiCard.setPadding(dp(14), dp(10), dp(14), dp(10));
+        aiCard.setPadding(dp(12), dp(6), dp(12), dp(6));
         aiCard.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{0xFFE8DDF8,0xFFDCCBF1,0xFFEDE4FB}));
         ((GradientDrawable)aiCard.getBackground()).setCornerRadius(dp(20));
         aiCard.setElevation(0f);
         TextView aiIcon = text("✧", 28, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true);
         aiIcon.setGravity(Gravity.CENTER);
-        aiCard.addView(aiIcon, lp(42, 44, 0, 0, 10, 0));
+        aiCard.addView(aiIcon, lp(34, 36, 0, 0, 7, 0));
         LinearLayout aiWords = new LinearLayout(this);
         aiWords.setOrientation(LinearLayout.VERTICAL);
         addText(aiWords, "Есть вопросы по теме?", 15, DARK, true);
         addText(aiWords, "Спроси ИИ-помощника", 12, MUTED, false);
         aiCard.addView(aiWords, new LinearLayout.LayoutParams(0, -2, 1f));
         HomeAiRobotView aiRobot = new HomeAiRobotView(this);
-        aiCard.addView(aiRobot,lp(78,72,4,0,0,0));
+        aiCard.addView(aiRobot,lp(60,54,3,0,0,0));
         aiCard.addView(text("›", 27, 0xFF8064B9, true));
         aiCard.setOnClickListener(v -> launchAiTutor());
-        root.addView(aiCard, lp(-1, -2, 0, 0, 0, 8));aiCard.setTag("home_ai");
+        root.addView(aiCard, lp(-1, 62, 0, 0, 0, 7));aiCard.setTag("home_ai");
 
         addHomeFeatureGrid(root);
 
