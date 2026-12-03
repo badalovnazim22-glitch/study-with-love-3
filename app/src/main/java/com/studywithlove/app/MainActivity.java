@@ -4105,22 +4105,28 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         View ring=new View(this){
             private final android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
             @Override protected void onDraw(android.graphics.Canvas c){
-                super.onDraw(c);float cx=getWidth()/2f,cy=getHeight()/2f,r=Math.min(getWidth(),getHeight())*.39f;
-                p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(dp(5));p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
-                p.setColor(blendColors(PINK,BG,.72f));c.drawArc(cx-r,cy-r,cx+r,cy+r, -90,360,false,p);
-                p.setColor(PINK);float sweep=remaining[0]<0?0:Math.max(8,Math.min(350,(remaining[0]/30f)*300f));c.drawArc(cx-r,cy-r,cx+r,cy+r,-90,sweep,false,p);
-                p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(PINK);p.setTypeface(android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD));
+                super.onDraw(c);
+                float cx=getWidth()/2f, radius=Math.min(getWidth()*.43f,dp(39));
+                float centerY=getHeight()*.78f;
+                p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(dp(6));p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+                p.setColor(blendColors(examPalette.accent,examPalette.surface,.78f));
+                c.drawArc(cx-radius,centerY-radius,cx+radius,centerY+radius,180,180,false,p);
+                float sweep=remaining[0]<0?0:Math.max(4,Math.min(180,(remaining[0]/30f)*180f));
+                p.setColor(examPalette.accent);c.drawArc(cx-radius,centerY-radius,cx+radius,centerY+radius,180,sweep,false,p);
+                p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(DARK);
+                p.setTypeface(android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD));
                 String value=remaining[0]<0?"—":(weeks[0]?(remaining[0]/7)+"н "+(remaining[0]%7)+"д":String.valueOf(remaining[0]));
-                p.setTextSize(dp(weeks[0]?19:31));p.setTextAlign(android.graphics.Paint.Align.CENTER);c.drawText(value,cx,cy+dp(10),p);
+                p.setTextSize(dp(weeks[0]?17:25));p.setTextAlign(android.graphics.Paint.Align.CENTER);
+                c.drawText(value,cx,getHeight()*.77f,p);
             }
         };
         ring.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         LinearLayout countdown=new LinearLayout(this);countdown.setOrientation(LinearLayout.VERTICAL);countdown.setGravity(Gravity.CENTER);
-        countdown.addView(ring,lp(72,72,0,0,0,0));
-        TextView heroCaption=text("дней осталось",10,DARK,false);heroCaption.setGravity(Gravity.CENTER);
-        countdown.addView(heroCaption,lp(-1,-2,0,-3,0,0));
-        heroRow.addView(countdown,lp(88,88,6,0,0,0));
-        hero.addView(heroRow,lp(-1,-2,0,2,0,0));
+        countdown.addView(ring,lp(88,62,0,0,0,0));
+        TextView heroCaption=text("дней осталось",9,DARK,false);heroCaption.setGravity(Gravity.CENTER);
+        countdown.addView(heroCaption,lp(-1,-2,0,-5,0,0));
+        heroRow.addView(countdown,lp(96,68,4,0,0,0));
+        hero.addView(heroRow,lp(-1,-2,0,0,0,0));
 
         LinearLayout segment=new LinearLayout(this);segment.setOrientation(LinearLayout.HORIZONTAL);
         segment.setPadding(dp(3),dp(3),dp(3),dp(3));segment.setBackground(shape(0x00FFFFFF,22,outline));
@@ -4136,25 +4142,33 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         };
         onlyDays.setOnClickListener(v->{weeks[0]=false;prefs.edit().putBoolean("exam_countdown_weeks",false).apply();styleSegment.run();ring.invalidate();});
         weekDays.setOnClickListener(v->{weeks[0]=true;prefs.edit().putBoolean("exam_countdown_weeks",true).apply();styleSegment.run();ring.invalidate();});
-        styleSegment.run();hero.addView(segment,lp(176,32,0,7,0,0));
+        styleSegment.run();hero.addView(segment,lp(168,30,0,3,0,0));
 
         TextView prepLabel=text("Подготовка начнётся после добавления цели",11,DARK,false);
-        hero.addView(prepLabel,lp(-1,-2,0,7,0,3));
+        hero.addView(prepLabel,lp(-1,-2,0,4,0,1));
         final float[] progressValue={0f};
         View prepBar=new View(this){
             private final android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
             @Override protected void onDraw(android.graphics.Canvas c){
-                super.onDraw(c);float h=getHeight(),w=getWidth(),radius=h/2f;
-                p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(blendColors(PINK,BG,.72f));c.drawRoundRect(0,0,w,h,radius,radius,p);
-                float fill=Math.max(dp(4),Math.min(w,w*progressValue[0]));
-                p.setShader(new android.graphics.LinearGradient(0,0,fill,0,new int[]{0xFF8068B4,0xFFD8B45E},null,android.graphics.Shader.TileMode.CLAMP));
-                c.drawRoundRect(0,0,fill,h,radius,radius,p);p.setShader(null);
-                p.setColor(0xFFFFFFFF);p.setShadowLayer(dp(3),0,dp(2),0x55000000);c.drawCircle(fill,h/2f,dp(6),p);p.clearShadowLayer();
-                p.setColor(0xFF8876A8);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(dp(2));c.drawCircle(fill,h/2f,dp(6),p);p.setStyle(android.graphics.Paint.Style.FILL);
+                super.onDraw(c);float h=getHeight(),w=getWidth(),center=h/2f,trackH=dp(7),radius=trackH/2f;
+                float left=dp(1),right=w-dp(1);
+                p.setStyle(android.graphics.Paint.Style.FILL);
+                p.setColor(blendColors(examPalette.accent,examPalette.surface,.78f));
+                c.drawRoundRect(left,center-trackH/2f,right,center+trackH/2f,radius,radius,p);
+                float fill=Math.max(dp(3),Math.min(right-left,(right-left)*progressValue[0]));
+                p.setShader(new android.graphics.LinearGradient(left,center,left+fill,center,
+                        new int[]{blendColors(examPalette.accent,examPalette.surface,.08f),blendColors(examPalette.accent,examPalette.soft,.28f)},
+                        null,android.graphics.Shader.TileMode.CLAMP));
+                c.drawRoundRect(left,center-trackH/2f,left+fill,center+trackH/2f,radius,radius,p);p.setShader(null);
+                float knobX=Math.max(left,Math.min(right,left+fill)),knobR=dp(9);
+                p.setColor(blendColors(examPalette.surface,0xFFFFFFFF,.35f));p.setShadowLayer(dp(3),0,dp(2),0x44000000);
+                c.drawCircle(knobX,center,knobR,p);p.clearShadowLayer();
+                p.setColor(examPalette.accent);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(dp(2));
+                c.drawCircle(knobX,center,knobR,p);p.setStyle(android.graphics.Paint.Style.FILL);
             }
         };
-        prepBar.setLayerType(View.LAYER_TYPE_SOFTWARE,null);hero.addView(prepBar,lp(-1,8,0,0,0,0));
-        root.addView(hero,lp(-1,-2,0,0,0,10));
+        prepBar.setLayerType(View.LAYER_TYPE_SOFTWARE,null);hero.addView(prepBar,lp(-1,20,0,0,0,0));
+        root.addView(hero,lp(-1,-2,0,0,0,7));
 
         Button newGoal=button("＋  Новая цель",false);
         newGoal.setTextSize(16);newGoal.setBackground(shape(themeSurfaceColor(0xFFF0ECFA),22,outline));newGoal.setElevation(dp(3));
