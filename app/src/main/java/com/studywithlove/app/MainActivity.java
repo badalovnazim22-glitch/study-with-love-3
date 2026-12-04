@@ -1317,8 +1317,9 @@ public class MainActivity extends Activity {
             }
         }
         if (!subtitle.isEmpty()) {
-            TextView sub = text(subtitle, 13, MUTED, false);
-            sub.setLineSpacing(dp(2), 1f);
+            TextView sub = text(subtitle, "home".equals(currentScreen) ? 12 : 13, MUTED, false);
+            sub.setLineSpacing("home".equals(currentScreen) ? 0 : dp(2), 1f);
+            if ("home".equals(currentScreen)) sub.setMaxLines(2);
             root.addView(sub, lp(-1, -2, 0, 0, 0, 16));
         }
         if (screenChanged) {
@@ -2010,7 +2011,9 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));
             overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
         }
-        continueCard.addView(overallBar, lp(-1, 13, 0, 3, 0, 6));
+        overallBar.setIndeterminate(false);
+        overallBar.setProgressDrawable(roundedAchievementProgress(isDarkAppearance() ? 0xFF514650 : 0xFFEEDFE5, PINK));
+        continueCard.addView(overallBar, lp(-1, 15, 0, 3, 0, 6));
         LinearLayout completedRow = new LinearLayout(this);
         completedRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView completedLabel=text(completedTopics + " из " + totalTopics + " тем завершено",12,DARK,false);
@@ -2085,14 +2088,14 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             statCard.setBackground(glass);
             statCard.setElevation(0f);
 
-            TextView statIcon = text(new String[]{"🔥", "📚", "🏆"}[statIndex], 29, PINK, true);
+            TextView statIcon = text(new String[]{"🔥", "📚", "🏆"}[statIndex], 26, PINK, true);
             statIcon.setGravity(Gravity.CENTER);
-            statCard.addView(statIcon, lp(40, 44, 0, 0, 3, 0));
+            statCard.addView(statIcon, lp(36, 38, 0, 0, 2, 0));
 
             LinearLayout statWords = new LinearLayout(this);
             statWords.setOrientation(LinearLayout.VERTICAL);
             statWords.setGravity(Gravity.CENTER_VERTICAL);
-            TextView statValue = text(String.valueOf(statValues[statIndex]), 19, isDarkAppearance() ? 0xFFF7F5FF : 0xFF30364A, true);
+            TextView statValue = text(String.valueOf(statValues[statIndex]), 18, isDarkAppearance() ? 0xFFF7F5FF : 0xFF30364A, true);
             statValue.setIncludeFontPadding(false);
             statValue.setSingleLine(true);
             statWords.addView(statValue, lp(-1, -2, 0, 0, 0, 2));
@@ -2109,7 +2112,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             statCard.setTranslationY(dp(4));
             statCard.postDelayed(() -> statCard.animate().alpha(1f).translationY(0f).setDuration(200)
                     .setInterpolator(new android.view.animation.DecelerateInterpolator()).start(), statIndex * 40L);
-            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(70), 1f);
+            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(62), 1f);
             statLp.setMargins(dp(3), 0, dp(3), 0);
             homeStats.addView(statCard, statLp);
         }
@@ -2149,7 +2152,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                 + ((weeklyRemaining + 9) / 10) + " дней по 10 минут в день!";
         TextView weeklyMotivationText = text(weeklyMotivation, 10, weeklyPalette.accent, false);
         weeklyMotivationText.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        weeklyCard.addView(weeklyMotivationText, lp(-1, -2, 0, 2, 0, 4));
+        weeklyCard.addView(weeklyMotivationText, lp(-1, -2, 0, 0, 0, 1));
         LinearLayout daysRow = new LinearLayout(this);
         daysRow.setOrientation(LinearLayout.HORIZONTAL);
         daysRow.setGravity(Gravity.CENTER_VERTICAL);
