@@ -135,7 +135,6 @@ fun HomeScreen(
             if (showProgressCard) StudyGlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(26.dp))
                     .clickable(
                         role = Role.Button,
                         onClick = onProgressClick
