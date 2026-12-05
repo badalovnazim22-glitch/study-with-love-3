@@ -24,6 +24,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -250,6 +252,38 @@ private fun ProgressTrack(
                         )
                     )
                 )
+        )
+    }
+}
+
+
+/**
+ * Java-friendly bridge. The Activity owns navigation and business logic;
+ * this ComposeView disposes its composition when the old home view is detached.
+ */
+fun ComposeView.setHomeContent(
+    overallPercent: Int,
+    completedTopics: Int,
+    totalTopics: Int,
+    weeklyDoneMinutes: Int,
+    weeklyGoalMinutes: Int,
+    darkTheme: Boolean,
+    onProgressClick: Runnable,
+    onWeeklyGoalClick: Runnable
+) {
+    setViewCompositionStrategy(
+        ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool
+    )
+    setContent {
+        HomeScreen(
+            overallPercent = overallPercent,
+            completedTopics = completedTopics,
+            totalTopics = totalTopics,
+            weeklyDoneMinutes = weeklyDoneMinutes,
+            weeklyGoalMinutes = weeklyGoalMinutes,
+            darkTheme = darkTheme,
+            onProgressClick = { onProgressClick.run() },
+            onWeeklyGoalClick = { onWeeklyGoalClick.run() }
         )
     }
 }
