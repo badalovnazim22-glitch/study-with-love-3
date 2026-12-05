@@ -494,8 +494,8 @@ public class AiTutorActivity extends Activity {
             .setView(settingsBox)
             .setNegativeButton(tr("Позже", "Later", "Sonra"), null)
             .setPositiveButton(tr("Сохранить", "Save", "Yadda saxla"), (dialog, which) -> {
-                String value = field.getText().toString().trim();
-                if (!value.isEmpty() && (!value.startsWith("https://") || !value.endsWith("/chat"))) {
+                String value = AiTutorEndpointPolicy.normalize(field.getText().toString());
+                if (!AiTutorEndpointPolicy.isValid(value)) {
                     showStatusBanner(tr("Нужен HTTPS-адрес сервера, заканчивающийся на /chat","Enter an HTTPS server address ending in /chat","/chat ilə bitən HTTPS server ünvanı daxil et"));
                     return;
                 }
@@ -510,7 +510,7 @@ public class AiTutorActivity extends Activity {
     }
 
     private String endpoint() {
-        return getSharedPreferences(AI_PREFS, MODE_PRIVATE).getString(ENDPOINT_KEY, "https://study-with-love-ai.xnemorenight.workers.dev/chat").trim();
+        return AiTutorEndpointPolicy.normalize(getSharedPreferences(AI_PREFS, MODE_PRIVATE).getString(ENDPOINT_KEY, "https://study-with-love-ai.xnemorenight.workers.dev/chat"));
     }
 
     private void loadAppearance() {
