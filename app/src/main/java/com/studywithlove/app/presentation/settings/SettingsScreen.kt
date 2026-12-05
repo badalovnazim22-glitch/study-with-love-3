@@ -57,9 +57,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
         Box(Modifier.fillMaxSize()) {
             // Capture the decorative background separately from the foreground cards.
             Box(Modifier.matchParentSize().hazeSource(hazeState)) {
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(if(dark) Color(0xFF191725) else Color(0xFFE8F4FF),if(dark) Color(0xFF211D30) else Color(0xFFF0EBFF),if(dark) Color(0xFF171521) else Color(0xFFF9F8FD)))))
-                Box(Modifier.align(Alignment.TopEnd).offset(x=92.dp,y=88.dp).size(230.dp).background(Brush.radialGradient(listOf(if(dark) Color(0x665B4C83) else Color(0x77B8D8FF),Color.Transparent)),CircleShape))
-                Box(Modifier.align(Alignment.BottomStart).offset(x=(-96).dp,y=(-42).dp).size(260.dp).background(Brush.radialGradient(listOf(if(dark) Color(0x554E426E) else Color(0x66D2BFFF),Color.Transparent)),CircleShape))
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(if(dark) Color(0xFF191725) else Color.White,if(dark) Color(0xFF211D30) else Color.White,if(dark) Color(0xFF171521) else Color.White))))
+                Box(Modifier.align(Alignment.TopEnd).offset(x=92.dp,y=88.dp).size(230.dp).background(Brush.radialGradient(listOf(if(dark) Color(0x665B4C83) else Color(0x22B8D8FF),Color.Transparent)),CircleShape))
+                Box(Modifier.align(Alignment.BottomStart).offset(x=(-96).dp,y=(-42).dp).size(260.dp).background(Brush.radialGradient(listOf(if(dark) Color(0x554E426E) else Color(0x1CD2BFFF),Color.Transparent)),CircleShape))
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=17.dp, vertical=16.dp), verticalArrangement=Arrangement.spacedBy(13.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
