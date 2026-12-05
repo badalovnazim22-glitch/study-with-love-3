@@ -10,7 +10,7 @@ import kotlin.math.roundToInt
  * tested and reused without creating an Android screen.
  */
 object AiTutorColorUtils {
-    private const val DARK_TEXT = 0xFF17151D.toInt()
+    private const val DARK_TEXT = -15264483
 
     @JvmStatic
     fun luminance(color: Int): Float {
