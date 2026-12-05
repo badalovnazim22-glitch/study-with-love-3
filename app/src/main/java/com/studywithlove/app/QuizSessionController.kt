@@ -15,7 +15,7 @@ class QuizSessionController(
         fun onTick(remainingMs: Long, totalMs: Long)
     }
 
-    private var activeMode: String? = null
+    private val sessionState = QuizSessionModeState()
     private var deadlineElapsedMs: Long = 0L
     private var durationMs: Long = 0L
     private var tickTask: Runnable? = null
@@ -24,19 +24,19 @@ class QuizSessionController(
     @Synchronized
     fun beginSession(mode: String) {
         stopTimer()
-        activeMode = mode
+        sessionState.begin(mode)
     }
 
     @Synchronized
     fun finishSession(mode: String) {
-        if (activeMode == mode) {
+        if (sessionState.isActive(mode)) {
             stopTimer()
-            activeMode = null
+            sessionState.finish(mode)
         }
     }
 
     @Synchronized
-    fun isActive(mode: String): Boolean = activeMode == mode
+    fun isActive(mode: String): Boolean = sessionState.isActive(mode)
 
     @Synchronized
     fun remainingMs(): Long =
@@ -60,7 +60,7 @@ class QuizSessionController(
         stopTimer()
         val token: Long
         synchronized(this) {
-            if (activeMode != mode) activeMode = mode
+            if (!sessionState.isActive(mode)) sessionState.begin(mode)
             durationMs = maxOf(1, durationSeconds).toLong() * 1_000L
             deadlineElapsedMs = SystemClock.elapsedRealtime() + durationMs
             generation++
@@ -72,7 +72,7 @@ class QuizSessionController(
             val remaining: Long
             val total: Long
             synchronized(this) {
-                if (token != generation || activeMode != mode || tickTask !== task) return@Runnable
+                if (token != generation || !sessionState.isActive(mode) || tickTask !== task) return@Runnable
                 remaining = maxOf(0L, deadlineElapsedMs - SystemClock.elapsedRealtime())
                 total = durationMs
                 if (remaining == 0L) {
