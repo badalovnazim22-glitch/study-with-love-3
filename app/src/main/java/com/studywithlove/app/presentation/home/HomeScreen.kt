@@ -2,7 +2,12 @@ package com.studywithlove.app.presentation.home
 
 import android.graphics.Bitmap
 import android.view.View
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -336,7 +341,7 @@ fun HomeScreen(
                                 Triple("📚", lessonsDone, "уроков"),
                                 Triple("🏆", personalRecord, "личный рекорд")
                             )
-                            values.forEach { (emoji, value, label) ->
+                            values.forEachIndexed { index, (emoji, value, label) ->
                                 StudyGlassCard(
                                     modifier = Modifier.weight(1f),
                                     darkTheme = darkTheme,
@@ -352,7 +357,11 @@ fun HomeScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(3.dp)
                                     ) {
-                                        Text(emoji, fontSize = 20.sp)
+                                        if (index == 0) {
+                                            AnimatedStreakMascot()
+                                        } else {
+                                            Text(emoji, fontSize = 20.sp)
+                                        }
                                         Text(value.toString(), color = ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                                         Text(
                                             label,
@@ -529,6 +538,79 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 5.dp)
             )
         }
+    }
+}
+
+@Composable
+private fun AnimatedStreakMascot() {
+    val motion = rememberInfiniteTransition(label = "streakMascotMotion")
+    val bob by motion.animateFloat(
+        initialValue = -2.2f,
+        targetValue = 2.2f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 620, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "streakMascotBob"
+    )
+    val tilt by motion.animateFloat(
+        initialValue = -8f,
+        targetValue = 8f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 820, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "streakMascotTilt"
+    )
+    val notes by motion.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 540),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "streakMascotNotes"
+    )
+
+    Box(Modifier.size(width = 42.dp, height = 34.dp)) {
+        Text(
+            "🔥",
+            fontSize = 23.sp,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .graphicsLayer {
+                    rotationZ = tilt
+                    translationY = bob.dp.toPx()
+                }
+        )
+        Text(
+            "🎧",
+            fontSize = 11.sp,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = (-1).dp)
+        )
+        Text(
+            "♪",
+            fontSize = 10.sp,
+            color = Color(0xFFFFC857),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = (-1).dp, y = 1.dp)
+                .graphicsLayer {
+                    alpha = notes
+                    translationY = -bob.dp.toPx()
+                }
+        )
+        Text(
+            "♫",
+            fontSize = 9.sp,
+            color = Color(0xFFFFC857),
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .offset(x = 1.dp, y = (-5).dp)
+                .graphicsLayer { alpha = 1.05f - notes * 0.55f }
+        )
     }
 }
 
