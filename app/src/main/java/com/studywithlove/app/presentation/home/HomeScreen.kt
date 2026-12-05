@@ -51,6 +51,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import com.studywithlove.app.design.StudyGlassCard
+import com.studywithlove.app.design.StudyPremiumDark
 import com.studywithlove.app.design.StudyLoveColors
 import java.util.function.IntConsumer
 
@@ -108,10 +109,10 @@ fun HomeScreen(
     } else {
         "Осталось $weeklyRemaining минут до недельной цели"
     }
-    val ink = if (darkTheme) Color(0xFFF5F1FF) else StudyLoveColors.Ink
-    val muted = if (darkTheme) Color(0xFFD0C9DF) else StudyLoveColors.MutedInk
-    val accent = if (darkTheme) Color(0xFFD0C2FF) else StudyLoveColors.DeepLavender
-    val track = if (darkTheme) Color(0xFF514A66) else Color(0xFFE2DDED)
+    val ink = if (darkTheme) StudyPremiumDark.TextPrimary else StudyLoveColors.Ink
+    val muted = if (darkTheme) StudyPremiumDark.TextSecondary else StudyLoveColors.MutedInk
+    val accent = if (darkTheme) StudyPremiumDark.Accent else StudyLoveColors.DeepLavender
+    val track = if (darkTheme) Color(0xFF393448) else Color(0xFFE2DDED)
     val glassSurface = Color(glassSurfaceColor)
     val glassAccent = Color(glassAccentColor)
     val glassBorder = Color(glassBorderColor)
@@ -139,7 +140,7 @@ fun HomeScreen(
                 )
                 Box(
                     Modifier.fillMaxSize().background(
-                        if (darkTheme) Color(0xAA191725) else Color(0x44FFFFFF)
+                        if (darkTheme) StudyPremiumDark.Background.copy(alpha = 0.82f) else Color(0x44FFFFFF)
                     )
                 )
             } else {
@@ -271,7 +272,7 @@ fun HomeScreen(
                         .clip(RoundedCornerShape(17.dp))
                         .background(
                             Brush.linearGradient(
-                                if (darkTheme) listOf(Color(0xFF51436F), Color(0xFF302A43))
+                                if (darkTheme) listOf(Color(0xFF39304F), Color(0xFF211F30))
                                 else listOf(Color(0xFFEAF3FF), Color(0xFFF0EAFE))
                             )
                         ),
