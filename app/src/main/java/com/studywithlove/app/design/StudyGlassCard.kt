@@ -36,13 +36,17 @@ fun StudyGlassCard(
     contentPadding: PaddingValues = PaddingValues(18.dp),
     hazeState: HazeState,
     enableHaze: Boolean = false,
+    surfaceTint: Color? = null,
+    accentTint: Color? = null,
+    borderTint: Color? = null,
     content: @Composable () -> Unit
 ) {
     // Read the active Material palette so the same glass treatment follows
     // every app theme instead of being hard-coded to only light/dark colors.
     val palette = MaterialTheme.colorScheme
-    val paletteSurface = palette.surface
-    val paletteAccent = palette.primary
+    val paletteSurface = surfaceTint ?: palette.surface
+    val paletteAccent = accentTint ?: palette.primary
+    val paletteBorder = borderTint ?: palette.outlineVariant
     val surface = if (darkTheme) {
         paletteSurface.copy(alpha = 0.84f)
     } else {
@@ -65,17 +69,16 @@ fun StudyGlassCard(
     }
 
     val borderTop = Color.White.copy(alpha = if (darkTheme) 0.28f else 0.86f)
-    val borderBottom = paletteAccent.copy(alpha = if (darkTheme) 0.22f else 0.24f)
+    val borderBottom = paletteBorder.copy(alpha = if (darkTheme) 0.48f else 0.72f)
 
     val hazeModifier = if (enableHaze) {
         Modifier.hazeEffect(
             state = hazeState,
             style = HazeStyle(
-                backgroundColor = if (darkTheme) Color(0xFF242034) else Color(0xFFF9F7FC),
+                backgroundColor = paletteSurface,
                 blurRadius = blurRadius.dp,
                 tint = HazeTint(
-                    if (darkTheme) Color(0xFFB9A8FF).copy(alpha = 0.10f)
-                    else Color.White.copy(alpha = 0.07f)
+                    paletteAccent.copy(alpha = if (darkTheme) 0.10f else 0.07f)
                 )
             )
         )
