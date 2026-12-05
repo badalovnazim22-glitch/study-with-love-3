@@ -311,43 +311,7 @@ public class AiTutorActivity extends Activity {
         sendButton.setEnabled(false);
         typingBubble = addBubble(tr("Думаю над ответом…", "Thinking…", "Düşünürəm…"), false);
         cancelButton.setVisibility(View.VISIBLE);
-        JSONArray payloadMessages = new JSONArray();
-        int start = Math.max(0, history.size() - 8);
-        while (start < history.size() - 1 && !"user".equals(history.get(start).optString("role"))) start++;
-        // Keep complete recent turns and stay below the Worker history limit.
-        while (start + 2 < history.size()) {
-            int chars = 0;
-            for (int i = start; i < history.size(); i++) {
-                String value = history.get(i).optString("content", "");
-                chars += Math.min(value.length(), 7800);
-                if (i == history.size() - 1 && "user".equals(history.get(i).optString("role")) && !studyContext.isEmpty()) {
-                    chars += Math.min(1000, studyContext.length()) + 120;
-                }
-            }
-            if (chars <= 28000) break;
-            start += 2;
-            while (start < history.size() - 1 && !"user".equals(history.get(start).optString("role"))) start++;
-        }
-        for (int i = start; i < history.size(); i++) {
-            JSONObject item = history.get(i);
-            String role = item.optString("role", "user");
-            String content = item.optString("content", "");
-            if (content.length() > 7800) content = content.substring(content.length() - 7800);
-            if (i == history.size() - 1 && "user".equals(role) && !studyContext.isEmpty()) {
-                String context = studyContext.length() > 1000 ? studyContext.substring(0, 1000) : studyContext;
-                String contextualQuestion = "Учебный контекст: " + context
-                        + "\nУчитывай его в объяснении, но не выдумывай данные.\nВопрос: " + content;
-                if (contextualQuestion.length() <= 7800) content = contextualQuestion;
-            }
-            JSONObject outgoing = new JSONObject();
-            try {
-                outgoing.put("role", role);
-                outgoing.put("content", content);
-                payloadMessages.put(outgoing);
-            } catch (Exception ignored) {}
-        }
-        JSONObject payload = new JSONObject();
-        try { payload.put("messages", payloadMessages); } catch (Exception ignored) {}
+        JSONObject payload = AiTutorRequestBuilder.buildPayload(history, studyContext);
         pendingQuestion = question;
         final long requestId = ++activeRequestId;
         activeTask = executor.submit(() -> {
