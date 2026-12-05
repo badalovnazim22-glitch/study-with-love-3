@@ -33,4 +33,34 @@ class AiTutorChatHistoryStoreTest {
     fun takeInterruptedQuestionReturnsNullForEmptyHistory() {
         assertNull(AiTutorChatHistoryStore.takeInterruptedQuestion(mutableListOf()))
     }
+    @Test
+    fun removeLastUserMessageRemovesMatchingQuestion() {
+        val history = mutableListOf(
+            JSONObject().put("role", "user").put("content", "Question")
+        )
+
+        assertEquals(true, AiTutorChatHistoryStore.removeLastUserMessage(history, "Question"))
+        assertEquals(0, history.size)
+    }
+
+    @Test
+    fun removeLastUserMessageKeepsDifferentQuestion() {
+        val history = mutableListOf(
+            JSONObject().put("role", "user").put("content", "Keep me")
+        )
+
+        assertEquals(false, AiTutorChatHistoryStore.removeLastUserMessage(history, "Other"))
+        assertEquals(1, history.size)
+    }
+
+    @Test
+    fun removeLastUserMessageDoesNotRemoveModelAnswer() {
+        val history = mutableListOf(
+            JSONObject().put("role", "model").put("content", "Answer")
+        )
+
+        assertEquals(false, AiTutorChatHistoryStore.removeLastUserMessage(history, null))
+        assertEquals(1, history.size)
+    }
+
 }
