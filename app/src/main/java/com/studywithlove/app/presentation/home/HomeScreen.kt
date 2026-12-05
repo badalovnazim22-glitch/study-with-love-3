@@ -88,8 +88,8 @@ fun HomeScreen(
                         Brush.verticalGradient(
                             listOf(
                                 if (darkTheme) Color(0xFF191725) else Color.White,
-                                if (darkTheme) Color(0xFF211D30) else Color.White,
-                                if (darkTheme) Color(0xFF171521) else Color.White
+                                if (darkTheme) Color(0xFF211D30) else Color(0xFFFCFAFF),
+                                if (darkTheme) Color(0xFF171521) else Color(0xFFF8F6FF)
                             )
                         )
                     )
@@ -184,7 +184,6 @@ fun HomeScreen(
             if (showWeeklyGoalCard) StudyGlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(26.dp))
                     .clickable(
                         role = Role.Button,
                         onClick = onWeeklyGoalClick
