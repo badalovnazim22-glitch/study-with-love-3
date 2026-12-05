@@ -142,6 +142,7 @@ fun HomeScreen(
                     ),
                 darkTheme = darkTheme,
                 hazeState = hazeState,
+                enableHaze = true,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(17.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -191,6 +192,7 @@ fun HomeScreen(
                     ),
                 darkTheme = darkTheme,
                 hazeState = hazeState,
+                enableHaze = true,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
