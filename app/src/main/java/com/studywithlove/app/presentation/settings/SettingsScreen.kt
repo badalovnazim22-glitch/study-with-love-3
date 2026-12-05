@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -19,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import com.studywithlove.app.design.StudyGlassCard
 import com.studywithlove.app.design.StudyLoveColors
 import com.studywithlove.app.design.StudyWithLoveTheme
@@ -50,7 +53,14 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
     val ink = if (dark) Color(0xFFF5F1FF) else Color(0xFF303047)
     val muted = if (dark) Color(0xFFBDB5D0) else Color(0xFF77758D)
     StudyWithLoveTheme(darkTheme = dark) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(if(dark) Color(0xFF191725) else Color(0xFFE8F4FF),if(dark) Color(0xFF211D30) else Color(0xFFF0EBFF),if(dark) Color(0xFF171521) else Color(0xFFF9F8FD))))) {
+        val hazeState = remember { HazeState() }
+        Box(Modifier.fillMaxSize()) {
+            // Capture the decorative background separately from the foreground cards.
+            Box(Modifier.matchParentSize().hazeSource(hazeState)) {
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(if(dark) Color(0xFF191725) else Color(0xFFE8F4FF),if(dark) Color(0xFF211D30) else Color(0xFFF0EBFF),if(dark) Color(0xFF171521) else Color(0xFFF9F8FD)))))
+                Box(Modifier.align(Alignment.TopEnd).offset(x=92.dp,y=88.dp).size(230.dp).background(Brush.radialGradient(listOf(if(dark) Color(0x665B4C83) else Color(0x77B8D8FF),Color.Transparent)),CircleShape))
+                Box(Modifier.align(Alignment.BottomStart).offset(x=(-96).dp,y=(-42).dp).size(260.dp).background(Brush.radialGradient(listOf(if(dark) Color(0x554E426E) else Color(0x66D2BFFF),Color.Transparent)),CircleShape))
+            }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=17.dp, vertical=16.dp), verticalArrangement=Arrangement.spacedBy(13.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Surface(onClick=onBack, shape=RoundedCornerShape(15.dp), color=Color.White.copy(alpha=if(dark) .10f else .72f)) { Text("‹",Modifier.padding(horizontal=17.dp, vertical=5.dp),fontSize=29.sp,color=ink) }
@@ -58,7 +68,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
                     Column { Text("Настройки",fontSize=26.sp,fontWeight=FontWeight.Bold,color=ink); Text("Управление Study with Love",fontSize=12.sp,color=muted) }
                 }
 
-                SectionCard("ПРОФИЛЬ", "Имя и обращение", dark) {
+                SectionCard("ПРОФИЛЬ", "Имя и обращение", dark, hazeState) {
                     var name by remember(state.strings["display_name"]) { mutableStateOf(state.strings["display_name"].orEmpty()) }
                     OutlinedTextField(value=name,onValueChange={name=it},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Как к тебе обращаться")})
                     ActionButton("Сохранить имя") { viewModel.setString("display_name",name.trim()) }
@@ -70,7 +80,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
                     PreferenceSwitch("Показывать талисман и эмодзи",state.booleans["mascot_enabled"] ?: true,ink) { viewModel.setBoolean("mascot_enabled",it) }
                 }
 
-                SectionCard("ВНЕШНИЙ ВИД","Тема, шрифт и поведение интерфейса",dark) {
+                SectionCard("ВНЕШНИЙ ВИД","Тема, шрифт и поведение интерфейса",dark,hazeState) {
                     Text("ТЕМА ПРИЛОЖЕНИЯ",fontSize=11.sp,fontWeight=FontWeight.Bold,color=muted)
                     themes.chunked(2).forEach { pair ->
                         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -95,13 +105,13 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
                     ActionButton("Убрать фото фона") { onAction("clear_background") }
                 }
 
-                SectionCard("ОБУЧЕНИЕ И ЦЕЛИ","Учебные параметры",dark) {
+                SectionCard("ОБУЧЕНИЕ И ЦЕЛИ","Учебные параметры",dark,hazeState) {
                     NumberPreference("Недельная цель, минут",state.integers["weekly_goal_minutes"] ?: 300,30..10080,ink) { viewModel.setInteger("weekly_goal_minutes",it) }
                     PreferenceSwitch("Показывать правильный ответ сразу",state.booleans["show_correct_immediately"] ?: true,ink) { viewModel.setBoolean("show_correct_immediately",it) }
                     ChoiceRow("Интервал повторения ошибок",listOf("1 день","3 дня","7 дней","14 дней"),listOf(1,3,7,14).indexOf(state.integers["weakness_review_interval_days"] ?: 1).coerceAtLeast(0),ink) { viewModel.setInteger("weakness_review_interval_days",listOf(1,3,7,14)[it]) }
                 }
 
-                SectionCard("НАПОМИНАНИЯ","Расписание и уведомления",dark) {
+                SectionCard("НАПОМИНАНИЯ","Расписание и уведомления",dark,hazeState) {
                     PreferenceSwitch("Включить напоминания о занятиях",state.booleans["notifications_enabled"] ?: true,ink) { viewModel.setBoolean("notifications_enabled",it);onAction("reminders_changed") }
                     PreferenceSwitch("Тихие часы",state.booleans["quiet_hours_enabled"] ?: false,ink) { viewModel.setBoolean("quiet_hours_enabled",it);onAction("reminders_changed") }
                     PreferenceSwitch("Недельный отчёт",state.booleans["weekly_report_enabled"] ?: true,ink) { viewModel.setBoolean("weekly_report_enabled",it);onAction("weekly_report_changed") }
@@ -111,7 +121,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
                     ActionButton("Настроить дни и время") { onAction("reminder_schedule") }
                 }
 
-                SectionCard("ЗВУК И ОТКЛИК","Поведение сигналов",dark) {
+                SectionCard("ЗВУК И ОТКЛИК","Поведение сигналов",dark,hazeState) {
                     listOf("haptics_enabled" to "Вибрация при действиях","topic_sound_enabled" to "Звук завершения темы","timer_sound_enabled" to "Звук окончания Pomodoro","correct_answer_sound_enabled" to "Звук правильного ответа","timer_notification_enabled" to "Уведомление об окончании таймера","ambience_autostart" to "Автовключение атмосферы","do_not_disturb" to "Не отвлекать").forEach { (key,label) ->
                         PreferenceSwitch(label,state.booleans[key] ?: false,ink) { viewModel.setBoolean(key,it) }
                     }
@@ -119,14 +129,14 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
                     Slider(value=(state.integers["completion_sound_volume"] ?: 55).toFloat(),onValueChange={viewModel.setInteger("completion_sound_volume",it.toInt())},valueRange=0f..100f)
                 }
 
-                SectionCard("ДАННЫЕ И БЕЗОПАСНОСТЬ","Резервные копии",dark) {
+                SectionCard("ДАННЫЕ И БЕЗОПАСНОСТЬ","Резервные копии",dark,hazeState) {
                     Text("Создай копию учебных данных и настроек, чтобы перенести их на другое устройство.",fontSize=13.sp,color=muted)
                     ActionButton("Экспортировать резервную копию") { onAction("backup_export") }
                     ActionButton("Экспорт дневника · TXT") { onAction("diary_txt") }
                     ActionButton("Экспорт дневника · PDF") { onAction("diary_pdf") }
                 }
 
-                SectionCard("О ПРИЛОЖЕНИИ","Версия и обновления",dark) {
+                SectionCard("О ПРИЛОЖЕНИИ","Версия и обновления",dark,hazeState) {
                     Text("Проверка обновлений и информация о версии приложения.",fontSize=13.sp,color=muted)
                     ActionButton("Открыть проверку обновлений") { onAction("about_updates") }
                 }
@@ -137,8 +147,8 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
     }
 }
 
-@Composable private fun SectionCard(title:String,subtitle:String,dark:Boolean,content:@Composable ColumnScope.()->Unit) {
-    StudyGlassCard(Modifier.fillMaxWidth(), darkTheme = dark) { Column(verticalArrangement=Arrangement.spacedBy(11.dp)) {
+@Composable private fun SectionCard(title:String,subtitle:String,dark:Boolean,hazeState:HazeState,content:@Composable ColumnScope.()->Unit) {
+    StudyGlassCard(Modifier.fillMaxWidth(), darkTheme = dark, hazeState = hazeState) { Column(verticalArrangement=Arrangement.spacedBy(11.dp)) {
         Text(title,fontSize=12.sp,fontWeight=FontWeight.Bold,color=StudyLoveColors.DeepLavender)
         Text(subtitle,fontSize=13.sp,color=StudyLoveColors.MutedInk)
         content()
