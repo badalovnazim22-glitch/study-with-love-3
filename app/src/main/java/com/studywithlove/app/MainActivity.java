@@ -2742,6 +2742,23 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
     }
 
 
+    /** Soft lavender/blue ambient background with blurred radial color blooms. */
+    private static final class EnglishAmbientDrawable extends android.graphics.drawable.Drawable {
+        private final android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        @Override public void draw(android.graphics.Canvas c){
+            android.graphics.Rect b=getBounds();if(b.isEmpty())return;
+            p.setShader(new android.graphics.LinearGradient(0,b.top,b.right,b.bottom,new int[]{0xFFF0E9FF,0xFFE5F0FF,0xFFF5ECFF,0xFFE9E8FF},null,android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(b,p);p.setShader(null);
+            p.setMaskFilter(new android.graphics.BlurMaskFilter(58,android.graphics.BlurMaskFilter.Blur.NORMAL));
+            p.setShader(new android.graphics.RadialGradient(b.width()*.12f,b.height()*.12f,b.width()*.48f,new int[]{0xAFC4A5FF,0x55C4A5FF,0x00C4A5FF},null,android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(b,p);
+            p.setShader(new android.graphics.RadialGradient(b.width()*.9f,b.height()*.52f,b.width()*.52f,new int[]{0x8898D8FF,0x3398D8FF,0x0098D8FF},null,android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(b,p);p.setShader(null);p.setMaskFilter(null);
+        }
+        @Override public void setAlpha(int alpha){} @Override public void setColorFilter(android.graphics.ColorFilter filter){}
+        @Override public int getOpacity(){return android.graphics.PixelFormat.OPAQUE;}
+    }
+
     /** Layered frosted-glass surface, drawn with lightweight Canvas primitives (API 23+). */
     private static final class EnglishGlassDrawable extends android.graphics.drawable.Drawable {
         private final android.graphics.Paint paint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
@@ -2845,17 +2862,8 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         // Screen-scoped Premium Glassmorphism: all changes stay inside English selection screen.
         GradientDrawable englishBackdrop=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{0xFFF0E9FF,0xFFE3F0FF,0xFFF5ECFF,0xFFE8E8FF});
-        root.setBackground(englishBackdrop);
+        root.setBackground(new EnglishAmbientDrawable());
         root.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
-        root.getOverlay().add(new android.graphics.drawable.Drawable(){
-            final android.graphics.Paint glow=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            @Override public void draw(android.graphics.Canvas c){
-                android.graphics.Rect b=getBounds();if(b.isEmpty())return;
-                glow.setShader(new android.graphics.RadialGradient(b.width()*.14f,b.height()*.12f,b.width()*.62f,new int[]{0x77C6A8FF,0x33C6A8FF,0x00C6A8FF},null,android.graphics.Shader.TileMode.CLAMP));
-                c.drawRect(b,glow);glow.setShader(new android.graphics.RadialGradient(b.width()*.88f,b.height()*.62f,b.width()*.55f,new int[]{0x559BD8FF,0x229BD8FF,0x009BD8FF},null,android.graphics.Shader.TileMode.CLAMP));c.drawRect(b,glow);glow.setShader(null);
-            }
-            @Override public void setAlpha(int a){} @Override public void setColorFilter(android.graphics.ColorFilter f){} @Override public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}
-        });
         int glass=0xBFFFFFFF,ink=0xFF25205F,muted=0xFF66618F,purple=0xFF6935D8;
         int masteredCount=prefs.getStringSet("english_mastered_words",new java.util.HashSet<>()).size();
         int reviewCount=prefs.getStringSet("english_review_words",new java.util.HashSet<>()).size();
