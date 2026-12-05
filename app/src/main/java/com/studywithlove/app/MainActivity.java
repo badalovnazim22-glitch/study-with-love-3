@@ -2817,8 +2817,6 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         syncMode.run();root.addView(modeRow,lp(-1,46,0,0,0,5));
         TextView modeHint=text(quizTimed?"⚡ Режим выбран: с таймером — тренируй скорость":"🌿 Режим выбран: без времени — учись спокойно",11,muted,true);
         root.addView(modeHint,lp(-1,-2,0,2,0,13));
-        timed.setOnClickListener(v->{quizTimed=true;syncMode.run();modeHint.setText("⚡ Режим выбран: с таймером — тренируй скорость");updateEnglishLevelMeta(root);});
-        free.setOnClickListener(v->{quizTimed=false;syncMode.run();modeHint.setText("🌿 Режим выбран: без времени — учись спокойно");updateEnglishLevelMeta(root);});
 
         addText(root,"ВЫБЕРИ УРОВЕНЬ",12,muted,true);
         String[] names={"Начальный","Средний","Продвинутый"};
