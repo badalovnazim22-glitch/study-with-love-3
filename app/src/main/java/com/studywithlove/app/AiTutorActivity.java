@@ -470,31 +470,6 @@ public class AiTutorActivity extends Activity {
         // Keep the current chat when orientation or screen size changes.
     }
 
-    private String formatMarkdown(String value) {
-        String safe = value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-        safe = safe.replaceAll("(?m)^### (.+)$", "<big><b>$1</b></big>");
-        safe = safe.replaceAll("(?m)^## (.+)$", "<big><b>$1</b></big>");
-        safe = safe.replaceAll("(?m)^# (.+)$", "<big><b>$1</b></big>");
-        safe = safe.replaceAll("(?m)^\\s*[-*] +", "• ");
-        safe = safe.replaceAll("(?m)^\\d+\\. +", "• ");
-        safe = safe.replaceAll("\\x60([^\\x60]+)\\x60", "<tt>$1</tt>");
-        safe = safe.replaceAll("\\*\\*(.+?)\\*\\*", "<b>$1</b>");
-        safe = safe.replaceAll("(?<!\\*)\\*([^*\\n]+)\\*(?!\\*)", "<i>$1</i>");
-        // Common LaTeX commands are converted to readable mathematical symbols.
-        safe = safe.replaceAll("\\\\times", "×").replaceAll("\\\\cdot", "·")
-                .replaceAll("\\\\div", "÷").replaceAll("\\\\pi", "π")
-                .replaceAll("\\\\leq?", "≤").replaceAll("\\\\geq?", "≥")
-                .replaceAll("\\\\neq", "≠").replaceAll("\\\\infty", "∞")
-                .replaceAll("\\\\left", "").replaceAll("\\\\right", "")
-                .replaceAll("\\\\,", " ").replaceAll("\\\\;", " ");
-        safe = safe.replaceAll("\\\\sqrt\\{([^{}]+)\\}", "√($1)");
-        safe = safe.replaceAll("\\\\frac\\{([^{}]+)\\}\\{([^{}]+)\\}", "($1)/($2)");
-        safe = safe.replaceAll("\\^\\{([^{}]+)\\}", "^($1)");
-        safe = safe.replaceAll("\\$\\$([\\s\\S]+?)\\$\\$", "<br><tt>$1</tt><br>");
-        safe = safe.replaceAll("\\$([^$\\n]+)\\$", "<tt>$1</tt>");
-        return safe.replace("\n", "<br>");
-    }
-
     private void addHistory(String role, String content) {
         try {
             JSONObject item = new JSONObject();
@@ -518,7 +493,7 @@ public class AiTutorActivity extends Activity {
             if (markdownRenderer != null) {
                 markdownRenderer.setMarkdown(bubble, value);
             } else {
-                String safe = formatMarkdown(value);
+                String safe = AiTutorTextFormatter.formatMarkdown(value);
                 if (android.os.Build.VERSION.SDK_INT >= 24) {
                     bubble.setText(Html.fromHtml(safe, Html.FROM_HTML_MODE_COMPACT));
                 } else {
