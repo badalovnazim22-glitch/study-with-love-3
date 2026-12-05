@@ -18,11 +18,10 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
 
 /**
- * Frosted-glass surface backed by Haze.
+ * Frosted-glass card backed by Haze.
  *
- * The background must be marked with hazeSource using the same HazeState.
- * Android 12+ gets real backdrop blur; older Android versions use Haze's
- * translucent fallback instead of a platform blur.
+ * The screen behind the card must expose its background through hazeSource()
+ * using the exact same HazeState instance.
  */
 @Composable
 fun StudyGlassCard(
@@ -31,22 +30,13 @@ fun StudyGlassCard(
     blurRadius: Float = 18f,
     darkTheme: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(18.dp),
-    hazeState: HazeState? = null,
+    hazeState: HazeState,
     content: @Composable () -> Unit
 ) {
     val fallback = if (darkTheme) Color(0xA62B263B) else Color(0x997F9DBB)
     val tint = if (darkTheme) Color(0x442A2440) else Color(0x44DDEBFF)
     val highlight = if (darkTheme) Color(0x44D7C9FF) else Color(0x66FFFFFF)
     val lowerGlow = if (darkTheme) Color(0x333F365A) else Color(0x33B7D7F2)
-
-    val hazeModifier = if (hazeState != null) {
-        Modifier.hazeEffect(state = hazeState) {
-            this.blurRadius = blurRadius.dp
-            noiseFactor = 0.08f
-        }
-    } else {
-        Modifier
-    }
 
     Box(
         modifier = modifier
@@ -56,7 +46,10 @@ fun StudyGlassCard(
                 ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.16f)
             )
             .clip(shape)
-            .then(hazeModifier)
+            .hazeEffect(state = hazeState) {
+                this.blurRadius = blurRadius.dp
+                noiseFactor = 0.08f
+            }
             .background(
                 Brush.linearGradient(
                     colors = listOf(highlight, fallback, tint, lowerGlow)
