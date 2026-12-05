@@ -2750,7 +2750,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         shape.setStroke(dp(1),stroke);
         glass.setBackground(shape);
         glass.setClipToOutline(true);
-        if(Build.VERSION.SDK_INT>=21)glass.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+        if(Build.VERSION.SDK_INT>=21)glass.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
         glass.setupWith(root)
                 .setFrameClearDrawable(root.getBackground())
                 .setBlurRadius(19f)
