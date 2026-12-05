@@ -2814,8 +2814,6 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         modeRow.addView(timed,new LinearLayout.LayoutParams(0,dp(46),1f));
         View modeGap=new View(this);modeRow.addView(modeGap,lp(8,1,0,0,0,0));
         modeRow.addView(free,new LinearLayout.LayoutParams(0,dp(46),1f));
-        timed.setOnClickListener(v->{quizTimed=true;syncMode.run();updateEnglishLevelMeta(root);});
-        free.setOnClickListener(v->{quizTimed=false;syncMode.run();updateEnglishLevelMeta(root);});
         syncMode.run();root.addView(modeRow,lp(-1,46,0,0,0,5));
         TextView modeHint=text(quizTimed?"⚡ Режим выбран: с таймером — тренируй скорость":"🌿 Режим выбран: без времени — учись спокойно",11,muted,true);
         root.addView(modeHint,lp(-1,-2,0,2,0,13));
@@ -2863,10 +2861,6 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         backBg.setCornerRadius(dp(26));backBg.setStroke(dp(1),0xBFFFFFFF);back.setBackground(backBg);back.setElevation(dp(3));
         back.setOnClickListener(v->showQuizHub());applyPressFeedback(back);
         root.addView(back,lp(-1,48,0,4,0,4));
-    }
-
-    private void updateEnglishLevelMeta(LinearLayout ignoredRoot){
-        // Intentionally scoped: level labels are refreshed by the current screen's mode listeners.
     }
 
     private void startEnglishQuiz(){stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;englishBestStreak=0;englishRoundCorrect=0;quizStreakLabel=null;quizLevel=1;englishQuestionIndex=0;englishQuestionCount=0;shuffleEnglishQuestionOrder();showEnglishQuizQuestion();}
