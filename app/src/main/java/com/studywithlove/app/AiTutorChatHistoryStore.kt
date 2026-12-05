@@ -26,6 +26,19 @@ object AiTutorChatHistoryStore {
         }
     }
 
+    /**
+     * Removes and returns a final unanswered user message after restoring a chat.
+     * Such a message represents an interrupted request and must be offered for retry,
+     * not sent as part of the next conversation context.
+     */
+    @JvmStatic
+    fun takeInterruptedQuestion(history: MutableList<JSONObject>): String? {
+        val last = history.lastOrNull() ?: return null
+        if (last.optString("role", "") != "user") return null
+        history.removeAt(history.lastIndex)
+        return last.optString("content", "").takeIf { it.isNotEmpty() }
+    }
+
     @JvmStatic
     fun saveIfEnabled(
         preferences: SharedPreferences,
