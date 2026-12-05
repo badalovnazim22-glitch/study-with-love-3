@@ -1,6 +1,7 @@
 package com.studywithlove.app.presentation.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -49,7 +50,7 @@ private val themes = listOf(
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChanged: (String) -> Unit, onAction: (String) -> Unit) {
     val state by viewModel.uiState.collectAsState()
-    val dark = state.selectedTheme == "night"
+    val dark = when (state.selectedTheme) { "night" -> true; "system" -> isSystemInDarkTheme(); else -> false }
     val ink = if (dark) Color(0xFFF5F1FF) else Color(0xFF303047)
     val muted = if (dark) Color(0xFFBDB5D0) else Color(0xFF77758D)
     StudyWithLoveTheme(darkTheme = dark) {
@@ -108,6 +109,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
                 SectionCard("ОБУЧЕНИЕ И ЦЕЛИ","Учебные параметры",dark,hazeState) {
                     NumberPreference("Недельная цель, минут",state.integers["weekly_goal_minutes"] ?: 300,30..10080,ink,dark) { viewModel.setInteger("weekly_goal_minutes",it) }
                     PreferenceSwitch("Показывать правильный ответ сразу",state.booleans["show_correct_immediately"] ?: true,ink) { viewModel.setBoolean("show_correct_immediately",it) }
+                    PreferenceSwitch("Защита серии: один пропущенный день в неделю",state.booleans["streak_protection_enabled"] ?: false,ink) { viewModel.setBoolean("streak_protection_enabled",it) }
                     ChoiceRow("Интервал повторения ошибок",listOf("1 день","3 дня","7 дней","14 дней"),listOf(1,3,7,14).indexOf(state.integers["weakness_review_interval_days"] ?: 1).coerceAtLeast(0),ink) { viewModel.setInteger("weakness_review_interval_days",listOf(1,3,7,14)[it]) }
                 }
 
@@ -123,7 +125,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
 
                 SectionCard("ЗВУК И ОТКЛИК","Поведение сигналов",dark,hazeState) {
                     listOf("haptics_enabled" to "Вибрация при действиях","topic_sound_enabled" to "Звук завершения темы","timer_sound_enabled" to "Звук окончания Pomodoro","correct_answer_sound_enabled" to "Звук правильного ответа","timer_notification_enabled" to "Уведомление об окончании таймера","ambience_autostart" to "Автовключение атмосферы","do_not_disturb" to "Не отвлекать").forEach { (key,label) ->
-                        PreferenceSwitch(label,state.booleans[key] ?: false,ink) { viewModel.setBoolean(key,it) }
+                        PreferenceSwitch(label,state.booleans[key] ?: false,ink) { viewModel.setBoolean(key,it); if(key=="do_not_disturb") onAction("reminders_changed") }
                     }
                     Text("ГРОМКОСТЬ СИГНАЛОВ · ${state.integers["completion_sound_volume"] ?: 55}%",fontSize=11.sp,fontWeight=FontWeight.Bold,color=muted)
                     Slider(value=(state.integers["completion_sound_volume"] ?: 55).toFloat(),onValueChange={viewModel.setInteger("completion_sound_volume",it.toInt())},valueRange=0f..100f)
