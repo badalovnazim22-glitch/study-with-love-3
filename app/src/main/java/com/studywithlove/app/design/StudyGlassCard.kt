@@ -48,28 +48,32 @@ fun StudyGlassCard(
     val paletteAccent = accentTint ?: palette.primary
     val paletteBorder = borderTint ?: palette.outlineVariant
     val surface = if (darkTheme) {
-        paletteSurface.copy(alpha = 0.84f)
+        StudyPremiumDark.Surface.copy(alpha = 0.96f)
     } else {
         paletteSurface.copy(alpha = 0.68f)
     }
     val topReflection = if (darkTheme) {
-        Color.White.copy(alpha = 0.20f)
+        paletteAccent.copy(alpha = 0.12f)
     } else {
         Color.White.copy(alpha = 0.78f)
     }
     val middleSurface = if (darkTheme) {
-        paletteSurface.copy(alpha = 0.82f)
+        StudyPremiumDark.SurfaceElevated.copy(alpha = 0.94f)
     } else {
         paletteSurface.copy(alpha = 0.74f)
     }
     val lowerSurface = if (darkTheme) {
-        paletteSurface.copy(alpha = 0.80f)
+        StudyPremiumDark.Surface.copy(alpha = 0.98f)
     } else {
         paletteSurface.copy(alpha = 0.70f)
     }
 
-    val borderTop = Color.White.copy(alpha = if (darkTheme) 0.28f else 0.86f)
-    val borderBottom = paletteBorder.copy(alpha = if (darkTheme) 0.48f else 0.72f)
+    val borderTop = if (darkTheme) {
+        StudyPremiumDark.Accent.copy(alpha = 0.24f)
+    } else {
+        Color.White.copy(alpha = 0.86f)
+    }
+    val borderBottom = paletteBorder.copy(alpha = if (darkTheme) 0.62f else 0.72f)
 
     val hazeModifier = if (enableHaze) {
         Modifier.hazeEffect(
