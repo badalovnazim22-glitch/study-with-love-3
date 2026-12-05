@@ -26,7 +26,6 @@ import io.noties.markwon.Markwon;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -553,13 +552,7 @@ public class AiTutorActivity extends Activity {
     }
 
     private String readAll(InputStream stream) throws Exception {
-        if (stream == null) return "{}";
-        try (InputStream in = stream; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            byte[] buffer = new byte[4096];
-            int n;
-            while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
-            return new String(out.toByteArray(), StandardCharsets.UTF_8);
-        }
+        return AiTutorNetwork.readResponse(stream);
     }
 
     private void loadAppearance() {

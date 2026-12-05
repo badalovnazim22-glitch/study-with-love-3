@@ -26,4 +26,21 @@ object AiTutorNetwork {
             false
         }
     }
+    /** Reads and closes an HTTP response stream using UTF-8. */
+    @JvmStatic
+    fun readResponse(stream: java.io.InputStream?): String {
+        if (stream == null) return "{}"
+        stream.use { input ->
+            val output = java.io.ByteArrayOutputStream()
+            output.use { buffer ->
+                val chunk = ByteArray(4096)
+                while (true) {
+                    val count = input.read(chunk)
+                    if (count == -1) break
+                    buffer.write(chunk, 0, count)
+                }
+                return buffer.toString(Charsets.UTF_8.name())
+            }
+        }
+    }
 }
