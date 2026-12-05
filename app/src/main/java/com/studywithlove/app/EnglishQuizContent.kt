@@ -3,6 +3,8 @@ package com.studywithlove.app
 /**
  * Vocabulary retained from the existing English quiz dataset.
  * Each difficulty contains word/translation pairs.
+ * Source attribution: shamilfrontend/english-russian-dictionary;
+ * translations based on Wiktionary (CC BY-SA 3.0), with MyMemory fallback.
  */
 object EnglishQuizContent {
     @JvmField
