@@ -15,53 +15,55 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
 
 /**
- * Frosted-glass card backed by Haze.
+ * Lightweight glass surface.
  *
- * The screen behind the card must expose its background through hazeSource()
- * using the exact same HazeState instance.
+ * Haze is intentionally not applied here: on a pale, low-detail backdrop its
+ * blur produced a grey veil. The translucent layered gradients preserve the
+ * background, a clean top reflection and a soft lilac edge instead.
  */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun StudyGlassCard(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(26.dp),
-    blurRadius: Float = 18f,
+    blurRadius: Float = 4f,
     darkTheme: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(18.dp),
     hazeState: HazeState,
     content: @Composable () -> Unit
 ) {
-    val fallback = if (darkTheme) Color(0xA62B263B) else Color(0x997F9DBB)
-    val tint = if (darkTheme) Color(0x442A2440) else Color(0x44DDEBFF)
-    val highlight = if (darkTheme) Color(0x44D7C9FF) else Color(0x66FFFFFF)
-    val lowerGlow = if (darkTheme) Color(0x333F365A) else Color(0x33B7D7F2)
+    val surface = if (darkTheme) Color(0xB3262235) else Color(0x66FFFFFF)
+    val topReflection = if (darkTheme) Color(0x35FFFFFF) else Color(0xD9FFFFFF)
+    val midReflection = if (darkTheme) Color(0x14D8CCFF) else Color(0x55FFFFFF)
+    val lowerTint = if (darkTheme) Color(0x303D345A) else Color(0x1CB8A8F0)
+    val strokeTop = if (darkTheme) Color(0x55FFFFFF) else Color(0xDFFFFFFF)
+    val strokeBottom = if (darkTheme) Color(0x1FFFFFFF) else Color(0x66FFFFFF)
 
     Box(
         modifier = modifier
             .shadow(
-                elevation = 14.dp,
+                elevation = 12.dp,
                 shape = shape,
-                ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.16f)
+                ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.13f),
+                spotColor = StudyLoveColors.DeepLavender.copy(alpha = 0.10f)
             )
             .clip(shape)
-            .hazeEffect(state = hazeState) {
-                this.blurRadius = blurRadius.dp
-                noiseFactor = 0.08f
-            }
             .background(
-                Brush.linearGradient(
-                    colors = listOf(highlight, fallback, tint, lowerGlow)
+                Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0.0f to topReflection,
+                        0.20f to midReflection,
+                        0.62f to surface,
+                        1.0f to lowerTint
+                    )
                 )
             )
             .border(
-                width = 1.dp,
+                width = 0.9.dp,
                 brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = if (darkTheme) 0.24f else 0.78f),
-                        Color.White.copy(alpha = if (darkTheme) 0.08f else 0.30f)
-                    )
+                    colors = listOf(strokeTop, strokeBottom)
                 ),
                 shape = shape
             )
