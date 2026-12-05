@@ -2777,12 +2777,12 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         private final int type;
         private final android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Path path=new android.graphics.Path();
-        EnglishPremiumIconView(Context c,int type){super(c);this.type=type;setContentDescription(new String[]{"Кубок","Росток","Молния","Пламя","Портфель","Повторить ошибки"}[Math.max(0,Math.min(5,type))]);}
+        EnglishPremiumIconView(Context c,int type){super(c);this.type=type;setContentDescription(new String[]{"Кубок","Росток","Молния","Пламя","Портфель","Повторить ошибки","Часы","Луна","Книги"}[Math.max(0,Math.min(8,type))]);}
         private void fill(android.graphics.Canvas c,int a,int b){p.setStyle(android.graphics.Paint.Style.FILL);p.setShader(new android.graphics.LinearGradient(12,8,48,54,a,b,android.graphics.Shader.TileMode.CLAMP));p.setShadowLayer(3,0,2,0x440E1648);c.drawPath(path,p);p.setShader(null);p.clearShadowLayer();}
         @Override protected void onDraw(android.graphics.Canvas c){
             super.onDraw(c);float scale=Math.min(getWidth(),getHeight())/64f;if(scale<=0)return;c.save();c.translate((getWidth()-64*scale)/2f,(getHeight()-64*scale)/2f);c.scale(scale,scale);
             p.setStyle(android.graphics.Paint.Style.FILL);p.setShader(new android.graphics.RadialGradient(25,17,48,new int[]{0xFFFFFFFF,0x88FFFFFF,0x08FFFFFF},null,android.graphics.Shader.TileMode.CLAMP));c.drawCircle(32,32,29,p);p.setShader(null);
-            if(type==0)drawCup(c);else if(type==1)drawSprout(c);else if(type==2)drawBolt(c);else if(type==3)drawFlame(c);else if(type==4)drawBag(c);else drawRepeat(c);
+            if(type==0)drawCup(c);else if(type==1)drawSprout(c);else if(type==2)drawBolt(c);else if(type==3)drawFlame(c);else if(type==4)drawBag(c);else if(type==5)drawRepeat(c);else if(type==6)drawClock(c);else if(type==7)drawMoon(c);else drawBooks(c);
             p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(1.2f);p.setColor(0xBFFFFFFF);c.drawArc(8,7,56,55,205,105,false,p);p.setStyle(android.graphics.Paint.Style.FILL);c.restore();
         }
         private void drawCup(android.graphics.Canvas c){
@@ -2809,6 +2809,30 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             p.setShader(new android.graphics.LinearGradient(12,18,52,55,0xFFB7D8FF,0xFF6B75D8,android.graphics.Shader.TileMode.CLAMP));p.setShadowLayer(3,0,2,0x443D3C91);c.drawRoundRect(11,22,53,52,8,8,p);p.setShader(null);p.clearShadowLayer();
             p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(4);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setColor(0xFF6460BA);c.drawArc(21,9,43,34,185,170,false,p);p.setColor(0xFFFFFFFF);p.setStrokeWidth(1.5f);c.drawRoundRect(15,26,49,48,5,5,p);p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(0xFFFFE9A6);c.drawRoundRect(27,30,37,36,2,2,p);
         }
+        private void drawClock(android.graphics.Canvas c){
+            p.setShader(new android.graphics.LinearGradient(13,10,51,54,0xFFFFFFFF,0xFFB9C9FF,android.graphics.Shader.TileMode.CLAMP));
+            p.setShadowLayer(4,0,3,0x554D4A9B);c.drawCircle(32,32,23,p);p.setShader(null);p.clearShadowLayer();
+            p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(2.2f);p.setColor(0xFF8273CF);c.drawCircle(32,32,23,p);
+            p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setStrokeWidth(3.5f);c.drawLine(32,32,32,18,p);c.drawLine(32,32,43,37,p);
+            p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(0xFFFFFFFF);c.drawCircle(32,32,3,p);
+            p.setColor(0x99FFFFFF);c.drawCircle(23,18,5,p);
+        }
+        private void drawMoon(android.graphics.Canvas c){
+            p.setShader(new android.graphics.LinearGradient(13,9,49,54,0xFFFFFFFF,0xFFB6A0F5,android.graphics.Shader.TileMode.CLAMP));
+            p.setShadowLayer(5,1,3,0x665F48B2);
+            path.reset();path.moveTo(43,10);path.cubicTo(22,11,13,29,22,45);path.cubicTo(31,59,52,50,55,34);path.cubicTo(45,39,32,30,35,18);path.cubicTo(36,14,39,11,43,10);path.close();c.drawPath(path,p);
+            p.setShader(null);p.clearShadowLayer();p.setColor(0xAAFFFFFF);c.drawCircle(19,17,2,p);c.drawCircle(48,13,1.8f,p);
+        }
+        private void drawBooks(android.graphics.Canvas c){
+            p.setShader(new android.graphics.LinearGradient(10,15,52,53,0xFFFFF5FF,0xFFB5A0EF,android.graphics.Shader.TileMode.CLAMP));
+            p.setShadowLayer(4,0,3,0x554F3D91);
+            c.save();c.rotate(-9,28,34);c.drawRoundRect(9,18,34,51,5,5,p);c.restore();
+            p.setShader(new android.graphics.LinearGradient(25,11,56,52,0xFFFFFFFF,0xFF8C75D8,android.graphics.Shader.TileMode.CLAMP));
+            c.drawRoundRect(29,13,54,49,5,5,p);p.setShader(null);p.clearShadowLayer();
+            p.setColor(0xFFFFFFFF);p.setStrokeWidth(2);p.setStyle(android.graphics.Paint.Style.STROKE);
+            c.drawLine(34,19,49,19,p);c.drawLine(34,24,47,24,p);p.setStyle(android.graphics.Paint.Style.FILL);
+            p.setColor(0x66FFFFFF);c.drawRoundRect(13,22,17,46,2,2,p);
+        }
         private void drawRepeat(android.graphics.Canvas c){
             p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(5);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setColor(0xFF8057D8);c.drawArc(12,12,52,52,205,250,false,p);
             path.reset();path.moveTo(12,13);path.lineTo(26,12);path.lineTo(19,25);path.close();p.setStyle(android.graphics.Paint.Style.FILL);p.setShader(new android.graphics.LinearGradient(12,12,25,25,0xFFD9C7FF,0xFF7550C9,android.graphics.Shader.TileMode.CLAMP));c.drawPath(path,p);p.setShader(null);
@@ -2817,11 +2841,21 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
     }
 
     private void showEnglishQuiz(){
-        stopQuizTimer();quizActive=false;currentScreen="english_quiz";base("Английский 🇬🇧","");
+        stopQuizTimer();quizActive=false;currentScreen="english_quiz";base("Английский","");
         // Screen-scoped Premium Glassmorphism: all changes stay inside English selection screen.
         GradientDrawable englishBackdrop=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFFF0EDFF,0xFFE8F0FF,0xFFF4EDFF});
+                new int[]{0xFFF0E9FF,0xFFE3F0FF,0xFFF5ECFF,0xFFE8E8FF});
         root.setBackground(englishBackdrop);
+        root.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+        root.getOverlay().add(new android.graphics.drawable.Drawable(){
+            final android.graphics.Paint glow=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override public void draw(android.graphics.Canvas c){
+                android.graphics.Rect b=getBounds();if(b.isEmpty())return;
+                glow.setShader(new android.graphics.RadialGradient(b.width()*.14f,b.height()*.12f,b.width()*.62f,new int[]{0x77C6A8FF,0x33C6A8FF,0x00C6A8FF},null,android.graphics.Shader.TileMode.CLAMP));
+                c.drawRect(b,glow);glow.setShader(new android.graphics.RadialGradient(b.width()*.88f,b.height()*.62f,b.width()*.55f,new int[]{0x559BD8FF,0x229BD8FF,0x009BD8FF},null,android.graphics.Shader.TileMode.CLAMP));c.drawRect(b,glow);glow.setShader(null);
+            }
+            @Override public void setAlpha(int a){} @Override public void setColorFilter(android.graphics.ColorFilter f){} @Override public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}
+        });
         int glass=0xBFFFFFFF,ink=0xFF25205F,muted=0xFF66618F,purple=0xFF6935D8;
         int masteredCount=prefs.getStringSet("english_mastered_words",new java.util.HashSet<>()).size();
         int reviewCount=prefs.getStringSet("english_review_words",new java.util.HashSet<>()).size();
@@ -2830,7 +2864,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         int best=prefs.getInt("english_quiz_best",0),total=prefs.getInt("english_quiz_total_correct",0);
         int next=((best/50)+1)*50,progress=best%50;
         LinearLayout record=new LinearLayout(this);record.setOrientation(LinearLayout.VERTICAL);
-        record.setPadding(dp(16),dp(14),dp(16),dp(13));
+        record.setPadding(dp(13),dp(10),dp(13),dp(9));
         record.setBackground(new EnglishGlassDrawable(0xFFD5F0FF,0xFFD8C8FF,dp(25),0xFFFFFFFF));
         record.setElevation(dp(8));record.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         LinearLayout recordHead=new LinearLayout(this);recordHead.setGravity(Gravity.CENTER_VERTICAL);
@@ -2846,7 +2880,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         EnglishPremiumIconView trophy=new EnglishPremiumIconView(this,0);
         recordHead.addView(scoreBadge,lp(-2,54,0,0,7,0));
         recordHead.addView(trophy,lp(58,58,0,0,0,0));record.addView(recordHead);
-        TextView scoreMeta=text("Очков  ·  "+total+" правильных ответов",11,ink,true);
+        TextView scoreMeta=text("Очков · "+total+" правильных ответов",10,ink,true);
         record.addView(scoreMeta,lp(-1,-2,0,7,0,0));
         ProgressBar recordBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
         recordBar.setMax(50);recordBar.setProgress(progress);
@@ -2874,22 +2908,26 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
 
         addText(root,"РЕЖИМ ИГРЫ",12,muted,true);
         LinearLayout modeRow=new LinearLayout(this);modeRow.setOrientation(LinearLayout.HORIZONTAL);
-        TextView timed=text("◴   С таймером",13,quizTimed?Color.WHITE:ink,true);
-        TextView free=text("∞   Без времени",13,quizTimed?ink:Color.WHITE,true);
-        timed.setGravity(Gravity.CENTER);free.setGravity(Gravity.CENTER);
+        LinearLayout timed=new LinearLayout(this);timed.setGravity(Gravity.CENTER);timed.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout free=new LinearLayout(this);free.setGravity(Gravity.CENTER);free.setOrientation(LinearLayout.HORIZONTAL);
+        EnglishPremiumIconView clockIcon=new EnglishPremiumIconView(this,6),moonIcon=new EnglishPremiumIconView(this,7);
+        timed.addView(clockIcon,lp(30,30,0,0,7,0));timed.addView(text("С таймером",13,ink,true));
+        free.addView(moonIcon,lp(30,30,0,0,7,0));free.addView(text("Без времени",13,ink,true));
         Runnable syncMode=()->{
-            Drawable selected=new EnglishGlassDrawable(0xFF986EF2,0xFF5528C8,dp(25),0xFFFFFFFF);
-            Drawable idle=new EnglishGlassDrawable(0xFFFDFEFF,0xDCEAF5FF,dp(25),0xFFFFFFFF);
+            Drawable selected=new EnglishGlassDrawable(0xFFAA8AFF,0xFF6537D6,dp(25),0xFFFFFFFF);
+            Drawable idle=new EnglishGlassDrawable(0xDDFEFDFF,0xBFE7E9FF,dp(25),0xFFFFFFFF);
             timed.setBackground(quizTimed?selected:idle);free.setBackground(quizTimed?idle:selected);
-            timed.setElevation(quizTimed?dp(4):dp(1));free.setElevation(quizTimed?dp(1):dp(4));
+            timed.setElevation(quizTimed?dp(6):dp(1));free.setElevation(quizTimed?dp(1):dp(6));
             timed.setLayerType(View.LAYER_TYPE_SOFTWARE,null);free.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
-            timed.setTextColor(quizTimed?Color.WHITE:ink);free.setTextColor(quizTimed?ink:Color.WHITE);
+            clockIcon.setAlpha(quizTimed?1f:.86f);moonIcon.setAlpha(quizTimed?.86f:1f);
+            for(int i=0;i<timed.getChildCount();i++)if(timed.getChildAt(i) instanceof TextView)((TextView)timed.getChildAt(i)).setTextColor(quizTimed?Color.WHITE:ink);
+            for(int i=0;i<free.getChildCount();i++)if(free.getChildAt(i) instanceof TextView)((TextView)free.getChildAt(i)).setTextColor(quizTimed?ink:Color.WHITE);
         };
         modeRow.addView(timed,new LinearLayout.LayoutParams(0,dp(46),1f));
         View modeGap=new View(this);modeRow.addView(modeGap,lp(8,1,0,0,0,0));
         modeRow.addView(free,new LinearLayout.LayoutParams(0,dp(46),1f));
         syncMode.run();root.addView(modeRow,lp(-1,46,0,0,0,5));
-        TextView modeHint=text(quizTimed?"⚡ Режим выбран: с таймером — тренируй скорость":"🌿 Режим выбран: без времени — учись спокойно",11,muted,true);
+        TextView modeHint=text(quizTimed?"Режим выбран: с таймером — тренируй скорость":"Режим выбран: без времени — учись спокойно",11,muted,true);
         root.addView(modeHint,lp(-1,-2,0,2,0,13));
 
         addText(root,"ВЫБЕРИ УРОВЕНЬ",12,muted,true);
