@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -164,8 +165,8 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
     }
 }
 @Composable private fun ActionButton(label:String,onClick:()->Unit) {
-    Surface(onClick=onClick,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(13.dp),color=if (LocalContentColor.current == StudyPremiumDark.TextPrimary) StudyPremiumDark.Accent.copy(alpha=.16f) else StudyLoveColors.Lavender.copy(alpha=.13f)) {
-        Text(label,Modifier.padding(horizontal=13.dp,vertical=13.dp),fontSize=13.sp,fontWeight=FontWeight.SemiBold,color=if (LocalContentColor.current == StudyPremiumDark.TextPrimary) StudyPremiumDark.Accent else StudyLoveColors.DeepLavender)
+    Surface(onClick=onClick,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(13.dp),color=if (MaterialTheme.colorScheme.background.luminance() < 0.5f) StudyPremiumDark.Accent.copy(alpha=.16f) else StudyLoveColors.Lavender.copy(alpha=.13f)) {
+        Text(label,Modifier.padding(horizontal=13.dp,vertical=13.dp),fontSize=13.sp,fontWeight=FontWeight.SemiBold,color=if (MaterialTheme.colorScheme.background.luminance() < 0.5f) StudyPremiumDark.Accent else StudyLoveColors.DeepLavender)
     }
 }
 @Composable private fun ChoiceRow(title:String,options:List<String>,selected:Int,ink:Color,onSelected:(Int)->Unit) {
@@ -173,7 +174,20 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
         Text(title,fontSize=12.sp,color=ink,fontWeight=FontWeight.Medium)
         Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) { options.forEachIndexed { index,label ->
             val active=index==selected
-            Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(if(active) StudyLoveColors.Lavender.copy(alpha=.27f) else Color.White.copy(alpha=.34f)).border(1.dp,if(active) StudyLoveColors.DeepLavender.copy(alpha=.5f) else Color.White.copy(alpha=.55f),RoundedCornerShape(11.dp)).clickable { onSelected(index) }.padding(horizontal=3.dp,vertical=10.dp),contentAlignment=Alignment.Center) {
+            val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(
+                when {
+                    active && dark -> StudyPremiumDark.Accent.copy(alpha = 0.20f)
+                    active -> StudyLoveColors.Lavender.copy(alpha = 0.27f)
+                    dark -> StudyPremiumDark.SurfaceElevated
+                    else -> Color.White.copy(alpha = 0.34f)
+                }
+            ).border(1.dp,when {
+                active && dark -> StudyPremiumDark.Accent.copy(alpha = 0.55f)
+                active -> StudyLoveColors.DeepLavender.copy(alpha = 0.5f)
+                dark -> StudyPremiumDark.Border
+                else -> Color.White.copy(alpha = 0.55f)
+            },RoundedCornerShape(11.dp)).clickable { onSelected(index) }.padding(horizontal=3.dp,vertical=10.dp),contentAlignment=Alignment.Center) {
                 Text(label,fontSize=10.sp,color=ink,fontWeight=if(active) FontWeight.Bold else FontWeight.Normal)
             }
         } }
