@@ -5981,6 +5981,61 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             themeKey -> {
                 applySavedTheme();
                 updateSystemBarIcons();
+            },
+            action -> {
+                switch (action) {
+                    case "reminder_schedule":
+                        showReminderSettings();
+                        break;
+                    case "reminders_changed":
+                        scheduleReminders(this);
+                        break;
+                    case "weekly_report_changed":
+                        WeeklyReportReceiver.schedule(this);
+                        break;
+                    case "future_letters_changed":
+                        rescheduleFutureLetterReminders(this);
+                        break;
+                    case "choose_background": {
+                        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        pick.addCategory(Intent.CATEGORY_OPENABLE);
+                        pick.setType("image/*");
+                        pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                        startActivityForResult(pick, PICK_BACKGROUND);
+                        break;
+                    }
+                    case "clear_background":
+                        prefs.edit().remove("custom_background_uri").apply();
+                        break;
+                    case "backup_export": {
+                        Intent export = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                        export.addCategory(Intent.CATEGORY_OPENABLE);
+                        export.setType("application/json");
+                        export.putExtra(Intent.EXTRA_TITLE, "study_with_love_backup.json");
+                        startActivityForResult(export, BACKUP_EXPORT);
+                        break;
+                    }
+                    case "diary_txt": {
+                        Intent export = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                        export.addCategory(Intent.CATEGORY_OPENABLE);
+                        export.setType("text/plain");
+                        export.putExtra(Intent.EXTRA_TITLE, "study_with_love_diary.txt");
+                        startActivityForResult(export, DIARY_EXPORT);
+                        break;
+                    }
+                    case "diary_pdf": {
+                        Intent export = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                        export.addCategory(Intent.CATEGORY_OPENABLE);
+                        export.setType("application/pdf");
+                        export.putExtra(Intent.EXTRA_TITLE, "study_with_love_diary.pdf");
+                        startActivityForResult(export, DIARY_PDF_EXPORT);
+                        break;
+                    }
+                    case "about_updates":
+                        currentScreen = "settings_about";
+                        showSettings();
+                        break;
+                }
             }
         );
         setContentView(composeView);
