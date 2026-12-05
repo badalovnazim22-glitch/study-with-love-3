@@ -1,6 +1,7 @@
 package com.studywithlove.app;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import androidx.activity.ComponentActivity;
 import androidx.compose.ui.platform.ComposeView;
@@ -6011,6 +6012,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
     }
 
     @Override
+    @SuppressLint("MissingSuperCall")
     @SuppressWarnings("deprecation")
     public void onBackPressed() { handleBackNavigation(); }
 
