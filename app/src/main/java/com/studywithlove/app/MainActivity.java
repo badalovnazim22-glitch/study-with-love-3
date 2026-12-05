@@ -1058,7 +1058,7 @@ public class MainActivity extends ComponentActivity {
         navigatingBack=false;
         LinearLayout shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);
-        int homeLavender = 0xFFEDE5FA;
+        int homeLavender = Color.WHITE;
         int screenBg = "home".equals(currentScreen) && !isDarkAppearance() ? homeLavender : BG;
         shell.setBackgroundColor(screenBg);
         if (getWindow() != null) getWindow().setStatusBarColor(screenBg);
