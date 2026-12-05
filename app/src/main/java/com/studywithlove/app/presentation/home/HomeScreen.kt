@@ -148,15 +148,50 @@ fun HomeScreen(
                         CircleShape
                     )
             )
+            // Broad ambient color fields make the backdrop visibly refract through
+            // the translucent cards instead of blurring an almost-flat white fill.
             Box(
                 Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = 2.dp)
-                    .size(138.dp)
+                    .align(Alignment.TopEnd)
+                    .padding(top = 210.dp, end = (-110).dp)
+                    .size(350.dp)
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x554E426E) else Color(0x18B5A5E7),
+                                if (darkTheme) Color(0x665D4B91) else Color(0x559FC8F4),
+                                if (darkTheme) Color(0x225D4B91) else Color(0x229FC8F4),
+                                Color.Transparent
+                            )
+                        ),
+                        CircleShape
+                    )
+            )
+            Box(
+                Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = (-145).dp, top = 250.dp)
+                    .size(370.dp)
+                    .background(
+                        Brush.radialGradient(
+                            listOf(
+                                if (darkTheme) Color(0x665C477F) else Color(0x55C2B1F1),
+                                if (darkTheme) Color(0x225C477F) else Color(0x22C2B1F1),
+                                Color.Transparent
+                            )
+                        ),
+                        CircleShape
+                    )
+            )
+            Box(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = (-125).dp, bottom = 75.dp)
+                    .size(340.dp)
+                    .background(
+                        Brush.radialGradient(
+                            listOf(
+                                if (darkTheme) Color(0x66534682) else Color(0x559ACCEB),
+                                if (darkTheme) Color(0x22534682) else Color(0x229ACCEB),
                                 Color.Transparent
                             )
                         ),
