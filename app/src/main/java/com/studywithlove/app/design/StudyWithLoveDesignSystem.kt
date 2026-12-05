@@ -1,6 +1,10 @@
 package com.studywithlove.app.design
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,32 +20,34 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 
 /**
  * Shared visual tokens for the gradual Study with Love Compose migration.
- * Existing Java screens remain the source of truth until each screen is migrated.
+ * Legacy Java screens remain unchanged until they are migrated individually.
  */
 object StudyLoveColors {
     val Ink = Color(0xFF302B45)
-    val MutedInk = Color(0xFF77718C)
+    val MutedInk = Color(0xFF68627A)
     val Lavender = Color(0xFF8E7BD0)
     val DeepLavender = Color(0xFF6754A8)
     val Sky = Color(0xFF9CCDF2)
     val PaleBlue = Color(0xFFE8F4FF)
     val PaleLilac = Color(0xFFF0EBFF)
-    val GlassWhite = Color(0xCCFFFFFF)
+    val GlassWhite = Color(0xB3FFFFFF)
     val GlassStroke = Color(0xE6FFFFFF)
     val Success = Color(0xFF39866B)
 }
@@ -77,30 +83,54 @@ fun StudyWithLoveTheme(
     )
 }
 
-/** Gradient action used by migrated screens; does not depend on Material default button styling. */
+/** Primary gradient action with a restrained press animation and soft elevation. */
 @Composable
 fun StudyGradientAction(
     title: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(18.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val elevation by animateDpAsState(
+        targetValue = if (pressed) 2.dp else 8.dp,
+        label = "studyActionElevation"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.985f else 1f,
+        label = "studyActionScale"
+    )
+
     Surface(
         onClick = onClick,
         modifier = modifier
-            .shadow(8.dp, shape, ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.22f))
-            .clip(shape)
-            .background(
-                Brush.horizontalGradient(
-                    listOf(StudyLoveColors.Lavender, StudyLoveColors.DeepLavender)
-                )
-            ),
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .shadow(
+                elevation = elevation,
+                shape = shape,
+                ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.18f)
+            )
+            .clip(shape),
+        interactionSource = interactionSource,
         color = Color.Transparent,
         contentColor = Color.White,
         shape = shape
     ) {
         Box(
-            modifier = Modifier.padding(horizontal = 22.dp, vertical = 14.dp),
+            modifier = Modifier
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color(0xFF9A88DC),
+                            StudyLoveColors.DeepLavender
+                        )
+                    )
+                )
+                .padding(horizontal = 22.dp, vertical = 14.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -108,7 +138,49 @@ fun StudyGradientAction(
     }
 }
 
-/** Lightweight design-system preview screen; it is not connected to production navigation yet. */
+/** Secondary matte-glass action for less prominent actions. */
+@Composable
+fun StudyGlassAction(
+    title: String,
+    modifier: Modifier = Modifier,
+    darkTheme: Boolean = false,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(16.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.985f else 1f,
+        label = "studyGlassActionScale"
+    )
+
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
+        interactionSource = interactionSource,
+        shape = shape,
+        color = if (darkTheme) Color(0xFF39334D) else Color(0xDFFFFFFF),
+        contentColor = if (darkTheme) Color(0xFFF5F1FF) else StudyLoveColors.Ink,
+        shadowElevation = if (pressed) 1.dp else 3.dp,
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (darkTheme) Color(0x44FFFFFF) else Color(0xFFDCD6EA)
+        )
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 13.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        }
+    }
+}
+
+/** Lightweight design-system preview; not connected to production navigation. */
 @Composable
 fun StudyLoveDesignPreview() {
     StudyWithLoveTheme {
@@ -120,7 +192,11 @@ fun StudyLoveDesignPreview() {
                     .hazeSource(hazeState)
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xFFE8F4FF), Color(0xFFF2EDFF), Color(0xFFF9F7FF))
+                            listOf(
+                                Color(0xFFEAF3FF),
+                                Color(0xFFF0EDFA),
+                                Color(0xFFF8F7FC)
+                            )
                         )
                     )
             )
@@ -141,11 +217,16 @@ fun StudyLoveDesignPreview() {
                 )
                 StudyGlassCard(
                     modifier = Modifier.fillMaxWidth(),
-                    hazeState = hazeState
+                    hazeState = hazeState,
+                    enableHaze = true
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Твой прогресс", color = StudyLoveColors.MutedInk, fontSize = 13.sp)
+                            Text(
+                                "Твой прогресс",
+                                color = StudyLoveColors.MutedInk,
+                                fontSize = 13.sp
+                            )
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 "7 дней подряд",
@@ -159,6 +240,11 @@ fun StudyLoveDesignPreview() {
                 }
                 StudyGradientAction(
                     title = "Продолжить обучение",
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {}
+                )
+                StudyGlassAction(
+                    title = "Посмотреть статистику",
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {}
                 )
