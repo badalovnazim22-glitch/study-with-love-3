@@ -422,13 +422,9 @@ public class AiTutorActivity extends Activity {
     }
 
     private void addHistory(String role, String content) {
-        try {
-            JSONObject item = new JSONObject();
-            item.put("role", role);
-            item.put("content", content);
-            history.add(item);
+        if (AiTutorChatHistoryStore.appendMessage(history, role, content)) {
             saveChatHistoryIfEnabled();
-        } catch (Exception ignored) {}
+        }
     }
 
     private void saveChatHistoryIfEnabled(){
