@@ -63,13 +63,16 @@ private val StudyLoveLightScheme = lightColorScheme(
 )
 
 private val StudyLoveDarkScheme = darkColorScheme(
-    primary = Color(0xFFC2B4FF),
-    secondary = Color(0xFF9CCDF2),
-    background = Color(0xFF191725),
-    surface = Color(0xFF292538),
-    onPrimary = Color(0xFF29213F),
-    onBackground = Color(0xFFF4F0FF),
-    onSurface = Color(0xFFF4F0FF)
+    primary = StudyPremiumDark.Accent,
+    secondary = StudyPremiumDark.AccentBlue,
+    background = StudyPremiumDark.Background,
+    surface = StudyPremiumDark.Surface,
+    onPrimary = StudyPremiumDark.Background,
+    onBackground = StudyPremiumDark.TextPrimary,
+    onSurface = StudyPremiumDark.TextPrimary,
+    surfaceVariant = StudyPremiumDark.SurfaceElevated,
+    onSurfaceVariant = StudyPremiumDark.TextSecondary,
+    outline = StudyPremiumDark.Border
 )
 
 @Composable
@@ -163,12 +166,12 @@ fun StudyGlassAction(
             },
         interactionSource = interactionSource,
         shape = shape,
-        color = if (darkTheme) Color(0xFF39334D) else Color(0xDFFFFFFF),
-        contentColor = if (darkTheme) Color(0xFFF5F1FF) else StudyLoveColors.Ink,
+        color = if (darkTheme) StudyPremiumDark.SurfaceElevated else Color(0xDFFFFFFF),
+        contentColor = if (darkTheme) StudyPremiumDark.TextPrimary else StudyLoveColors.Ink,
         shadowElevation = if (pressed) 1.dp else 3.dp,
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (darkTheme) Color(0x44FFFFFF) else Color(0xFFDCD6EA)
+            if (darkTheme) StudyPremiumDark.Border else Color(0xFFDCD6EA)
         )
     ) {
         Box(
