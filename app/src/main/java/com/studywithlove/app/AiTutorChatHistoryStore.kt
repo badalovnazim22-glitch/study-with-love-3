@@ -26,6 +26,18 @@ object AiTutorChatHistoryStore {
         }
     }
 
+    /** Adds a chat message using the same role/content shape used by the API. */
+    @JvmStatic
+    fun appendMessage(history: MutableList<JSONObject>, role: String, content: String): Boolean {
+        if (role != "user" && role != "model") return false
+        return try {
+            history.add(JSONObject().put("role", role).put("content", content))
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     /**
      * Removes and returns a final unanswered user message after restoring a chat.
      * Such a message represents an interrupted request and must be offered for retry,
