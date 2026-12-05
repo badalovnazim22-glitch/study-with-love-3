@@ -1101,6 +1101,25 @@ public class MainActivity extends ComponentActivity {
                         contentFrameWidth, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
                         Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         contentFrame.addView(root, contentParams);
+        if ("home".equals(currentScreen)) {
+            // The ScrollView stretches its direct child to the viewport. Put the
+            // backdrop on that full-width child, not on the content column, so
+            // phones have no white/colored gutters at either side or below content.
+            if (cachedBackgroundBitmap != null && !customBg.isEmpty()) {
+                Drawable fullWidthPhoto = new android.graphics.drawable.BitmapDrawable(
+                        getResources(), cachedBackgroundBitmap);
+                fullWidthPhoto.setAlpha(42);
+                contentFrame.setBackground(fullWidthPhoto);
+            } else {
+                contentFrame.setBackground(new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                        isDarkAppearance()
+                                ? new int[]{0xFF17151F, 0xFF211D2B, 0xFF17151F}
+                                : new int[]{0xFFFFFFFF, 0xFFFCFAFF, 0xFFF8F6FF}));
+            }
+            // Keep horizontal reading insets on the content, but never inset its backdrop.
+            root.setBackgroundColor(Color.TRANSPARENT);
+        }
         scroll.addView(contentFrame, new android.widget.ScrollView.LayoutParams(-1, -2));
         android.widget.FrameLayout swipeHost=new android.widget.FrameLayout(this);
         swipeHost.setClipChildren(false);
