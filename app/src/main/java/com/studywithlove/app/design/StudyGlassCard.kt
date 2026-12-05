@@ -22,28 +22,28 @@ import dev.chrisbanes.haze.hazeEffect
 /**
  * Shared matte-glass surface for Compose screens.
  *
- * The light surface stays predominantly white for readable content. Haze is
- * optional and only adds backdrop blur; it must not be used as a substitute
- * for the opaque-enough surface that keeps text legible.
+ * The light surface uses a clearer translucent white layer so ambient colors
+ * remain visible through the card, while the bright upper reflection and soft
+ * border preserve contrast and keep text readable.
  */
 @Composable
 fun StudyGlassCard(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(26.dp),
-    blurRadius: Float = 22f,
+    blurRadius: Float = 26f,
     darkTheme: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(18.dp),
     hazeState: HazeState,
     enableHaze: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val surface = if (darkTheme) Color(0xD9262435) else Color(0xA6FFFFFF)
-    val topReflection = if (darkTheme) Color(0x30FFFFFF) else Color(0xCCFFFFFF)
-    val middleSurface = if (darkTheme) Color(0xD4262435) else Color(0xB8FFFFFF)
-    val lowerSurface = if (darkTheme) Color(0xD0262435) else Color(0xA8FFFFFF)
+    val surface = if (darkTheme) Color(0xD9262435) else Color(0x85FFFFFF)
+    val topReflection = if (darkTheme) Color(0x30FFFFFF) else Color(0xC8FFFFFF)
+    val middleSurface = if (darkTheme) Color(0xD4262435) else Color(0x91FFFFFF)
+    val lowerSurface = if (darkTheme) Color(0xD0262435) else Color(0x88FFFFFF)
 
-    val borderTop = if (darkTheme) Color(0x42FFFFFF) else Color(0xF2FFFFFF)
-    val borderBottom = if (darkTheme) Color(0x24FFFFFF) else Color(0xFFDCD6EA)
+    val borderTop = if (darkTheme) Color(0x42FFFFFF) else Color(0xDFFFFFFF)
+    val borderBottom = if (darkTheme) Color(0x24FFFFFF) else Color(0x99DCD6EA)
 
     val hazeModifier = if (enableHaze) {
         Modifier.hazeEffect(
@@ -53,7 +53,7 @@ fun StudyGlassCard(
                 blurRadius = blurRadius.dp,
                 tint = HazeTint(
                     if (darkTheme) Color(0xFFB9A8FF).copy(alpha = 0.10f)
-                    else Color.White.copy(alpha = 0.13f)
+                    else Color.White.copy(alpha = 0.07f)
                 )
             )
         )
@@ -64,10 +64,10 @@ fun StudyGlassCard(
     Box(
         modifier = modifier
             .shadow(
-                elevation = 9.dp,
+                elevation = 7.dp,
                 shape = shape,
-                ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.10f),
-                spotColor = StudyLoveColors.DeepLavender.copy(alpha = 0.08f)
+                ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.08f),
+                spotColor = StudyLoveColors.DeepLavender.copy(alpha = 0.06f)
             )
             .clip(shape)
             .then(hazeModifier)
@@ -82,7 +82,7 @@ fun StudyGlassCard(
                 )
             )
             .border(
-                width = 0.9.dp,
+                width = 0.8.dp,
                 brush = Brush.verticalGradient(
                     colors = listOf(borderTop, borderBottom)
                 ),
