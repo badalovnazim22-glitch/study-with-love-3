@@ -1,16 +1,22 @@
 package com.studywithlove.app.presentation.home
 
+import android.graphics.Bitmap
+import android.view.View
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,88 +28,121 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import com.studywithlove.app.design.StudyGlassCard
 import com.studywithlove.app.design.StudyLoveColors
+import java.util.function.IntConsumer
 
 /**
- * Compose island for the two home dashboard cards.
- *
- * This composable owns only its decorative background and the progress/weekly-goal
- * cards. Business calculations and navigation remain in MainActivity.java and are
- * passed in as immutable values and callbacks.
- *
- * The parent Java ScrollView owns vertical scrolling; this composable deliberately
- * does not add a second verticalScroll container.
+ * The complete scrollable home content. MainActivity keeps ownership of navigation,
+ * preferences, study calculations and reminder scheduling; Compose owns every
+ * visible home section above the Java bottom navigation.
  */
 @Composable
 fun HomeScreen(
+    greetingTitle: String,
+    subtitle: String,
     overallPercent: Int,
     completedTopics: Int,
     totalTopics: Int,
     weeklyDoneMinutes: Int,
     weeklyGoalMinutes: Int,
-    darkTheme: Boolean = false,
-    onProgressClick: () -> Unit = {},
-    onWeeklyGoalClick: () -> Unit = {},
-    showProgressCard: Boolean = true,
-    showWeeklyGoalCard: Boolean = true
+    streak: Int,
+    lessonsDone: Int,
+    personalRecord: Int,
+    reminderSummary: String,
+    selectedMoodEmoji: String,
+    homeBlockOrder: String,
+    featureIcons: List<View>,
+    featureActions: List<Runnable>,
+    darkTheme: Boolean,
+    showProgressCard: Boolean,
+    showWeeklyGoalCard: Boolean,
+    showMoodCard: Boolean,
+    showStats: Boolean,
+    showAiCard: Boolean,
+    showQuickAccess: Boolean,
+    showReminders: Boolean,
+    backgroundBitmap: Bitmap?,
+    onProgressClick: () -> Unit,
+    onWeeklyGoalClick: () -> Unit,
+    onMoodSelected: (Int) -> Unit,
+    onAiClick: () -> Unit,
+    onReminderClick: () -> Unit,
+    onSettingsClick: () -> Unit
 ) {
     val hazeState = remember { HazeState() }
     val progress = overallPercent.coerceIn(0, 100)
-    val weeklyProgress = if (weeklyGoalMinutes <= 0) {
-        0
-    } else {
+    val weeklyProgress = if (weeklyGoalMinutes <= 0) 0 else {
         (weeklyDoneMinutes.coerceAtLeast(0) * 100 / weeklyGoalMinutes).coerceIn(0, 100)
     }
-    val ink = if (darkTheme) Color(0xFFF5F1FF) else Color(0xFF29243B)
-    val muted = if (darkTheme) Color(0xFFD0C9DF) else Color(0xFF575267)
-    val accent = if (darkTheme) Color(0xFFD0C2FF) else Color(0xFF59477F)
-    val track = if (darkTheme) Color(0xFF514A66) else Color(0xFFDCD6EA)
     val weeklyRemaining = (weeklyGoalMinutes - weeklyDoneMinutes).coerceAtLeast(0)
     val weeklyMessage = if (weeklyRemaining == 0) {
         "Цель недели выполнена — отличная работа! ♡"
     } else {
         "Осталось $weeklyRemaining минут до недельной цели"
     }
+    val ink = if (darkTheme) Color(0xFFF5F1FF) else StudyLoveColors.Ink
+    val muted = if (darkTheme) Color(0xFFD0C9DF) else StudyLoveColors.MutedInk
+    val accent = if (darkTheme) Color(0xFFD0C2FF) else StudyLoveColors.DeepLavender
+    val track = if (darkTheme) Color(0xFF514A66) else Color(0xFFE2DDED)
+    val orderedBlocks = remember(homeBlockOrder) {
+        val defaults = listOf("mood", "stats", "weekly", "ai", "emotions", "planner", "reminders")
+        val requested = homeBlockOrder.split(",").map { it.trim() }.filter { it in defaults }.distinct()
+        requested + defaults.filterNot { it in requested }
+    }
 
     Box(Modifier.fillMaxWidth()) {
-        // The gradient and decorative glows are the only Haze source.
+        // One shared backdrop source spans the complete Compose home surface.
         Box(
             Modifier
                 .matchParentSize()
                 .hazeSource(hazeState)
         ) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(
+            if (backgroundBitmap != null) {
+                Image(
+                    bitmap = backgroundBitmap.asImageBitmap(),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+                Box(
+                    Modifier.fillMaxSize().background(
+                        if (darkTheme) Color(0xAA191725) else Color(0x44FFFFFF)
+                    )
+                )
+            } else {
+                Box(
+                    Modifier.fillMaxSize().background(
                         Brush.verticalGradient(
                             listOf(
-                                if (darkTheme) Color(0xFF191725) else Color(0xFFFFEAF2),
-                                if (darkTheme) Color(0xFF211D30) else Color(0xFFFCE0EC),
-                                if (darkTheme) Color(0xFF171521) else Color(0xFFECE2FF)
+                                if (darkTheme) Color(0xFF191725) else Color(0xFFFFFFFF),
+                                if (darkTheme) Color(0xFF211D30) else Color(0xFFF8F9FF),
+                                if (darkTheme) Color(0xFF171521) else Color(0xFFF0F3FC)
                             )
                         )
                     )
-            )
+                )
+            }
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 18.dp, end = 16.dp)
-                    .width(112.dp)
-                    .height(112.dp)
+                    .padding(top = 18.dp, end = 12.dp)
+                    .size(150.dp)
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x885B4C83) else Color(0x26D98EB4),
+                                if (darkTheme) Color(0x665B4C83) else Color(0x1C9CBDEB),
                                 Color.Transparent
                             )
                         ),
@@ -112,30 +151,13 @@ fun HomeScreen(
             )
             Box(
                 Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = 14.dp, bottom = 12.dp)
-                    .width(126.dp)
-                    .height(126.dp)
+                    .align(Alignment.CenterStart)
+                    .padding(start = 2.dp)
+                    .size(138.dp)
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x774E426E) else Color(0x20E6B49E),
-                                Color.Transparent
-                            )
-                        ),
-                        CircleShape
-                    )
-            )
-            Box(
-                Modifier
-                    .align(Alignment.Center)
-                    .width(158.dp)
-                    .height(158.dp)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(
-                                if (darkTheme) Color(0x665B4C83) else Color(0x24A99ADD),
-                                if (darkTheme) Color(0x225B4C83) else Color(0x12C6B8E8),
+                                if (darkTheme) Color(0x554E426E) else Color(0x18B5A5E7),
                                 Color.Transparent
                             )
                         ),
@@ -148,95 +170,307 @@ fun HomeScreen(
             Modifier.fillMaxWidth().padding(horizontal = 0.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if (showProgressCard) StudyGlassCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(
-                        role = Role.Button,
-                        onClick = onProgressClick
-                    ),
-                darkTheme = darkTheme,
-                hazeState = hazeState,
-                enableHaze = true,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(17.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text(
-                        "ТВОЙ ПРОГРЕСС",
-                        color = accent,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        "Учебный план",
-                        color = ink,
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "$completedTopics из $totalTopics тем завершено",
-                            color = muted,
-                            fontSize = 12.sp,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            "$progress%",
-                            color = accent,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    ProgressTrack(progress = progress, track = track, accent = accent)
-                    Text(
-                        "Открыть учебный план  ›",
-                        color = accent,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                Text("✿", color = accent, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(7.dp))
+                Text(
+                    "STUDY WITH LOVE",
+                    color = accent,
+                    fontSize = 10.sp,
+                    letterSpacing = 1.6.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                if (selectedMoodEmoji.isNotEmpty()) {
+                    Text(selectedMoodEmoji, fontSize = 19.sp, modifier = Modifier.padding(end = 8.dp))
+                }
+                Box(
+                    Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onSettingsClick),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("⚙", color = accent, fontSize = 21.sp)
                 }
             }
 
-            if (showWeeklyGoalCard) StudyGlassCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(
-                        role = Role.Button,
-                        onClick = onWeeklyGoalClick
-                    ),
-                darkTheme = darkTheme,
-                hazeState = hazeState,
-                enableHaze = true,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 1.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(17.dp))
+                        .background(
+                            Brush.linearGradient(
+                                if (darkTheme) listOf(Color(0xFF51436F), Color(0xFF302A43))
+                                else listOf(Color(0xFFEAF3FF), Color(0xFFF0EAFE))
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("🦋", fontSize = 26.sp)
+                }
+                Spacer(Modifier.width(11.dp))
+                Text(
+                    greetingTitle,
+                    color = ink,
+                    fontSize = 19.sp,
+                    lineHeight = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Text(
+                subtitle,
+                color = muted,
+                fontSize = 12.sp,
+                lineHeight = 17.sp,
+                modifier = Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp)
+            )
+
+            if (showProgressCard) {
+                StudyGlassCard(
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = onProgressClick),
+                    darkTheme = darkTheme,
+                    hazeState = hazeState,
+                    enableHaze = true,
+                    contentPadding = PaddingValues(17.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("ТВОЙ ПРОГРЕСС", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Учебный план", color = ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "$completedTopics из $totalTopics тем завершено",
+                                color = muted,
+                                fontSize = 12.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text("$progress%", color = accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        }
+                        ProgressTrack(progress, track, accent)
+                        Text("Открыть учебный план  ›", color = accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+
+            orderedBlocks.forEach { block ->
+                when (block) {
+                    "mood" -> if (showMoodCard) {
+                        MoodCard(darkTheme, ink, muted, accent, hazeState, onMoodSelected)
+                    }
+                    "stats" -> if (showStats) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            val values = listOf(
+                                Triple("🔥", streak, "дней подряд"),
+                                Triple("📚", lessonsDone, "уроков"),
+                                Triple("🏆", personalRecord, "личный рекорд")
+                            )
+                            values.forEach { (emoji, value, label) ->
+                                StudyGlassCard(
+                                    modifier = Modifier.weight(1f),
+                                    darkTheme = darkTheme,
+                                    hazeState = hazeState,
+                                    enableHaze = true,
+                                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 10.dp)
+                                ) {
+                                    Column(
+                                        Modifier.fillMaxWidth(),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        Text(emoji, fontSize = 22.sp)
+                                        Text(value.toString(), color = ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                        Text(
+                                            label,
+                                            color = muted,
+                                            fontSize = 8.sp,
+                                            lineHeight = 10.sp,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    "weekly" -> if (showWeeklyGoalCard) {
+                        StudyGlassCard(
+                            modifier = Modifier.fillMaxWidth().clickable(onClick = onWeeklyGoalClick),
+                            darkTheme = darkTheme,
+                            hazeState = hazeState,
+                            enableHaze = true,
+                            contentPadding = PaddingValues(16.dp)
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        "НЕДЕЛЬНАЯ ЦЕЛЬ",
+                                        color = accent,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text("$weeklyProgress%", color = accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Text(
+                                    "$weeklyDoneMinutes из $weeklyGoalMinutes минут",
+                                    color = ink,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                ProgressTrack(weeklyProgress, track, accent)
+                                Text(weeklyMessage, color = muted, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                    "ai" -> if (showAiCard) {
+                        StudyGlassCard(
+                            modifier = Modifier.fillMaxWidth().clickable(onClick = onAiClick),
+                            darkTheme = darkTheme,
+                            hazeState = hazeState,
+                            enableHaze = true,
+                            contentPadding = PaddingValues(horizontal = 13.dp, vertical = 9.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("✧", color = accent, fontSize = 29.sp)
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("Есть вопросы по теме?", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    Text("Спроси ИИ-помощника", color = muted, fontSize = 11.sp)
+                                }
+                                Text("🤖", fontSize = 35.sp)
+                                Text("›", color = accent, fontSize = 25.sp)
+                            }
+                        }
+                    }
+                    "emotions" -> if (showQuickAccess) {
+                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text(
+                                "БЫСТРЫЙ ДОСТУП",
+                                color = muted,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.2.sp,
+                                modifier = Modifier.padding(start = 3.dp)
+                            )
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                val titles = listOf("Атмосфера", "Планер", "Награды", "Напарник", "Викторина")
+                                titles.forEachIndexed { index, title ->
+                                    StudyGlassCard(
+                                        modifier = Modifier.weight(1f).clickable {
+                                            featureActions.getOrNull(index)?.run()
+                                        },
+                                        darkTheme = darkTheme,
+                                        hazeState = hazeState,
+                                        enableHaze = true,
+                                        shape = RoundedCornerShape(17.dp),
+                                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 6.dp)
+                                    ) {
+                                        Column(
+                                            Modifier.fillMaxWidth(),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                                        ) {
+                                            AndroidView(
+                                                factory = { featureIcons[index] },
+                                                modifier = Modifier.size(46.dp)
+                                            )
+                                            Text(
+                                                title,
+                                                color = ink,
+                                                fontSize = 8.sp,
+                                                lineHeight = 10.sp,
+                                                textAlign = TextAlign.Center,
+                                                maxLines = 2
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    "reminders" -> if (showReminders) {
+                        StudyGlassCard(
+                            modifier = Modifier.fillMaxWidth().clickable(onClick = onReminderClick),
+                            darkTheme = darkTheme,
+                            hazeState = hazeState,
+                            enableHaze = true,
+                            contentPadding = PaddingValues(horizontal = 13.dp, vertical = 11.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("НАПОМИНАНИЯ", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Text(reminderSummary, color = ink, fontSize = 12.sp, lineHeight = 16.sp)
+                                }
+                                Text("›", color = accent, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+
+            Text(
+                "Сделано с любовью ♡",
+                color = muted,
+                fontSize = 11.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 5.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun MoodCard(
+    darkTheme: Boolean,
+    ink: Color,
+    muted: Color,
+    accent: Color,
+    hazeState: HazeState,
+    onMoodSelected: (Int) -> Unit
+) {
+    val faces = listOf("😴", "😌", "🙂", "😊", "⚡")
+    val names = listOf("Усталость", "Спокойно", "Нормально", "Радостно", "Энергия")
+    StudyGlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        darkTheme = darkTheme,
+        hazeState = hazeState,
+        enableHaze = true,
+        contentPadding = PaddingValues(13.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text("КАК ТЫ СЕБЯ ЧУВСТВУЕШЬ?", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("Выбери настроение — подскажу, с чего начать.", color = muted, fontSize = 11.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                faces.forEachIndexed { index, face ->
+                    Column(
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
+                            .clickable { onMoodSelected(index) }
+                            .padding(vertical = 5.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(face, fontSize = 23.sp)
                         Text(
-                            "НЕДЕЛЬНАЯ ЦЕЛЬ",
-                            color = accent,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            "$weeklyProgress%",
-                            color = accent,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
+                            names[index],
+                            color = ink,
+                            fontSize = 8.sp,
+                            lineHeight = 10.sp,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2
                         )
                     }
-                    Text(
-                        "$weeklyDoneMinutes из $weeklyGoalMinutes минут",
-                        color = ink,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    ProgressTrack(progress = weeklyProgress, track = track, accent = accent)
-                    Text(
-                        weeklyMessage,
-                        color = muted,
-                        fontSize = 11.sp
-                    )
                 }
             }
         }
@@ -244,67 +478,85 @@ fun HomeScreen(
 }
 
 @Composable
-private fun ProgressTrack(
-    progress: Int,
-    track: Color,
-    accent: Color
-) {
+private fun ProgressTrack(progress: Int, track: Color, accent: Color) {
     Box(
-        Modifier
-            .fillMaxWidth()
-            .height(8.dp)
-            .clip(CircleShape)
-            .background(track)
+        Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(track)
     ) {
         Box(
-            Modifier
-                .fillMaxWidth(progress / 100f)
-                .height(8.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            StudyLoveColors.Sky,
-                            accent
-                        )
-                    )
-                )
+            Modifier.fillMaxWidth(progress / 100f).height(8.dp).clip(CircleShape)
+                .background(Brush.horizontalGradient(listOf(StudyLoveColors.Sky, accent)))
         )
     }
 }
 
-
-/**
- * Java-friendly bridge. The Activity owns navigation and business logic;
- * this ComposeView disposes its composition when the old home view is detached.
- */
+/** Java-friendly bridge. MainActivity keeps the Java bottom navigation and callbacks. */
 fun ComposeView.setHomeContent(
+    greetingTitle: String,
+    subtitle: String,
     overallPercent: Int,
     completedTopics: Int,
     totalTopics: Int,
     weeklyDoneMinutes: Int,
     weeklyGoalMinutes: Int,
+    streak: Int,
+    lessonsDone: Int,
+    personalRecord: Int,
+    reminderSummary: String,
+    selectedMoodEmoji: String,
+    homeBlockOrder: String,
+    featureIcons: List<View>,
+    featureActions: List<Runnable>,
     darkTheme: Boolean,
     showProgressCard: Boolean,
     showWeeklyGoalCard: Boolean,
+    showMoodCard: Boolean,
+    showStats: Boolean,
+    showAiCard: Boolean,
+    showQuickAccess: Boolean,
+    showReminders: Boolean,
+    backgroundBitmap: Bitmap?,
     onProgressClick: Runnable,
-    onWeeklyGoalClick: Runnable
+    onWeeklyGoalClick: Runnable,
+    onMoodSelected: IntConsumer,
+    onAiClick: Runnable,
+    onReminderClick: Runnable,
+    onSettingsClick: Runnable
 ) {
     setViewCompositionStrategy(
         ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool
     )
     setContent {
         HomeScreen(
+            greetingTitle = greetingTitle,
+            subtitle = subtitle,
             overallPercent = overallPercent,
             completedTopics = completedTopics,
             totalTopics = totalTopics,
             weeklyDoneMinutes = weeklyDoneMinutes,
             weeklyGoalMinutes = weeklyGoalMinutes,
+            streak = streak,
+            lessonsDone = lessonsDone,
+            personalRecord = personalRecord,
+            reminderSummary = reminderSummary,
+            selectedMoodEmoji = selectedMoodEmoji,
+            homeBlockOrder = homeBlockOrder,
+            featureIcons = featureIcons,
+            featureActions = featureActions,
             darkTheme = darkTheme,
+            showProgressCard = showProgressCard,
+            showWeeklyGoalCard = showWeeklyGoalCard,
+            showMoodCard = showMoodCard,
+            showStats = showStats,
+            showAiCard = showAiCard,
+            showQuickAccess = showQuickAccess,
+            showReminders = showReminders,
+            backgroundBitmap = backgroundBitmap,
             onProgressClick = { onProgressClick.run() },
             onWeeklyGoalClick = { onWeeklyGoalClick.run() },
-            showProgressCard = showProgressCard,
-            showWeeklyGoalCard = showWeeklyGoalCard
+            onMoodSelected = { onMoodSelected.accept(it) },
+            onAiClick = { onAiClick.run() },
+            onReminderClick = { onReminderClick.run() },
+            onSettingsClick = { onSettingsClick.run() }
         )
     }
 }
