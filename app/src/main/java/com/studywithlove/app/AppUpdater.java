@@ -28,7 +28,7 @@ public final class AppUpdater {
     private static final String RELEASE_API =
             "https://api.github.com/repos/badalovnazim22-glitch/study-with-love-3/releases/latest";
     private static final String APK_URL =
-            "https://github.com/badalovnazim22-glitch/study-with-love-3/releases/latest/download/app-debug.apk";
+            "https://github.com/badalovnazim22-glitch/study-with-love-3/releases/latest/download/app-release.apk";
     private static final String PREFS = "study_app_updates";
     private static final String PENDING_APK = "pending_apk";
     private static final String PENDING_VERSION = "pending_version";
@@ -323,7 +323,7 @@ public final class AppUpdater {
                 if(assets!=null){
                     for(int i=0;i<assets.length();i++){
                         JSONObject asset=assets.optJSONObject(i);
-                        if(asset!=null && "app-debug.apk".equals(asset.optString("name",""))){
+                        if(asset!=null && "app-release.apk".equals(asset.optString("name",""))){
                             String assetUrl=asset.optString("browser_download_url","").trim();
                             if(assetUrl.startsWith("https://"))latestReleaseApkUrl=assetUrl;
                             break;
