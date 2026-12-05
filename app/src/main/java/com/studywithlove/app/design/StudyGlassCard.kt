@@ -14,14 +14,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
 
 /**
- * Compose-native frosted-glass surface.
+ * Frosted-glass surface backed by Haze.
  *
- * Deliberately avoids embedding BlurView/AndroidView: BlurView redraws the
- * DecorView from its pre-draw callback, which can re-enter Compose layout
- * while ComposeView is measuring. The translucent layered surface is stable
- * across API 23+ and keeps the glass appearance without that re-entrant draw.
+ * The background must be marked with hazeSource using the same HazeState.
+ * Android 12+ gets real backdrop blur; older Android versions use Haze's
+ * translucent fallback instead of a platform blur.
  */
 @Composable
 fun StudyGlassCard(
@@ -30,14 +31,22 @@ fun StudyGlassCard(
     blurRadius: Float = 18f,
     darkTheme: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(18.dp),
+    hazeState: HazeState? = null,
     content: @Composable () -> Unit
 ) {
-    // Retained in the API so existing call sites remain source-compatible.
-    // True backdrop blur is intentionally disabled to avoid the BlurView crash.
-    val fallback = if (darkTheme) Color(0xE62B263B) else Color(0xE6F8FBFF)
-    val tint = if (darkTheme) Color(0x442A2440) else Color(0x55DDEBFF)
-    val highlight = if (darkTheme) Color(0x33D7C9FF) else Color(0x99FFFFFF)
+    val fallback = if (darkTheme) Color(0xA62B263B) else Color(0x997F9DBB)
+    val tint = if (darkTheme) Color(0x442A2440) else Color(0x44DDEBFF)
+    val highlight = if (darkTheme) Color(0x44D7C9FF) else Color(0x66FFFFFF)
     val lowerGlow = if (darkTheme) Color(0x333F365A) else Color(0x33B7D7F2)
+
+    val hazeModifier = if (hazeState != null) {
+        Modifier.hazeEffect(state = hazeState) {
+            this.blurRadius = blurRadius.dp
+            noiseFactor = 0.08f
+        }
+    } else {
+        Modifier
+    }
 
     Box(
         modifier = modifier
@@ -47,6 +56,7 @@ fun StudyGlassCard(
                 ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.16f)
             )
             .clip(shape)
+            .then(hazeModifier)
             .background(
                 Brush.linearGradient(
                     colors = listOf(highlight, fallback, tint, lowerGlow)
