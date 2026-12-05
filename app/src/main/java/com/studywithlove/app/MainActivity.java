@@ -2749,11 +2749,10 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             android.graphics.Rect b=getBounds();if(b.isEmpty())return;
             p.setShader(new android.graphics.LinearGradient(0,b.top,b.right,b.bottom,new int[]{0xFFF0E9FF,0xFFE5F0FF,0xFFF5ECFF,0xFFE9E8FF},null,android.graphics.Shader.TileMode.CLAMP));
             c.drawRect(b,p);p.setShader(null);
-            p.setMaskFilter(new android.graphics.BlurMaskFilter(58,android.graphics.BlurMaskFilter.Blur.NORMAL));
-            p.setShader(new android.graphics.RadialGradient(b.width()*.12f,b.height()*.12f,b.width()*.48f,new int[]{0xAFC4A5FF,0x55C4A5FF,0x00C4A5FF},null,android.graphics.Shader.TileMode.CLAMP));
+            p.setShader(new android.graphics.RadialGradient(b.width()*.12f,b.height()*.12f,b.width()*.48f,new int[]{0x88C4A5FF,0x44C4A5FF,0x00C4A5FF},null,android.graphics.Shader.TileMode.CLAMP));
             c.drawRect(b,p);
-            p.setShader(new android.graphics.RadialGradient(b.width()*.9f,b.height()*.52f,b.width()*.52f,new int[]{0x8898D8FF,0x3398D8FF,0x0098D8FF},null,android.graphics.Shader.TileMode.CLAMP));
-            c.drawRect(b,p);p.setShader(null);p.setMaskFilter(null);
+            p.setShader(new android.graphics.RadialGradient(b.width()*.9f,b.height()*.52f,b.width()*.52f,new int[]{0x7798D8FF,0x3398D8FF,0x0098D8FF},null,android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(b,p);p.setShader(null);
         }
         @Override public void setAlpha(int alpha){} @Override public void setColorFilter(android.graphics.ColorFilter filter){}
         @Override public int getOpacity(){return android.graphics.PixelFormat.OPAQUE;}
@@ -2863,7 +2862,6 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         GradientDrawable englishBackdrop=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{0xFFF0E9FF,0xFFE3F0FF,0xFFF5ECFF,0xFFE8E8FF});
         root.setBackground(new EnglishAmbientDrawable());
-        root.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         int glass=0xBFFFFFFF,ink=0xFF25205F,muted=0xFF66618F,purple=0xFF6935D8;
         int masteredCount=prefs.getStringSet("english_mastered_words",new java.util.HashSet<>()).size();
         int reviewCount=prefs.getStringSet("english_review_words",new java.util.HashSet<>()).size();
