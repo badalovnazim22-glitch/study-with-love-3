@@ -64,6 +64,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
                     ActionButton("Сохранить имя") { viewModel.setString("display_name",name.trim()) }
                     ChoiceRow("Форма обращения",listOf("Девушка","Парень"),if(state.strings["profile_gender"]=="male") 1 else 0,ink) { viewModel.setString("profile_gender",if(it==1) "male" else "female") }
                     ChoiceRow("Обращение",listOf("На ты","На вы"),if(state.strings["address_style"]=="formal") 1 else 0,ink) { viewModel.setString("address_style",if(it==1) "formal" else "you") }
+                    val avatars = listOf("🌸","🐰","🦋","🐱","🌷","⭐")
+                    ChoiceRow("Аватар профиля",avatars,avatars.indexOf(state.strings["onboarding_avatar"]).coerceAtLeast(0),ink) { viewModel.setString("onboarding_avatar",avatars[it]) }
+                    ChoiceRow("Язык приложения",listOf("Русский","English","Azərbaycanca"),listOf("ru","en","az").indexOf(state.selectedLanguage).coerceAtLeast(0),ink) { viewModel.selectLanguage(listOf("ru","en","az")[it]) }
                     PreferenceSwitch("Показывать талисман и эмодзи",state.booleans["mascot_enabled"] ?: true,ink) { viewModel.setBoolean("mascot_enabled",it) }
                 }
 
