@@ -2018,85 +2018,59 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         final String chapterToResume = resumeChapter;
         final boolean hasResumeTopic = resumeFound;
 
-        // Refined progress panel: concise hierarchy and less vertical waste.
-        LinearLayout continueCard = card();
-        continueCard.setPadding(dp(18), dp(16), dp(18), dp(16));
-        continueCard.setBackground(shape(Color.WHITE, 19, 0xFFE5DCF2));
-        continueCard.setElevation(0f);
-        TextView progressCaption=text("ТВОЙ ПРОГРЕСС",11,PINK,true);
-        continueCard.addView(progressCaption,lp(-1,-2,0,0,0,4));
-        TextView encouragement=text("Каждый урок приближает к цели",21,DARK,true);
-        encouragement.setMaxLines(2);
-        encouragement.setLineSpacing(dp(1),1.0f);
-        continueCard.addView(encouragement,lp(-1,-2,0,0,0,8));
-        LinearLayout overallHead = new LinearLayout(this);
-        overallHead.setGravity(Gravity.CENTER_VERTICAL);
-        overallHead.addView(text("Учебный план", 13, DARK, true),
-                new LinearLayout.LayoutParams(0, dp(22), 1f));
-        overallHead.addView(text(overall + "%", 19, PINK, true));
-        continueCard.addView(overallHead, lp(-1, 25, 0, 0, 0, 3));
-        ProgressBar overallBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        overallBar.setMax(100);
-        overallBar.setProgress(overall);
-        if (Build.VERSION.SDK_INT >= 21) {
-            overallBar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));
-            overallBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
+        // The complete scrollable home surface is now rendered by one ComposeView.
+        // Clear the legacy header/cards after their data and callbacks have been prepared.
+        int weeklyGoalForCompose = prefs.getInt("weekly_goal_minutes", 300);
+        int weeklyDoneForCompose = weeklyMinutesLast7Days();
+        boolean moodAlreadySelected = todayKey().equals(prefs.getString("daily_mood_date", ""));
+        String selectedMoodEmoji = "";
+        if (moodAlreadySelected) {
+            String[] moodFaces = {"😴", "😌", "🙂", "😊", "⚡"};
+            try {
+                int moodIndex = Integer.parseInt(prefs.getString("daily_mood", ""));
+                if (moodIndex >= 0 && moodIndex < moodFaces.length) selectedMoodEmoji = moodFaces[moodIndex];
+            } catch (Exception ignored) { }
         }
-        overallBar.setIndeterminate(false);
-        overallBar.setProgressDrawable(roundedAchievementProgress(isDarkAppearance() ? 0xFF514650 : 0xFFEEDFE5, PINK));
-        continueCard.addView(overallBar, lp(-1, 15, 0, 3, 0, 6));
-        LinearLayout completedRow = new LinearLayout(this);
-        completedRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView completedLabel=text(completedTopics + " из " + totalTopics + " тем завершено",12,DARK,false);
-        completedRow.addView(completedLabel,new LinearLayout.LayoutParams(0,dp(20),1f));
-        LinearLayout progressDots = new LinearLayout(this);
-        progressDots.setGravity(Gravity.CENTER_VERTICAL);
-        for (int dotIndex=0; dotIndex<3; dotIndex++) {
-            View dot = new View(this);
-            GradientDrawable dotShape = new GradientDrawable();
-            dotShape.setShape(GradientDrawable.OVAL);
-            dotShape.setColor(dotIndex==0 ? 0xFF8F75C7 : 0xFFD9D0E8);
-            dot.setBackground(dotShape);
-            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(dotIndex==0?7:5),dp(dotIndex==0?7:5));
-            dotLp.setMargins(dp(3),0,dp(2),0);
-            progressDots.addView(dot,dotLp);
+
+        List<View> homeFeatureIcons = new ArrayList<>();
+        for (int iconIndex = 1; iconIndex <= 5; iconIndex++) {
+            homeFeatureIcons.add(new HomeFeatureArtView(this, iconIndex));
         }
-        completedRow.addView(progressDots);
-        continueCard.addView(completedRow,lp(-1,-2,0,0,0,8));
-        if(hasResumeTopic){
-            Button resumeButton=button("▶  Продолжить · "+topicToResume,true);
-            resumeButton.setAllCaps(false);
-            resumeButton.setTextSize(13);
-            resumeButton.setMaxLines(1);
-            resumeButton.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            resumeButton.setBackground(shape(0xFF9477CA,14,0));
-            if (Build.VERSION.SDK_INT >= 21) {
-                resumeButton.setBackgroundTintList(null);
-                resumeButton.setStateListAnimator(null);
-            }
-            resumeButton.setElevation(dp(1));
-            resumeButton.setTextColor(Color.WHITE);
-            resumeButton.setMinHeight(dp(34));
-            resumeButton.setOnClickListener(v->{
-                if(chapters.containsKey(chapterToResume)&&chapters.get(chapterToResume).contains(topicToResume)){
-                    selectedChapter=chapterToResume;
-                    selectedTopic=topicToResume;
-                    showTopic(topicToResume);
-                }else showChapters();
-            });
-            continueCard.addView(resumeButton,lp(-1,40,0,0,0,0));
-        }
-        ComposeView progressCompose = new ComposeView(this);
+        List<Runnable> homeFeatureActions = new ArrayList<>();
+        homeFeatureActions.add(this::showAtmosphere);
+        homeFeatureActions.add(this::showPlanner);
+        homeFeatureActions.add(this::showAchievements);
+        homeFeatureActions.add(this::showStudyBuddy);
+        homeFeatureActions.add(this::showQuizHub);
+
+        root.removeAllViews();
+        ComposeView homeCompose = new ComposeView(this);
         HomeScreenKt.setHomeContent(
-                progressCompose,
+                homeCompose,
+                greetingTitle,
+                homeSubtitle,
                 overall,
                 completedTopics,
                 totalTopics,
-                0,
-                prefs.getInt("weekly_goal_minutes", 300),
+                weeklyDoneForCompose,
+                weeklyGoalForCompose,
+                streak,
+                done,
+                prefs.getInt("longest_streak", streak),
+                reminderSummary(),
+                selectedMoodEmoji,
+                prefs.getString("home_block_order", "mood,stats,weekly,ai,emotions,planner,reminders"),
+                homeFeatureIcons,
+                homeFeatureActions,
                 isDarkAppearance(),
                 true,
-                false,
+                prefs.getBoolean("home_show_weekly", true),
+                !moodAlreadySelected && prefs.getBoolean("home_show_mood", true),
+                prefs.getBoolean("home_show_stats", true),
+                prefs.getBoolean("home_show_ai", true),
+                prefs.getBoolean("home_show_emotions", true),
+                prefs.getBoolean("home_show_reminders", true),
+                cachedBackgroundBitmap,
                 () -> {
                     if (hasResumeTopic
                             && chapters.containsKey(chapterToResume)
@@ -2108,209 +2082,40 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                         showChapters();
                     }
                 },
-                () -> { }
-        );
-        root.addView(progressCompose, lp(-1, -2, 0, 1, 0, 6));
-        progressCompose.setTag("home_progress");
-
-        addDailyMoodCard(root);
-        if(root.getChildCount()>0)root.getChildAt(root.getChildCount()-1).setTag("home_mood");
-
-        // Three balanced stat cards: crisp custom artwork, large value, short label.
-        LinearLayout homeStats = new LinearLayout(this);
-        homeStats.setOrientation(LinearLayout.HORIZONTAL);
-        homeStats.setGravity(Gravity.CENTER_VERTICAL);
-        int[] statValues = {streak, done, prefs.getInt("longest_streak", streak)};
-        String[] statLabels = {"дней подряд", "уроков", "личный рекорд"};
-        for (int statIndex = 0; statIndex < statValues.length; statIndex++) {
-            LinearLayout statCard = new LinearLayout(this);
-            statCard.setOrientation(LinearLayout.HORIZONTAL);
-            statCard.setGravity(Gravity.CENTER_VERTICAL);
-            statCard.setPadding(dp(5), dp(4), dp(3), dp(4));
-            int[][] lightSurfaces = {
-                    {0xFFEDE3FA, 0xFFDCCCF1},
-                    {0xFFE8DDF8, 0xFFD8C8EF},
-                    {0xFFEFE4FB, 0xFFDDCEF2}
-            };
-            int[][] darkSurfaces = {
-                    {0xFF343F55, 0xFF293448},
-                    {0xFF403A55, 0xFF302B43},
-                    {0xFF344653, 0xFF293A47}
-            };
-            int[] surface = isDarkAppearance() ? darkSurfaces[statIndex] : lightSurfaces[statIndex];
-            GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{surface[0], surface[1]});
-            glass.setCornerRadius(dp(17));
-            statCard.setBackground(glass);
-            statCard.setElevation(0f);
-
-            TextView statIcon = text(new String[]{"🔥", "📚", "🏆"}[statIndex], 26, PINK, true);
-            statIcon.setGravity(Gravity.CENTER);
-            statCard.addView(statIcon, lp(36, 38, 0, 0, 2, 0));
-
-            LinearLayout statWords = new LinearLayout(this);
-            statWords.setOrientation(LinearLayout.VERTICAL);
-            statWords.setGravity(Gravity.CENTER_VERTICAL);
-            TextView statValue = text(String.valueOf(statValues[statIndex]), 18, isDarkAppearance() ? 0xFFF7F5FF : 0xFF30364A, true);
-            statValue.setIncludeFontPadding(false);
-            statValue.setSingleLine(true);
-            statWords.addView(statValue, lp(-1, -2, 0, 0, 0, 2));
-            TextView statLabel = text(statLabels[statIndex], 8, isDarkAppearance() ? 0xFFD0CBE0 : 0xFF77758A, true);
-            statLabel.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            statLabel.setMaxLines(2);
-            statLabel.setIncludeFontPadding(false);
-            statLabel.setLineSpacing(0, 0.98f);
-            statLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            statWords.addView(statLabel, lp(-1, -2, 0, 0, 0, 0));
-            statCard.addView(statWords, new LinearLayout.LayoutParams(0, -1, 1f));
-
-            statCard.setAlpha(0f);
-            statCard.setTranslationY(dp(4));
-            statCard.postDelayed(() -> statCard.animate().alpha(1f).translationY(0f).setDuration(200)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start(), statIndex * 40L);
-            LinearLayout.LayoutParams statLp = new LinearLayout.LayoutParams(0, dp(62), 1f);
-            statLp.setMargins(dp(3), 0, dp(3), 0);
-            homeStats.addView(statCard, statLp);
-        }
-        root.addView(homeStats, lp(-1, -2, 0, 0, 0, 7));
-        homeStats.setTag("home_stats");
-
-        // Weekly activity: one clear goal line, compact progress track and seven day markers.
-        int weeklyGoal = prefs.getInt("weekly_goal_minutes", 300);
-        int weeklyDone = weeklyMinutesLast7Days();
-        int weeklyPercent = weeklyGoal <= 0 ? 0 : Math.min(100, weeklyDone * 100 / weeklyGoal);
-        LinearLayout weeklyCard = card();
-        weeklyCard.setBackground(homePanel(PINK, 21, isDarkAppearance() ? 0.12f : 0.07f));
-        weeklyCard.setElevation(0f);
-        weeklyCard.setPadding(dp(14), dp(12), dp(14), dp(11));
-        LinearLayout weeklyHead = new LinearLayout(this);
-        weeklyHead.setGravity(Gravity.CENTER_VERTICAL);
-        weeklyHead.addView(text("НЕДЕЛЬНАЯ ЦЕЛЬ", 12, PINK, true),
-                new LinearLayout.LayoutParams(0, dp(20), 1f));
-        weeklyHead.addView(text(weeklyPercent + "%", 13, PINK, true));
-        weeklyCard.addView(weeklyHead, lp(-1, 20, 0, 0, 0, 2));
-        addText(weeklyCard, weeklyDone + " из " + weeklyGoal + " минут", 17, DARK, true);
-        ProgressBar weeklyBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        weeklyBar.setMax(100);
-        weeklyBar.setProgress(weeklyPercent);
-        if (Build.VERSION.SDK_INT >= 21) {
-            weeklyBar.setProgressTintList(android.content.res.ColorStateList.valueOf(PINK));
-            weeklyBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(blendColors(PALE, BG, 0.28f)));
-        }
-        weeklyBar.setMinimumHeight(0);
-        weeklyBar.setPadding(0, 0, 0, 0);
-        weeklyCard.addView(weeklyBar, lp(-1, 7, 0, 5, 0, 3));
-        int weeklyRemaining = Math.max(0, weeklyGoal - weeklyDone);
-        ThemePalette weeklyPalette = ThemePalette.resolve(this, prefs);
-        String weeklyMotivation = weeklyRemaining == 0
-                ? "Цель недели выполнена — отличная работа! ♡"
-                : "Осталось " + weeklyRemaining + " минут. Это всего "
-                + ((weeklyRemaining + 9) / 10) + " дней по 10 минут в день!";
-        TextView weeklyMotivationText = text(weeklyMotivation, 10, weeklyPalette.accent, false);
-        weeklyMotivationText.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        weeklyCard.addView(weeklyMotivationText, lp(-1, -2, 0, 0, 0, 1));
-        LinearLayout daysRow = new LinearLayout(this);
-        daysRow.setOrientation(LinearLayout.HORIZONTAL);
-        daysRow.setGravity(Gravity.CENTER_VERTICAL);
-        Calendar weekDay = Calendar.getInstance(AppTime.zone());
-        weekDay.setFirstDayOfWeek(Calendar.MONDAY);
-        weekDay.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-        SimpleDateFormat weekDateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-        String[] weekLabels = {"ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"};
-        String todayDate = todayKey();
-        for (int dayIndex = 0; dayIndex < 7; dayIndex++) {
-            String dateKey = weekDateFormat.format(weekDay.getTime());
-            int dayMinutes = studyMinutesForDate(dateKey);
-            boolean isToday = todayDate.equals(dateKey);
-            LinearLayout dayCell = new LinearLayout(this);
-            dayCell.setOrientation(LinearLayout.VERTICAL);
-            dayCell.setGravity(Gravity.CENTER);
-            TextView dayName = text(weekLabels[dayIndex], 9, isToday ? PINK : MUTED, true);
-            dayName.setGravity(Gravity.CENTER);
-            dayCell.addView(dayName, lp(-1, 14, 0, 0, 0, 2));
-            if (isToday) dayCell.setBackground(homePanel(PINK, 10, isDarkAppearance() ? 0.22f : 0.13f));
-            TextView dayMark = text(dayMinutes > 0 ? "●" : "·",
-                    dayMinutes > 0 ? 15 : 14, dayMinutes > 0 ? PINK : MUTED, true);
-            dayMark.setGravity(Gravity.CENTER);
-            dayCell.addView(dayMark, lp(-1, 18, 0, 0, 0, 0));
-            TextView minutesLabel = text(dayMinutes > 0 ? dayMinutes + "м" : "—", 9, MUTED, false);
-            minutesLabel.setGravity(Gravity.CENTER);
-            dayCell.addView(minutesLabel, lp(-1, 13, 0, 0, 0, 0));
-            daysRow.addView(dayCell, new LinearLayout.LayoutParams(0, dp(48), 1f));
-            weekDay.add(Calendar.DAY_OF_YEAR, 1);
-        }
-        weeklyCard.addView(daysRow, lp(-1, 48, 0, 3, 0, 0));
-        ComposeView weeklyCompose = new ComposeView(this);
-        HomeScreenKt.setHomeContent(
-                weeklyCompose,
-                overall,
-                completedTopics,
-                totalTopics,
-                weeklyDone,
-                weeklyGoal,
-                isDarkAppearance(),
-                false,
-                true,
-                () -> { },
+                () -> showSettings(),
+                index -> {
+                    String moodDate = todayKey();
+                    String entryId = prefs.getString("daily_mood_entry_" + moodDate, "");
+                    if (entryId.isEmpty()) entryId = String.valueOf(System.currentTimeMillis());
+                    Set<String> ids = new TreeSet<>(prefs.getStringSet("diary_ids", new TreeSet<String>()));
+                    ids.add(entryId);
+                    String[] moodNames = {"Усталость", "Спокойно", "Нормально", "Радостно", "Много энергии"};
+                    String[] moodHints = {
+                            "Предлагаю короткую сессию на 5 минут.",
+                            "Можно спокойно повторить знакомую тему.",
+                            "Выбери одну небольшую задачу.",
+                            "Хороший момент для новой темы.",
+                            "Попробуй сложную задачу или длинную сессию."
+                    };
+                    if (index >= 0 && index < moodNames.length) {
+                        String diaryText = "Самочувствие: " + moodNames[index] + ". " + moodHints[index];
+                        prefs.edit().putString("daily_mood_date", moodDate)
+                                .putString("daily_mood", String.valueOf(index))
+                                .putString("daily_mood_entry_" + moodDate, entryId)
+                                .putString("diary_" + entryId, diaryText)
+                                .putString("diary_tag_" + entryId, "Самочувствие")
+                                .putStringSet("diary_ids", ids).apply();
+                        showHome();
+                        showAppMessage("Настроение сохранено в дневнике ♡");
+                    }
+                },
+                () -> launchAiTutor(),
+                () -> showReminderSettings(),
                 () -> showSettings()
         );
-        root.addView(weeklyCompose, lp(-1, -2, 0, 0, 0, 8));
-        weeklyCompose.setTag("home_weekly");
-        weeklyCard.setTag("home_weekly");
+        root.addView(homeCompose, lp(-1, -2, 0, 0, 0, 0));
+        homeCompose.setTag("home_compose");
 
-        LinearLayout aiCard = card();
-        aiCard.setOrientation(LinearLayout.HORIZONTAL);
-        aiCard.setGravity(Gravity.CENTER_VERTICAL);
-        aiCard.setPadding(dp(12), dp(6), dp(12), dp(6));
-        aiCard.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFFE8DDF8,0xFFDCCBF1,0xFFEDE4FB}));
-        ((GradientDrawable)aiCard.getBackground()).setCornerRadius(dp(20));
-        aiCard.setElevation(0f);
-        TextView aiIcon = text("✧", 28, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true);
-        aiIcon.setGravity(Gravity.CENTER);
-        aiCard.addView(aiIcon, lp(34, 36, 0, 0, 7, 0));
-        LinearLayout aiWords = new LinearLayout(this);
-        aiWords.setOrientation(LinearLayout.VERTICAL);
-        addText(aiWords, "Есть вопросы по теме?", 15, DARK, true);
-        addText(aiWords, "Спроси ИИ-помощника", 12, MUTED, false);
-        aiCard.addView(aiWords, new LinearLayout.LayoutParams(0, -2, 1f));
-        HomeAiRobotView aiRobot = new HomeAiRobotView(this);
-        aiCard.addView(aiRobot,lp(60,54,3,0,0,0));
-        aiCard.addView(text("›", 27, 0xFF8064B9, true));
-        aiCard.setOnClickListener(v -> launchAiTutor());
-        root.addView(aiCard, lp(-1, 62, 0, 0, 0, 7));aiCard.setTag("home_ai");
-
-        addHomeFeatureGrid(root);
-
-
-        LinearLayout reminder = card();
-        reminder.setOrientation(LinearLayout.HORIZONTAL);
-        reminder.setGravity(Gravity.CENTER_VERTICAL);
-        reminder.setPadding(dp(12), dp(8), dp(12), dp(8));
-        boolean darkReminder = isDarkAppearance();
-        GradientDrawable reminderGlass = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                darkReminder
-                        ? new int[]{0xFF302A43, 0xFF292438}
-                        : new int[]{0xFFF1ECFA, 0xFFEDE7F7});
-        reminderGlass.setCornerRadius(dp(17));
-        reminderGlass.setStroke(Math.max(1, dp(1)), darkReminder ? 0x445E5278 : 0x1AD2C7E5);
-        reminder.setBackground(reminderGlass);
-        LinearLayout reminderWords = new LinearLayout(this);
-        reminderWords.setOrientation(LinearLayout.VERTICAL);
-        addText(reminderWords, "НАПОМИНАНИЯ", 10, isDarkAppearance()?0xFFD9C9FF:0xFF8068A8, true);
-        addText(reminderWords, reminderSummary(), 12, DARK, false);
-        reminder.addView(reminderWords, new LinearLayout.LayoutParams(0, -2, 1f));
-        reminder.addView(text("›", 22, isDarkAppearance()?0xFFD9C9FF:0xFF8068A8, true), lp(24, 28, 2, 0, 0, 0));
-        reminder.setOnClickListener(v -> showReminderSettings());
-        root.addView(reminder, lp(-1, 56, 0, 2, 0, 1));reminder.setTag("home_reminders");
-
-        TextView made = text("Сделано с любовью ♡", 11, DARK, false);
-        made.setGravity(Gravity.CENTER);
-        root.addView(made, lp(-1, 24, 0, 2, 0, 0));
-        reorderHomeBlocks();
-        applyHomeBlockVisibility();
-        animateHomeCascade();
     }
 
     private void addHomeFeatureGrid(LinearLayout parent){
