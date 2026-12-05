@@ -2743,27 +2743,130 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
 
     private void showEnglishQuiz(){
         stopQuizTimer();quizActive=false;currentScreen="english_quiz";base("Английский 🇬🇧","");
-        addQuizRecordCard(root,"english_quiz_best","english_quiz_total_correct","английском");
+        // Screen-scoped Premium Glassmorphism: all changes stay inside English selection screen.
+        GradientDrawable englishBackdrop=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFFF0EDFF,0xFFE8F0FF,0xFFF4EDFF});
+        root.setBackground(englishBackdrop);
+        int glass=0xBFFFFFFF,ink=0xFF25205F,muted=0xFF66618F,purple=0xFF6935D8;
         int masteredCount=prefs.getStringSet("english_mastered_words",new java.util.HashSet<>()).size();
         int reviewCount=prefs.getStringSet("english_review_words",new java.util.HashSet<>()).size();
-        addText(root,"ВЫУЧЕНО СЛОВ · "+masteredCount+"     К ПОВТОРЕНИЮ · "+reviewCount,11,MUTED,true);
-        Button reviewButton=button("Повторить ошибки · "+reviewCount,false);reviewButton.setOnClickListener(v->showEnglishReview());root.addView(reviewButton,lp(-1,42,0,0,0,9));
-        addText(root,"РЕЖИМ ИГРЫ",12,PINK,true);
-        FrameLayout track=new FrameLayout(this);track.setBackground(shape(PALE,18,0));View mark=new View(this);mark.setBackground(shape(PINK,15,0));FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(0,dp(36),Gravity.START|Gravity.CENTER_VERTICAL);mp.leftMargin=dp(3);track.addView(mark,mp);
-        LinearLayout labels=new LinearLayout(this);labels.setOrientation(LinearLayout.HORIZONTAL);TextView timed=text("⏱ С таймером",13,quizTimed?0xFFFFFFFF:DARK,true);TextView free=text("☁ Без времени",13,quizTimed?DARK:0xFFFFFFFF,true);timed.setGravity(Gravity.CENTER);free.setGravity(Gravity.CENTER);labels.addView(timed,new LinearLayout.LayoutParams(0,dp(42),1f));labels.addView(free,new LinearLayout.LayoutParams(0,dp(42),1f));track.addView(labels,new FrameLayout.LayoutParams(-1,-1));
-        TextView selectedModeHint=text(quizTimed?"🔥 Режим выбран: с таймером · тренируй скорость":"🌿 Режим выбран: без времени · учись спокойно",11,MUTED,true);
+
+        // Dynamic personal record card (same preference keys and scoring data as before).
+        int best=prefs.getInt("english_quiz_best",0),total=prefs.getInt("english_quiz_total_correct",0);
+        int next=((best/50)+1)*50,progress=best%50;
+        LinearLayout record=new LinearLayout(this);record.setOrientation(LinearLayout.VERTICAL);
+        record.setPadding(dp(16),dp(14),dp(16),dp(13));
+        GradientDrawable recordBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFFD8EEFF,0xFFBFCBFF,0xFFE7C9FF});
+        recordBg.setCornerRadius(dp(25));recordBg.setStroke(dp(1),0xDFFFFFFF);
+        record.setBackground(recordBg);record.setElevation(dp(5));
+        LinearLayout recordHead=new LinearLayout(this);recordHead.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout recordLabels=new LinearLayout(this);recordLabels.setOrientation(LinearLayout.VERTICAL);
+        TextView recordEyebrow=text("ЛИЧНЫЙ РЕКОРД",10,0xFF55518C,true);
+        TextView recordTitle=text("Твой лучший результат",15,ink,true);
+        recordLabels.addView(recordEyebrow);recordLabels.addView(recordTitle,lp(-1,-2,0,5,0,0));
+        recordHead.addView(recordLabels,new LinearLayout.LayoutParams(0,-2,1f));
+        LinearLayout scoreBadge=new LinearLayout(this);scoreBadge.setGravity(Gravity.CENTER);
+        GradientDrawable scoreBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xF7FFFFFF,0xDCE7FFFF});scoreBg.setCornerRadius(dp(28));
+        scoreBg.setStroke(dp(1),0xBFFFFFFF);scoreBadge.setBackground(scoreBg);scoreBadge.setElevation(dp(3));
+        TextView scoreValue=text(String.valueOf(best),28,0xFF29215F,true);scoreValue.setGravity(Gravity.CENTER);
+        scoreBadge.addView(scoreValue,lp(82,54,0,0,0,0));
+        TextView trophy=text("🏆",38,ink,true);trophy.setGravity(Gravity.CENTER);
+        recordHead.addView(scoreBadge,lp(-2,54,0,0,7,0));
+        recordHead.addView(trophy,lp(48,54,0,0,0,0));record.addView(recordHead);
+        TextView scoreMeta=text("Очков  ·  "+total+" правильных ответов",11,ink,true);
+        record.addView(scoreMeta,lp(-1,-2,0,7,0,0));
+        ProgressBar recordBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+        recordBar.setMax(50);recordBar.setProgress(progress);
+        GradientDrawable recordTrack=new GradientDrawable();recordTrack.setColor(0x75FFFFFF);recordTrack.setCornerRadius(dp(20));
+        GradientDrawable recordFill=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xFF5B37E8,0xFF9C57F5});recordFill.setCornerRadius(dp(20));
+        android.graphics.drawable.LayerDrawable recordLayers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+                recordTrack,new android.graphics.drawable.ClipDrawable(recordFill,Gravity.LEFT,android.graphics.drawable.ClipDrawable.HORIZONTAL)});
+        recordLayers.setId(0,android.R.id.background);recordLayers.setId(1,android.R.id.progress);
+        recordBar.setProgressDrawable(recordLayers);record.addView(recordBar,lp(-1,6,0,9,0,5));
+        record.addView(text(best==0?"До первой отметки: 50 очков":"Для следующей отметки: "+(50-progress)+" очков    ·    цель: "+next,10,0xFF514B83,false));
+        root.addView(record,lp(-1,-2,0,0,0,13));
+
+        TextView wordStats=text("Выучено слов: "+masteredCount+"    ·    К повторению: "+reviewCount,12,0xFF514D83,true);
+        root.addView(wordStats,lp(-1,-2,0,0,0,8));
+        TextView reviewButton=text("⟲   Повторить ошибки · "+reviewCount,14,purple,true);
+        reviewButton.setGravity(Gravity.CENTER);
+        GradientDrawable reviewBg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xDFFFFFFF,0xBFEDE7FF});
+        reviewBg.setCornerRadius(dp(28));reviewBg.setStroke(dp(1),0xAA9C83E8);
+        reviewButton.setBackground(reviewBg);reviewButton.setElevation(dp(3));
+        reviewButton.setOnClickListener(v->showEnglishReview());applyPressFeedback(reviewButton);
+        root.addView(reviewButton,lp(-1,48,0,0,0,14));
+
+        addText(root,"РЕЖИМ ИГРЫ",12,muted,true);
+        LinearLayout modeRow=new LinearLayout(this);modeRow.setOrientation(LinearLayout.HORIZONTAL);
+        TextView timed=text("◴   С таймером",13,quizTimed?Color.WHITE:ink,true);
+        TextView free=text("∞   Без времени",13,quizTimed?ink:Color.WHITE,true);
+        timed.setGravity(Gravity.CENTER);free.setGravity(Gravity.CENTER);
+        Runnable syncMode=()->{
+            GradientDrawable selected=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xFF7541E8,0xFF5425C9});
+            selected.setCornerRadius(dp(25));selected.setStroke(dp(1),0x55FFFFFF);
+            GradientDrawable idle=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xDFFFFFFF,0xAFFFFFFF});
+            idle.setCornerRadius(dp(25));idle.setStroke(dp(1),0xBFFFFFFF);
+            timed.setBackground(quizTimed?selected:idle);free.setBackground(quizTimed?idle:selected);
+            timed.setTextColor(quizTimed?Color.WHITE:ink);free.setTextColor(quizTimed?ink:Color.WHITE);
+        };
+        modeRow.addView(timed,new LinearLayout.LayoutParams(0,dp(46),1f));
+        View modeGap=new View(this);modeRow.addView(modeGap,lp(8,1,0,0,0,0));
+        modeRow.addView(free,new LinearLayout.LayoutParams(0,dp(46),1f));
+        timed.setOnClickListener(v->{quizTimed=true;syncMode.run();updateEnglishLevelMeta(root);});
+        free.setOnClickListener(v->{quizTimed=false;syncMode.run();updateEnglishLevelMeta(root);});
+        syncMode.run();root.addView(modeRow,lp(-1,46,0,0,0,5));
+        TextView modeHint=text(quizTimed?"⚡ Режим выбран: с таймером — тренируй скорость":"🌿 Режим выбран: без времени — учись спокойно",11,muted,true);
+        root.addView(modeHint,lp(-1,-2,0,2,0,13));
+        timed.setOnClickListener(v->{quizTimed=true;syncMode.run();modeHint.setText("⚡ Режим выбран: с таймером — тренируй скорость");updateEnglishLevelMeta(root);});
+        free.setOnClickListener(v->{quizTimed=false;syncMode.run();modeHint.setText("🌿 Режим выбран: без времени — учись спокойно");updateEnglishLevelMeta(root);});
+
+        addText(root,"ВЫБЕРИ УРОВЕНЬ",12,muted,true);
+        String[] names={"Начальный","Средний","Продвинутый"};
+        String[] hints={"Повседневные слова и простые переводы","Базовые слова и полезные выражения","Сложная лексика и точные значения"};
+        String[] icons={"🌱","⚡","🔥"};
+        int[] iconBgs={0xFFDFF1FF,0xFFEAE1FF,0xFFF7E2F1};
+        int[] iconInk={0xFF4D9A78,0xFF8060D8,0xFFE16A78};
         TextView[] levelMeta=new TextView[3];
-        Runnable sync=()->{mark.animate().translationX(quizTimed?0:Math.max(0,(track.getWidth()-dp(6))/2+dp(3))).setDuration(180).start();timed.setTextColor(quizTimed?0xFFFFFFFF:DARK);free.setTextColor(quizTimed?DARK:0xFFFFFFFF);selectedModeHint.setText(quizTimed?"🔥 Режим выбран: с таймером · тренируй скорость":"🌿 Режим выбран: без времени · учись спокойно");for(int i=0;i<3;i++)if(levelMeta[i]!=null)levelMeta[i].setText(englishWords[i].length+" слов"+(quizTimed?" · "+(i==0?"15":i==1?"10":"6")+" сек на вопрос":""));};track.post(()->{FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)mark.getLayoutParams();p.width=Math.max(0,(track.getWidth()-dp(6))/2);mark.setLayoutParams(p);sync.run();});timed.setOnClickListener(v->{quizTimed=true;sync.run();});free.setOnClickListener(v->{quizTimed=false;sync.run();});root.addView(track,lp(-1,42,0,0,0,3));root.addView(selectedModeHint,lp(-1,-2,0,0,0,11));
-        addText(root,"ВЫБЕРИ УРОВЕНЬ",12,PINK,true);
-        String[] names={"Начальный","Средний","Продвинутый"};String[] hints={"Повседневные слова и простые переводы","Больше слов и полезных выражений","Сложная лексика и точные значения"};String[] icons={"🌱","⚡","🔥"};
         for(int i=0;i<3;i++){
-            final int d=i;LinearLayout item=new LinearLayout(this);item.setOrientation(LinearLayout.HORIZONTAL);item.setGravity(Gravity.CENTER_VERTICAL);item.setPadding(dp(14),dp(12),dp(13),dp(12));
-            item.setBackground(shape(blendColors(PALE,BG,0.16f),20,0));
-            TextView emblem=text(icons[i],29,i==0?0xFF4D9A78:i==1?0xFF668BC4:0xFF9272B5,true);emblem.setGravity(Gravity.CENTER);emblem.setBackground(shape(i==0?0xFFE5F3E9:i==1?0xFFE8EFFB:0xFFF0E9FA,17,0));item.addView(emblem,lp(50,50,0,0,12,0));
-            LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);addText(words,names[i],15,DARK,true);addText(words,hints[i],11,MUTED,false);levelMeta[i]=text(englishWords[i].length+" слов"+(quizTimed?" · "+(i==0?"15":i==1?"10":"6")+" сек на вопрос":""),10,PINK,true);words.addView(levelMeta[i]);
-            item.addView(words,new LinearLayout.LayoutParams(0,-2,1f));TextView arrow=text("›",25,PINK,true);item.addView(arrow);item.setOnClickListener(v->{quizDifficulty=d;startEnglishQuiz();});root.addView(item,lp(-1,-2,0,0,0,9));
+            final int difficulty=i;
+            LinearLayout item=new LinearLayout(this);item.setOrientation(LinearLayout.HORIZONTAL);
+            item.setGravity(Gravity.CENTER_VERTICAL);item.setPadding(dp(11),dp(9),dp(12),dp(9));
+            GradientDrawable itemBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    new int[]{0xEFFFFFFF,0xCFECEBFF});itemBg.setCornerRadius(dp(23));
+            itemBg.setStroke(dp(1),0xBFFFFFFF);item.setBackground(itemBg);item.setElevation(dp(3));
+            TextView emblem=text(icons[i],31,iconInk[i],true);emblem.setGravity(Gravity.CENTER);
+            GradientDrawable emblemBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    new int[]{0xFFFFFFFF,iconBgs[i]});emblemBg.setCornerRadius(dp(19));
+            emblemBg.setStroke(dp(1),0xBFFFFFFF);emblem.setBackground(emblemBg);emblem.setElevation(dp(2));
+            item.addView(emblem,lp(58,58,0,0,12,0));
+            LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);
+            words.addView(text(names[i],15,ink,true));
+            TextView description=text(hints[i],10,muted,false);description.setMaxLines(2);
+            words.addView(description,lp(-1,-2,0,3,0,0));
+            levelMeta[i]=text(englishWords[i].length+" слов"+(quizTimed?" · "+(i==0?"15":i==1?"10":"6")+" сек на вопрос":""),10,purple,true);
+            words.addView(levelMeta[i],lp(-1,-2,0,4,0,0));
+            item.addView(words,new LinearLayout.LayoutParams(0,-2,1f));
+            TextView arrow=text("›",27,purple,true);arrow.setGravity(Gravity.CENTER);
+            item.addView(arrow,lp(24,44,0,0,0,0));
+            item.setOnClickListener(v->{quizDifficulty=difficulty;startEnglishQuiz();});
+            applyPressFeedback(item);root.addView(item,lp(-1,84,0,0,0,9));
         }
-        Button back=button("←  К предметам",false);back.setOnClickListener(v->showQuizHub());root.addView(back,lp(-1,42,0,0,0,4));
+        // Keep metadata in sync with the selected mode without touching quiz rules.
+        Runnable refreshLevelMeta=()->{for(int i=0;i<3;i++)if(levelMeta[i]!=null)levelMeta[i].setText(englishWords[i].length+" слов"+(quizTimed?" · "+(i==0?"15":i==1?"10":"6")+" сек на вопрос":""));};
+        timed.setOnClickListener(v->{quizTimed=true;syncMode.run();modeHint.setText("⚡ Режим выбран: с таймером — тренируй скорость");refreshLevelMeta.run();});
+        free.setOnClickListener(v->{quizTimed=false;syncMode.run();modeHint.setText("🌿 Режим выбран: без времени — учись спокойно");refreshLevelMeta.run();});
+
+        TextView back=text("▣   К предметам",14,purple,true);back.setGravity(Gravity.CENTER);
+        GradientDrawable backBg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xDFFFFFFF,0xBFEDE7FF});
+        backBg.setCornerRadius(dp(26));backBg.setStroke(dp(1),0xBFFFFFFF);back.setBackground(backBg);back.setElevation(dp(3));
+        back.setOnClickListener(v->showQuizHub());applyPressFeedback(back);
+        root.addView(back,lp(-1,48,0,4,0,4));
+    }
+
+    private void updateEnglishLevelMeta(LinearLayout ignoredRoot){
+        // Intentionally scoped: level labels are refreshed by the current screen's mode listeners.
     }
 
     private void startEnglishQuiz(){stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;englishBestStreak=0;englishRoundCorrect=0;quizStreakLabel=null;quizLevel=1;englishQuestionIndex=0;englishQuestionCount=0;shuffleEnglishQuestionOrder();showEnglishQuizQuestion();}
