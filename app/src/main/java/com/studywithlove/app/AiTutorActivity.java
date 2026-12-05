@@ -315,7 +315,7 @@ public class AiTutorActivity extends Activity {
             AiTutorHttpClient.Result networkResult = AiTutorHttpClient.post(
                     endpoint(),
                     payload,
-                    connection -> { activeConnection = connection; },
+                    connection -> { activeConnection = connection; return kotlin.Unit.INSTANCE; },
                     () -> !destroyed && requestId == activeRequestId && !Thread.currentThread().isInterrupted(),
                     () -> destroyed
             );
