@@ -89,7 +89,23 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
                         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                             pair.forEach { option ->
                                 val selected=state.selectedTheme==option.key
-                                Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha=if(selected).82f else .42f)).border(if(selected) 2.dp else 1.dp,if(selected) StudyLoveColors.DeepLavender else Color.White.copy(alpha=.7f),RoundedCornerShape(14.dp)).clickable { viewModel.selectTheme(option.key); onThemeChanged(option.key) }.padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(
+                                    when {
+                                        dark && selected -> StudyPremiumDark.Accent.copy(alpha = 0.17f)
+                                        dark -> StudyPremiumDark.Surface
+                                        selected -> Color.White.copy(alpha = 0.82f)
+                                        else -> Color.White.copy(alpha = 0.42f)
+                                    }
+                                ).border(
+                                    if(selected) 2.dp else 1.dp,
+                                    when {
+                                        dark && selected -> StudyPremiumDark.Accent.copy(alpha = 0.78f)
+                                        dark -> StudyPremiumDark.Border
+                                        selected -> StudyLoveColors.DeepLavender
+                                        else -> Color.White.copy(alpha = 0.7f)
+                                    },
+                                    RoundedCornerShape(14.dp)
+                                ).clickable { viewModel.selectTheme(option.key); onThemeChanged(option.key) }.padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
                                     Box(Modifier.size(25.dp).clip(RoundedCornerShape(8.dp)).background(Brush.linearGradient(option.colors)))
                                     Spacer(Modifier.width(7.dp))
                                     Text(option.title,fontSize=11.sp,color=ink,fontWeight=if(selected) FontWeight.Bold else FontWeight.Medium)
@@ -161,7 +177,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
 @Composable private fun PreferenceSwitch(label:String,checked:Boolean,ink:Color,onChange:(Boolean)->Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical=2.dp),verticalAlignment=Alignment.CenterVertically) {
         Text(label,Modifier.weight(1f),fontSize=14.sp,color=ink)
-        Switch(checked=checked,onCheckedChange=onChange,colors=SwitchDefaults.colors(checkedThumbColor=Color.White,checkedTrackColor=StudyPremiumDark.Accent,checkedBorderColor=StudyPremiumDark.Accent,uncheckedThumbColor=Color(0xFFAAA4BD),uncheckedTrackColor=Color.Transparent,uncheckedBorderColor=Color.Transparent))
+        Switch(checked=checked,onCheckedChange=onChange,colors=SwitchDefaults.colors(checkedThumbColor=Color.White,checkedTrackColor=StudyPremiumDark.Accent,checkedBorderColor=StudyPremiumDark.Accent,uncheckedThumbColor=Color(0xFFAAA4BD),uncheckedTrackColor=if (MaterialTheme.colorScheme.background.luminance() < 0.5f) StudyPremiumDark.SurfaceElevated else Color.Transparent,uncheckedBorderColor=if (MaterialTheme.colorScheme.background.luminance() < 0.5f) StudyPremiumDark.Border else Color.Transparent))
     }
 }
 @Composable private fun ActionButton(label:String,onClick:()->Unit) {
