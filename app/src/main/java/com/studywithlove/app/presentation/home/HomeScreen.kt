@@ -66,6 +66,11 @@ fun HomeScreen(
     featureIcons: List<View>,
     featureActions: List<Runnable>,
     darkTheme: Boolean,
+    glassSurfaceColor: Int,
+    glassAccentColor: Int,
+    glassBorderColor: Int,
+    glassBackgroundColor: Int,
+    glassSoftColor: Int,
     showProgressCard: Boolean,
     showWeeklyGoalCard: Boolean,
     showMoodCard: Boolean,
@@ -96,6 +101,11 @@ fun HomeScreen(
     val muted = if (darkTheme) Color(0xFFD0C9DF) else StudyLoveColors.MutedInk
     val accent = if (darkTheme) Color(0xFFD0C2FF) else StudyLoveColors.DeepLavender
     val track = if (darkTheme) Color(0xFF514A66) else Color(0xFFE2DDED)
+    val glassSurface = Color(glassSurfaceColor)
+    val glassAccent = Color(glassAccentColor)
+    val glassBorder = Color(glassBorderColor)
+    val glassBackground = Color(glassBackgroundColor)
+    val glassSoft = Color(glassSoftColor)
     val orderedBlocks = remember(homeBlockOrder) {
         val defaults = listOf("mood", "stats", "weekly", "ai", "emotions", "planner", "reminders")
         val requested = homeBlockOrder.split(",").map { it.trim() }.filter { it in defaults }.distinct()
@@ -126,9 +136,9 @@ fun HomeScreen(
                     Modifier.fillMaxSize().background(
                         Brush.verticalGradient(
                             listOf(
-                                if (darkTheme) Color(0xFF191725) else Color(0xFFFFFFFF),
-                                if (darkTheme) Color(0xFF211D30) else Color(0xFFF8F9FF),
-                                if (darkTheme) Color(0xFF171521) else Color(0xFFF0F3FC)
+                                if (darkTheme) glassBackground else glassBackground,
+                                if (darkTheme) glassSoft else glassSoft,
+                                if (darkTheme) glassBackground else glassBackground
                             )
                         )
                     )
@@ -142,7 +152,7 @@ fun HomeScreen(
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x665B4C83) else Color(0x1C9CBDEB),
+                                glassAccent.copy(alpha = if (darkTheme) 0.40f else 0.11f),
                                 Color.Transparent
                             )
                         ),
@@ -159,8 +169,8 @@ fun HomeScreen(
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x665D4B91) else Color(0x559FC8F4),
-                                if (darkTheme) Color(0x225D4B91) else Color(0x229FC8F4),
+                                glassAccent.copy(alpha = if (darkTheme) 0.40f else 0.28f),
+                                glassAccent.copy(alpha = if (darkTheme) 0.14f else 0.12f),
                                 Color.Transparent
                             )
                         ),
@@ -175,8 +185,8 @@ fun HomeScreen(
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x665C477F) else Color(0x55C2B1F1),
-                                if (darkTheme) Color(0x225C477F) else Color(0x22C2B1F1),
+                                glassAccent.copy(alpha = if (darkTheme) 0.34f else 0.22f),
+                                glassAccent.copy(alpha = if (darkTheme) 0.12f else 0.10f),
                                 Color.Transparent
                             )
                         ),
@@ -191,8 +201,8 @@ fun HomeScreen(
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x66534682) else Color(0x559ACCEB),
-                                if (darkTheme) Color(0x22534682) else Color(0x229ACCEB),
+                                glassAccent.copy(alpha = if (darkTheme) 0.38f else 0.24f),
+                                glassAccent.copy(alpha = if (darkTheme) 0.13f else 0.10f),
                                 Color.Transparent
                             )
                         ),
@@ -273,6 +283,9 @@ fun HomeScreen(
                 StudyGlassCard(
                     modifier = Modifier.fillMaxWidth().clickable(onClick = onProgressClick),
                     darkTheme = darkTheme,
+                    surfaceTint = glassSurface,
+                    accentTint = glassAccent,
+                    borderTint = glassBorder,
                     hazeState = hazeState,
                     enableHaze = true,
                     contentPadding = PaddingValues(17.dp)
@@ -298,7 +311,7 @@ fun HomeScreen(
             orderedBlocks.forEach { block ->
                 when (block) {
                     "mood" -> if (showMoodCard) {
-                        MoodCard(darkTheme, ink, muted, accent, hazeState, onMoodSelected)
+                        MoodCard(darkTheme, ink, muted, accent, glassSurface, glassAccent, glassBorder, hazeState, onMoodSelected)
                     }
                     "stats" -> if (showStats) {
                         Row(
@@ -314,6 +327,9 @@ fun HomeScreen(
                                 StudyGlassCard(
                                     modifier = Modifier.weight(1f),
                                     darkTheme = darkTheme,
+                                    surfaceTint = glassSurface,
+                                    accentTint = glassAccent,
+                                    borderTint = glassBorder,
                                     hazeState = hazeState,
                                     enableHaze = true,
                                     contentPadding = PaddingValues(horizontal = 5.dp, vertical = 10.dp)
@@ -341,6 +357,9 @@ fun HomeScreen(
                         StudyGlassCard(
                             modifier = Modifier.fillMaxWidth().clickable(onClick = onWeeklyGoalClick),
                             darkTheme = darkTheme,
+                            surfaceTint = glassSurface,
+                            accentTint = glassAccent,
+                            borderTint = glassBorder,
                             hazeState = hazeState,
                             enableHaze = true,
                             contentPadding = PaddingValues(16.dp)
@@ -473,6 +492,9 @@ private fun MoodCard(
     ink: Color,
     muted: Color,
     accent: Color,
+    glassSurface: Color,
+    glassAccent: Color,
+    glassBorder: Color,
     hazeState: HazeState,
     onMoodSelected: (Int) -> Unit
 ) {
@@ -481,6 +503,9 @@ private fun MoodCard(
     StudyGlassCard(
         modifier = Modifier.fillMaxWidth(),
         darkTheme = darkTheme,
+        surfaceTint = glassSurface,
+        accentTint = glassAccent,
+        borderTint = glassBorder,
         hazeState = hazeState,
         enableHaze = true,
         contentPadding = PaddingValues(13.dp)
@@ -542,6 +567,11 @@ fun ComposeView.setHomeContent(
     featureIcons: List<View>,
     featureActions: List<Runnable>,
     darkTheme: Boolean,
+    glassSurfaceColor: Int,
+    glassAccentColor: Int,
+    glassBorderColor: Int,
+    glassBackgroundColor: Int,
+    glassSoftColor: Int,
     showProgressCard: Boolean,
     showWeeklyGoalCard: Boolean,
     showMoodCard: Boolean,
@@ -578,6 +608,11 @@ fun ComposeView.setHomeContent(
             featureIcons = featureIcons,
             featureActions = featureActions,
             darkTheme = darkTheme,
+            glassSurfaceColor = glassSurfaceColor,
+            glassAccentColor = glassAccentColor,
+            glassBorderColor = glassBorderColor,
+            glassBackgroundColor = glassBackgroundColor,
+            glassSoftColor = glassSoftColor,
             showProgressCard = showProgressCard,
             showWeeklyGoalCard = showWeeklyGoalCard,
             showMoodCard = showMoodCard,
