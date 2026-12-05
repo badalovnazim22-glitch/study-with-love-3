@@ -29,7 +29,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         "streak_protection_enabled" to false
     )
     private val stringDefaults = mapOf(
-        "display_name" to "", "profile_gender" to "female", "address_style" to "you",
+        "display_name" to "", "profile_gender" to "female", "address_style" to "you", "onboarding_avatar" to "🌸",
         "app_font" to "sans", "scheduled_dark_start" to "21:00", "scheduled_dark_end" to "07:00",
         "quiet_hours_start" to "22:00", "quiet_hours_end" to "08:00"
     )
