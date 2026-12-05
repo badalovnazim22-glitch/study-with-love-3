@@ -519,10 +519,6 @@ public class AiTutorActivity extends Activity {
         return getSharedPreferences(AI_PREFS, MODE_PRIVATE).getString(ENDPOINT_KEY, "https://study-with-love-ai.xnemorenight.workers.dev/chat").trim();
     }
 
-    private String readAll(InputStream stream) throws Exception {
-        return AiTutorNetwork.readResponse(stream);
-    }
-
     private void loadAppearance() {
         SharedPreferences p=getSharedPreferences("study_progress",MODE_PRIVATE);
         language=p.getString("app_language","ru");
