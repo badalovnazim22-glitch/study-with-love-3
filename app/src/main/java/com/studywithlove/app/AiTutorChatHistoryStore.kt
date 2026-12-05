@@ -39,6 +39,19 @@ object AiTutorChatHistoryStore {
         return last.optString("content", "").takeIf { it.isNotEmpty() }
     }
 
+    /**
+     * Removes the final user message, optionally only when its content matches.
+     * Returns false when the history does not end with the expected user message.
+     */
+    @JvmStatic
+    fun removeLastUserMessage(history: MutableList<JSONObject>, expectedContent: String?): Boolean {
+        val last = history.lastOrNull() ?: return false
+        if (last.optString("role", "") != "user") return false
+        if (expectedContent != null && last.optString("content", "") != expectedContent) return false
+        history.removeAt(history.lastIndex)
+        return true
+    }
+
     @JvmStatic
     fun saveIfEnabled(
         preferences: SharedPreferences,
