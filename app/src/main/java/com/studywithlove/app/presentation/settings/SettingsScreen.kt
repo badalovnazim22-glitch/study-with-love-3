@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import com.studywithlove.app.design.StudyGlassCard
+import com.studywithlove.app.design.StudyPremiumDark
 import com.studywithlove.app.design.StudyLoveColors
 import com.studywithlove.app.design.StudyWithLoveTheme
 import com.studywithlove.app.presentation.settings.viewmodel.SettingsViewModel
@@ -51,20 +52,20 @@ private val themes = listOf(
 fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChanged: (String) -> Unit, onAction: (String) -> Unit) {
     val state by viewModel.uiState.collectAsState()
     val dark = when (state.selectedTheme) { "night" -> true; "system" -> isSystemInDarkTheme(); else -> false }
-    val ink = if (dark) Color(0xFFF5F1FF) else Color(0xFF303047)
-    val muted = if (dark) Color(0xFFBDB5D0) else Color(0xFF77758D)
+    val ink = if (dark) StudyPremiumDark.TextPrimary else Color(0xFF303047)
+    val muted = if (dark) StudyPremiumDark.TextSecondary else Color(0xFF77758D)
     StudyWithLoveTheme(darkTheme = dark) {
         val hazeState = remember { HazeState() }
         Box(Modifier.fillMaxSize()) {
             // Capture the decorative background separately from the foreground cards.
             Box(Modifier.matchParentSize().hazeSource(hazeState)) {
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(if(dark) Color(0xFF191725) else Color.White,if(dark) Color(0xFF211D30) else Color.White,if(dark) Color(0xFF171521) else Color.White))))
-                Box(Modifier.align(Alignment.TopEnd).offset(x=92.dp,y=88.dp).size(230.dp).background(Brush.radialGradient(listOf(if(dark) Color(0x665B4C83) else Color(0x22B8D8FF),Color.Transparent)),CircleShape))
-                Box(Modifier.align(Alignment.BottomStart).offset(x=(-96).dp,y=(-42).dp).size(260.dp).background(Brush.radialGradient(listOf(if(dark) Color(0x554E426E) else Color(0x1CD2BFFF),Color.Transparent)),CircleShape))
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(if(dark) StudyPremiumDark.Background else Color.White,if(dark) StudyPremiumDark.BackgroundElevated else Color.White,if(dark) StudyPremiumDark.Background else Color.White))))
+                Box(Modifier.align(Alignment.TopEnd).offset(x=92.dp,y=88.dp).size(230.dp).background(Brush.radialGradient(listOf(if(dark) StudyPremiumDark.Glow.copy(alpha = 0.13f) else Color(0x22B8D8FF),Color.Transparent)),CircleShape))
+                Box(Modifier.align(Alignment.BottomStart).offset(x=(-96).dp,y=(-42).dp).size(260.dp).background(Brush.radialGradient(listOf(if(dark) StudyPremiumDark.AccentBlue.copy(alpha = 0.09f) else Color(0x1CD2BFFF),Color.Transparent)),CircleShape))
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=17.dp, vertical=16.dp), verticalArrangement=Arrangement.spacedBy(13.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
-                    Surface(onClick=onBack, shape=RoundedCornerShape(15.dp), color=Color.White.copy(alpha=if(dark) .10f else .72f)) { Text("‹",Modifier.padding(horizontal=17.dp, vertical=5.dp),fontSize=29.sp,color=ink) }
+                    Surface(onClick=onBack, shape=RoundedCornerShape(15.dp), color=if(dark) StudyPremiumDark.SurfaceElevated else Color.White.copy(alpha=.72f)) { Text("‹",Modifier.padding(horizontal=17.dp, vertical=5.dp),fontSize=29.sp,color=ink) }
                     Spacer(Modifier.width(13.dp))
                     Column { Text("Настройки",fontSize=26.sp,fontWeight=FontWeight.Bold,color=ink); Text("Управление Study with Love",fontSize=12.sp,color=muted) }
                 }
@@ -151,20 +152,20 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
 
 @Composable private fun SectionCard(title:String,subtitle:String,dark:Boolean,hazeState:HazeState,content:@Composable ColumnScope.()->Unit) {
     StudyGlassCard(Modifier.fillMaxWidth(), darkTheme = dark, hazeState = hazeState, enableHaze = true) { Column(verticalArrangement=Arrangement.spacedBy(11.dp)) {
-        Text(title,fontSize=12.sp,fontWeight=FontWeight.Bold,color=StudyLoveColors.DeepLavender)
-        Text(subtitle,fontSize=13.sp,color=StudyLoveColors.MutedInk)
+        Text(title,fontSize=12.sp,fontWeight=FontWeight.Bold,color=if(dark) StudyPremiumDark.Accent else StudyLoveColors.DeepLavender)
+        Text(subtitle,fontSize=13.sp,color=if(dark) StudyPremiumDark.TextSecondary else StudyLoveColors.MutedInk)
         content()
     } }
 }
 @Composable private fun PreferenceSwitch(label:String,checked:Boolean,ink:Color,onChange:(Boolean)->Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical=2.dp),verticalAlignment=Alignment.CenterVertically) {
         Text(label,Modifier.weight(1f),fontSize=14.sp,color=ink)
-        Switch(checked=checked,onCheckedChange=onChange,colors=SwitchDefaults.colors(checkedThumbColor=Color.White,checkedTrackColor=StudyLoveColors.DeepLavender,checkedBorderColor=StudyLoveColors.DeepLavender,uncheckedThumbColor=Color(0xFFAAA4BD),uncheckedTrackColor=Color.Transparent,uncheckedBorderColor=Color.Transparent))
+        Switch(checked=checked,onCheckedChange=onChange,colors=SwitchDefaults.colors(checkedThumbColor=Color.White,checkedTrackColor=StudyPremiumDark.Accent,checkedBorderColor=StudyPremiumDark.Accent,uncheckedThumbColor=Color(0xFFAAA4BD),uncheckedTrackColor=Color.Transparent,uncheckedBorderColor=Color.Transparent))
     }
 }
 @Composable private fun ActionButton(label:String,onClick:()->Unit) {
-    Surface(onClick=onClick,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(13.dp),color=StudyLoveColors.Lavender.copy(alpha=.13f)) {
-        Text(label,Modifier.padding(horizontal=13.dp,vertical=13.dp),fontSize=13.sp,fontWeight=FontWeight.SemiBold,color=StudyLoveColors.DeepLavender)
+    Surface(onClick=onClick,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(13.dp),color=if (LocalContentColor.current == StudyPremiumDark.TextPrimary) StudyPremiumDark.Accent.copy(alpha=.16f) else StudyLoveColors.Lavender.copy(alpha=.13f)) {
+        Text(label,Modifier.padding(horizontal=13.dp,vertical=13.dp),fontSize=13.sp,fontWeight=FontWeight.SemiBold,color=if (LocalContentColor.current == StudyPremiumDark.TextPrimary) StudyPremiumDark.Accent else StudyLoveColors.DeepLavender)
     }
 }
 @Composable private fun ChoiceRow(title:String,options:List<String>,selected:Int,ink:Color,onSelected:(Int)->Unit) {
