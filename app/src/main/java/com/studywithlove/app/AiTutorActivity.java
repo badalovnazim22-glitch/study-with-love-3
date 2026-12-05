@@ -399,28 +399,20 @@ public class AiTutorActivity extends Activity {
         offlineFallback = state.getString("ai_offline_fallback", offlineFallback);
         String saved = state.getString("ai_chat_history", "");
         if (saved.isEmpty()) return false;
-        try {
-            JSONArray array = new JSONArray(saved);
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject item = array.optJSONObject(i);
-                if (item == null) continue;
-                String role = item.optString("role", "");
-                String content = item.optString("content", "");
-                if (!("user".equals(role) || "model".equals(role)) || content.isEmpty()) continue;
-                addHistory(role, content);
-                addBubble(content, "user".equals(role));
-            }
-            if (!history.isEmpty() && "user".equals(history.get(history.size() - 1).optString("role"))) {
-                JSONObject last = history.remove(history.size() - 1);
-                retryQuestion = last.optString("content", "");
-                addBubble(tr("Предыдущий запрос прервался. Его можно отправить повторно кнопкой ↻.", "The previous request was interrupted. Tap ↻ to retry it.", "Əvvəlki sorğu yarımçıq qaldı. ↻ düyməsi ilə yenidən göndərə bilərsən."), false);
-                sendButton.setText("↻");
-            }
-            return !history.isEmpty() || !retryQuestion.isEmpty();
-        } catch (Exception ignored) {
-            history.clear();
-            return false;
+        List<JSONObject> restored = AiTutorChatHistoryStore.decode(saved);
+        for (JSONObject item : restored) {
+            String role = item.optString("role", "");
+            String content = item.optString("content", "");
+            addHistory(role, content);
+            addBubble(content, "user".equals(role));
         }
+        if (!history.isEmpty() && "user".equals(history.get(history.size() - 1).optString("role"))) {
+            JSONObject last = history.remove(history.size() - 1);
+            retryQuestion = last.optString("content", "");
+            addBubble(tr("Предыдущий запрос прервался. Его можно отправить повторно кнопкой ↻.", "The previous request was interrupted. Tap ↻ to retry it.", "Əvvəlki sorğu yarımçıq qaldı. ↻ düyməsi ilə yenidən göndərə bilərsən."), false);
+            sendButton.setText("↻");
+        }
+        return !history.isEmpty() || !retryQuestion.isEmpty();
     }
 
     @Override protected void onSaveInstanceState(Bundle outState) {
@@ -448,10 +440,12 @@ public class AiTutorActivity extends Activity {
     }
 
     private void saveChatHistoryIfEnabled(){
-        SharedPreferences p=getSharedPreferences(AI_PREFS,MODE_PRIVATE);
-        if(!p.getBoolean("save_chat_history",false))return;
-        JSONArray array=new JSONArray();for(JSONObject item:history)array.put(item);
-        p.edit().putString("saved_chat_history",array.toString()).putString("saved_study_context",studyContext==null?"":studyContext).putString("saved_offline_fallback",offlineFallback==null?"":offlineFallback).apply();
+        AiTutorChatHistoryStore.saveIfEnabled(
+                getSharedPreferences(AI_PREFS, MODE_PRIVATE),
+                history,
+                studyContext,
+                offlineFallback
+        );
     }
 
     private TextView addBubble(String value, boolean user) {
