@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
 import java.util.Calendar
+import kotlin.math.roundToInt
 
 /** Single source of truth for application theme colors and effective day/night state. */
 class ThemePalette private constructor(
@@ -216,9 +217,9 @@ class ThemePalette private constructor(
         private fun blend(foreground: Int, background: Int, weight: Float): Int {
             val w = weight.coerceIn(0f, 1f)
             return Color.rgb(
-                (Color.red(foreground) * (1 - w) + Color.red(background) * w).toInt().let { kotlin.math.round(it.toDouble()).toInt() },
-                (Color.green(foreground) * (1 - w) + Color.green(background) * w).toInt().let { kotlin.math.round(it.toDouble()).toInt() },
-                (Color.blue(foreground) * (1 - w) + Color.blue(background) * w).toInt().let { kotlin.math.round(it.toDouble()).toInt() }
+                (Color.red(foreground) * (1 - w) + Color.red(background) * w).roundToInt(),
+                (Color.green(foreground) * (1 - w) + Color.green(background) * w).roundToInt(),
+                (Color.blue(foreground) * (1 - w) + Color.blue(background) * w).roundToInt()
             )
         }
 
