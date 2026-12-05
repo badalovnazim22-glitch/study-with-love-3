@@ -406,9 +406,9 @@ public class AiTutorActivity extends Activity {
             addHistory(role, content);
             addBubble(content, "user".equals(role));
         }
-        if (!history.isEmpty() && "user".equals(history.get(history.size() - 1).optString("role"))) {
-            JSONObject last = history.remove(history.size() - 1);
-            retryQuestion = last.optString("content", "");
+        String interruptedQuestion = AiTutorChatHistoryStore.takeInterruptedQuestion(history);
+        if (interruptedQuestion != null) {
+            retryQuestion = interruptedQuestion;
             addBubble(tr("Предыдущий запрос прервался. Его можно отправить повторно кнопкой ↻.", "The previous request was interrupted. Tap ↻ to retry it.", "Əvvəlki sorğu yarımçıq qaldı. ↻ düyməsi ilə yenidən göndərə bilərsən."), false);
             sendButton.setText("↻");
         }
