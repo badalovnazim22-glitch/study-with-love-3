@@ -36,10 +36,10 @@ fun StudyGlassCard(
     enableHaze: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val surface = if (darkTheme) Color(0xA8262235) else Color(0xB8FFFFFF)
-    val topReflection = if (darkTheme) Color(0x30FFFFFF) else Color.White.copy(alpha = 0.48f)
-    val midReflection = if (darkTheme) Color(0x28D8CCFF) else Color(0xFFFFE5EF).copy(alpha = 0.34f)
-    val lowerTint = if (darkTheme) Color(0x303D345A) else Color(0x70E7DDF4)
+    val surface = if (darkTheme) Color(0x70262235) else Color(0x42FFFFFF)
+    val topReflection = if (darkTheme) Color(0x28FFFFFF) else Color.White.copy(alpha = 0.30f)
+    val midReflection = if (darkTheme) Color(0x24D8CCFF) else Color(0xFFFFC9DF).copy(alpha = 0.22f)
+    val lowerTint = if (darkTheme) Color(0x283D345A) else Color(0x40CBB9E8)
     val strokeTop = if (darkTheme) Color(0x33FFFFFF) else Color(0xFFEAE6F1)
     val strokeBottom = if (darkTheme) Color(0x18FFFFFF) else Color(0xFFE3DEEC)
 
@@ -50,14 +50,14 @@ fun StudyGlassCard(
                 backgroundColor = if (darkTheme) {
                     Color(0xFF242034).copy(alpha = 0.14f)
                 } else {
-                    Color(0xFFFFF7FC).copy(alpha = 0.18f)
+                    Color.Transparent
                 },
                 blurRadius = blurRadius.dp,
                 tint = HazeTint(
                     if (darkTheme) {
-                        Color(0xFFB9A8FF).copy(alpha = 0.16f)
+                        Color(0xFFB9A8FF).copy(alpha = 0.12f)
                     } else {
-                        Color(0xFFFFF4FA).copy(alpha = 0.22f)
+                        Color(0xFFFFE8F2).copy(alpha = 0.14f)
                     }
                 )
             )
