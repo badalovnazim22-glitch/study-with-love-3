@@ -70,7 +70,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
 
                 SectionCard("ПРОФИЛЬ", "Имя и обращение", dark, hazeState) {
                     var name by remember(state.strings["display_name"]) { mutableStateOf(state.strings["display_name"].orEmpty()) }
-                    OutlinedTextField(value=name,onValueChange={name=it},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Как к тебе обращаться")})
+                    OutlinedTextField(value=name,onValueChange={name=it},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Как к тебе обращаться")},colors=studyTextFieldColors(dark),textStyle=LocalTextStyle.current.copy(color=ink))
                     ActionButton("Сохранить имя") { viewModel.setString("display_name",name.trim()) }
                     ChoiceRow("Форма обращения",listOf("Девушка","Парень"),if(state.strings["profile_gender"]=="male") 1 else 0,ink) { viewModel.setString("profile_gender",if(it==1) "male" else "female") }
                     ChoiceRow("Обращение",listOf("На ты","На вы"),if(state.strings["address_style"]=="formal") 1 else 0,ink) { viewModel.setString("address_style",if(it==1) "formal" else "you") }
@@ -106,7 +106,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
                 }
 
                 SectionCard("ОБУЧЕНИЕ И ЦЕЛИ","Учебные параметры",dark,hazeState) {
-                    NumberPreference("Недельная цель, минут",state.integers["weekly_goal_minutes"] ?: 300,30..10080,ink) { viewModel.setInteger("weekly_goal_minutes",it) }
+                    NumberPreference("Недельная цель, минут",state.integers["weekly_goal_minutes"] ?: 300,30..10080,ink,dark) { viewModel.setInteger("weekly_goal_minutes",it) }
                     PreferenceSwitch("Показывать правильный ответ сразу",state.booleans["show_correct_immediately"] ?: true,ink) { viewModel.setBoolean("show_correct_immediately",it) }
                     ChoiceRow("Интервал повторения ошибок",listOf("1 день","3 дня","7 дней","14 дней"),listOf(1,3,7,14).indexOf(state.integers["weakness_review_interval_days"] ?: 1).coerceAtLeast(0),ink) { viewModel.setInteger("weakness_review_interval_days",listOf(1,3,7,14)[it]) }
                 }
@@ -157,7 +157,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
 @Composable private fun PreferenceSwitch(label:String,checked:Boolean,ink:Color,onChange:(Boolean)->Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical=2.dp),verticalAlignment=Alignment.CenterVertically) {
         Text(label,Modifier.weight(1f),fontSize=14.sp,color=ink)
-        Switch(checked=checked,onCheckedChange=onChange)
+        Switch(checked=checked,onCheckedChange=onChange,colors=SwitchDefaults.colors(checkedThumbColor=Color.White,checkedTrackColor=StudyLoveColors.DeepLavender,checkedBorderColor=StudyLoveColors.DeepLavender,uncheckedThumbColor=Color(0xFFAAA4BD),uncheckedTrackColor=Color.Transparent,uncheckedBorderColor=Color.Transparent))
     }
 }
 @Composable private fun ActionButton(label:String,onClick:()->Unit) {
@@ -176,11 +176,24 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
         } }
     }
 }
-@Composable private fun NumberPreference(title:String,value:Int,range:IntRange,ink:Color,onChange:(Int)->Unit) {
+@Composable
+private fun studyTextFieldColors(dark:Boolean) = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = if(dark) Color(0xFFF5F1FF) else StudyLoveColors.Ink,
+    unfocusedTextColor = if(dark) Color(0xFFF5F1FF) else StudyLoveColors.Ink,
+    focusedContainerColor = Color.Transparent,
+    unfocusedContainerColor = Color.Transparent,
+    focusedBorderColor = if(dark) Color(0xFFC2B4FF) else StudyLoveColors.DeepLavender,
+    unfocusedBorderColor = if(dark) Color(0x55D8D0EF) else Color(0x668A83A0),
+    focusedLabelColor = if(dark) Color(0xFFC2B4FF) else StudyLoveColors.DeepLavender,
+    unfocusedLabelColor = if(dark) Color(0xFFBDB5D0) else StudyLoveColors.MutedInk,
+    cursorColor = if(dark) Color(0xFFC2B4FF) else StudyLoveColors.DeepLavender
+)
+
+@Composable private fun NumberPreference(title:String,value:Int,range:IntRange,ink:Color,dark:Boolean,onChange:(Int)->Unit) {
     var text by remember(value) { mutableStateOf(value.toString()) }
     Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
         Text(title,fontSize=13.sp,color=ink)
-        OutlinedTextField(value=text,onValueChange={text=it.filter(Char::isDigit).take(5)},modifier=Modifier.fillMaxWidth(),singleLine=true)
+        OutlinedTextField(value=text,onValueChange={text=it.filter(Char::isDigit).take(5)},modifier=Modifier.fillMaxWidth(),singleLine=true,colors=studyTextFieldColors(dark),textStyle=LocalTextStyle.current.copy(color=ink))
         ActionButton("Сохранить значение") { text.toIntOrNull()?.takeIf { it in range }?.let(onChange) }
     }
 }
