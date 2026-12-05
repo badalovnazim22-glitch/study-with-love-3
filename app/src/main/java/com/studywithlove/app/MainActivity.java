@@ -2509,8 +2509,9 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
 
     private void shuffleEnglishQuestionOrder(){
         englishQuestionOrder.clear();
-        for(int i=0;i<EnglishQuizContent.words[quizDifficulty].length;i++)englishQuestionOrder.add(i);
-        java.util.Collections.shuffle(englishQuestionOrder,quizRandom);
+        englishQuestionOrder.addAll(EnglishQuizSession.shuffledQuestionOrder(
+                EnglishQuizContent.words[quizDifficulty].length, quizRandom
+        ));
     }
 
     private String englishReviewErrorKey(String word){
