@@ -2385,8 +2385,10 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
     private ProgressBar quizTimerBar;
     private View quizTransitionOverlay;
 
-    private int quizTimeForDifficulty() { return quizDifficulty == 0 ? 15 : quizDifficulty == 1 ? 10 : 6; }
-    private int quizPointsForCorrectAnswer(){int difficultyBonus=quizDifficulty*2;int streakBonus=Math.min(8,Math.max(0,quizStreak-1));int speedBonus=quizTimed?(quizDifficulty+1):0;return 10+difficultyBonus+streakBonus+speedBonus;}
+    private int quizTimeForDifficulty() { return QuizRules.timeForDifficulty(quizDifficulty); }
+    private int quizPointsForCorrectAnswer() {
+        return QuizRules.pointsForCorrectAnswer(quizDifficulty, quizStreak, quizTimed);
+    }
     private void animateQuizQuestionEntry(){if(root==null||prefs.getBoolean("reduce_motion",false))return;root.setAlpha(0f);root.setTranslationY(dp(7));root.animate().alpha(1f).translationY(0f).setDuration(210).setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f)).start();}
     private void transitionQuizScreen(Runnable change){
         if(prefs.getBoolean("reduce_motion",false)){change.run();return;}
@@ -2413,7 +2415,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         }).start();
     }
     private void addQuizResultRecord(LinearLayout parent,String bestKey){int record=prefs.getInt(bestKey,0);LinearLayout panel=new LinearLayout(this);panel.setGravity(Gravity.CENTER_VERTICAL);panel.setPadding(dp(15),dp(11),dp(15),dp(11));panel.setBackground(shape(themeSurfaceColor(blendColors(PINK,BG,0.91f)),18,0));TextView medal=text("🏆",25,PINK,true);panel.addView(medal,lp(40,40,0,0,10,0));LinearLayout copy=new LinearLayout(this);copy.setOrientation(LinearLayout.VERTICAL);addText(copy,"ЛИЧНЫЙ РЕКОРД",9,PINK,true);addText(copy,record+" очков",19,DARK,true);panel.addView(copy,new LinearLayout.LayoutParams(0,-2,1f));TextView tag=text(record>0?"ЛУЧШИЙ":"ПЕРВЫЙ",9,PINK,true);panel.addView(tag);parent.addView(panel,lp(-1,-2,0,0,0,12));}
-    private String quizDifficultyName() { return quizDifficulty == 0 ? "Лёгкая" : quizDifficulty == 1 ? "Средняя" : "Тяжёлая"; }
+    private String quizDifficultyName() { return QuizRules.difficultyName(quizDifficulty); }
     private String quizModeName() { return quizTimed ? "С таймером" : "Без времени"; }
 
     private void showQuizHub() {
