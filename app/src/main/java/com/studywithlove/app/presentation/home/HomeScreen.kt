@@ -346,13 +346,13 @@ fun HomeScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(3.dp)
                                     ) {
-                                        Text(emoji, fontSize = 22.sp)
-                                        Text(value.toString(), color = ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                        Text(emoji, fontSize = 20.sp)
+                                        Text(value.toString(), color = ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                                         Text(
                                             label,
                                             color = muted,
-                                            fontSize = 8.sp,
-                                            lineHeight = 10.sp,
+                                            fontSize = 9.sp,
+                                            lineHeight = 11.sp,
                                             textAlign = TextAlign.Center
                                         )
                                     }
@@ -417,7 +417,7 @@ fun HomeScreen(
                         }
                     }
                     "emotions" -> if (showQuickAccess) {
-                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
                                 "БЫСТРЫЙ ДОСТУП",
                                 color = muted,
@@ -426,43 +426,48 @@ fun HomeScreen(
                                 letterSpacing = 1.2.sp,
                                 modifier = Modifier.padding(start = 3.dp)
                             )
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                val titles = listOf("Атмосфера", "Планер", "Награды", "Напарник", "Викторина")
-                                titles.forEachIndexed { index, title ->
-                                    StudyGlassCard(
-                                        modifier = Modifier.weight(1f).clickable {
-                                            featureActions.getOrNull(index)?.run()
-                                        },
-                                        darkTheme = darkTheme,
-                                        surfaceTint = glassSurface,
-                                        accentTint = glassAccent,
-                                        borderTint = glassBorder,
-                                        hazeState = hazeState,
-                                        enableHaze = true,
-                                        shape = RoundedCornerShape(17.dp),
-                                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 6.dp)
-                                    ) {
-                                        Column(
-                                            Modifier.fillMaxWidth(),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                            val titles = listOf("Атмосфера", "Планер", "Награды", "Напарник", "Викторина")
+                            featureIcons.chunked(2).forEachIndexed { rowIndex, iconRow ->
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    iconRow.forEachIndexed { columnIndex, iconView ->
+                                        val index = rowIndex * 2 + columnIndex
+                                        StudyGlassCard(
+                                            modifier = Modifier.weight(1f).height(68.dp).clickable {
+                                                featureActions.getOrNull(index)?.run()
+                                            },
+                                            darkTheme = darkTheme,
+                                            surfaceTint = glassSurface,
+                                            accentTint = glassAccent,
+                                            borderTint = glassBorder,
+                                            hazeState = hazeState,
+                                            enableHaze = true,
+                                            shape = RoundedCornerShape(19.dp),
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
                                         ) {
-                                            AndroidView(
-                                                factory = { featureIcons[index] },
-                                                modifier = Modifier.size(46.dp)
-                                            )
-                                            Text(
-                                                title,
-                                                color = ink,
-                                                fontSize = 8.sp,
-                                                lineHeight = 10.sp,
-                                                textAlign = TextAlign.Center,
-                                                maxLines = 2
-                                            )
+                                            Row(
+                                                Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    titles.getOrElse(index) { "Раздел" },
+                                                    color = ink,
+                                                    fontSize = 11.sp,
+                                                    lineHeight = 13.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                AndroidView(
+                                                    factory = { iconView },
+                                                    modifier = Modifier.size(40.dp)
+                                                )
+                                            }
                                         }
+                                    }
+                                    if (iconRow.size == 1) {
+                                        Spacer(Modifier.weight(1f))
                                     }
                                 }
                             }
