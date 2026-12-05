@@ -2,6 +2,7 @@ package com.studywithlove.app.presentation.settings.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import com.studywithlove.app.StudyPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,9 +14,7 @@ data class SettingsUiState(
 
 /**
  * First Compose feature ViewModel.
- *
- * Reads and writes the same SharedPreferences file and keys as the legacy
- * Settings screen, so both implementations see the same values.
+ * Uses the same SharedPreferences file and keys as the legacy Java Settings screen.
  */
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val preferences = application.getSharedPreferences(
@@ -47,17 +46,4 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             .apply()
         _uiState.value = readState()
     }
-}
-
-/** Constants shared with the existing Java Settings implementation. */
-object StudyPreferences {
-    const val FILE_NAME = "study_progress"
-    const val KEY_THEME = "app_theme"
-    const val KEY_LANGUAGE = "app_language"
-
-    val THEME_KEYS = setOf(
-        "pink", "lavender", "lilac", "mint", "night", "white",
-        "brown", "gold", "luxury", "sky", "peach", "red", "lv", "system"
-    )
-    val LANGUAGE_KEYS = setOf("ru", "en", "az")
 }
