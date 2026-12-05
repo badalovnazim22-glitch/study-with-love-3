@@ -19,7 +19,7 @@ class QuizMathSessionTest {
             timed = true
         )
 
-        assertTrue(result.isCorrect)
+        assertTrue(result.correct)
         assertEquals(56, result.score)
         assertEquals(3, result.streak)
         assertEquals(4, result.bestStreak)
@@ -41,7 +41,7 @@ class QuizMathSessionTest {
             timed = false
         )
 
-        assertFalse(result.isCorrect)
+        assertFalse(result.correct)
         assertEquals(49, result.score)
         assertEquals(3, result.streak)
         assertEquals(5, result.bestStreak)
