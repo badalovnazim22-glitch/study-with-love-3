@@ -1,7 +1,6 @@
 package com.studywithlove.app.design
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,39 +72,6 @@ fun StudyWithLoveTheme(
         colorScheme = if (darkTheme) StudyLoveDarkScheme else StudyLoveLightScheme,
         content = content
     )
-}
-
-/** A reusable translucent card surface with layered pastel gradients and glass highlights. */
-@Composable
-fun StudyGlassCard(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    val shape = RoundedCornerShape(26.dp)
-    Box(
-        modifier = modifier
-            .shadow(12.dp, shape, ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.12f))
-            .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.94f),
-                        StudyLoveColors.PaleBlue.copy(alpha = 0.78f),
-                        StudyLoveColors.PaleLilac.copy(alpha = 0.88f)
-                    )
-                )
-            )
-            .border(
-                width = 1.dp,
-                brush = Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.98f), Color.White.copy(alpha = 0.42f))
-                ),
-                shape = shape
-            )
-            .padding(18.dp)
-    ) {
-        content()
-    }
 }
 
 /** Gradient action used by migrated screens; does not depend on Material default button styling. */
