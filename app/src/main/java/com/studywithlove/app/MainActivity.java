@@ -3160,22 +3160,30 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
 
     private void addQuizRecordCard(LinearLayout parent,String bestKey,String totalKey,String subject){
         int best=prefs.getInt(bestKey,0),total=prefs.getInt(totalKey,0);int next=((best/50)+1)*50;int progress=best%50;
-        LinearLayout record=new LinearLayout(this);record.setOrientation(LinearLayout.VERTICAL);record.setPadding(dp(16),dp(14),dp(16),dp(13));record.setBackground(shape(themeSurfaceColor(blendColors(PINK,BG,0.93f)),20,0));
+        ThemePalette recordPalette=ThemePalette.resolve(this,prefs);
+        int recordAccent=recordPalette.accent;
+        LinearLayout record=new LinearLayout(this);record.setOrientation(LinearLayout.VERTICAL);record.setPadding(dp(16),dp(14),dp(16),dp(13));
+        record.setBackground(homePanel(recordAccent,20,recordPalette.dark?0.14f:0.055f));
+        if(Build.VERSION.SDK_INT>=21){
+            record.setElevation(dp(3));
+            record.setOutlineAmbientShadowColor(recordPalette.dark?0x44000000:0x222E2448);
+            record.setOutlineSpotShadowColor(recordPalette.dark?0x55000000:0x332E2448);
+        }
         LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout labels=new LinearLayout(this);labels.setOrientation(LinearLayout.VERTICAL);
-        addText(labels,"ЛИЧНЫЙ РЕКОРД",10,PINK,true);
+        addText(labels,"ЛИЧНЫЙ РЕКОРД",10,recordAccent,true);
         addText(labels,"Твой лучший результат",13,DARK,true);
         header.addView(labels,new LinearLayout.LayoutParams(0,-2,1f));
         TextView bestValue=text(best+"",27,DARK,true);bestValue.setGravity(Gravity.CENTER);
-        GradientDrawable scoreBadge=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{blendColors(PINK,0xFFFFFFFF,0.78f),blendColors(PINK,BG,0.90f)});
+        GradientDrawable scoreBadge=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{blendColors(recordAccent,0xFFFFFFFF,0.78f),blendColors(recordAccent,BG,0.90f)});
         scoreBadge.setCornerRadii(new float[]{dp(24),dp(24),dp(24),dp(24),dp(12),dp(12),dp(12),dp(12)});
-        scoreBadge.setStroke(dp(1),blendColors(PINK,BG,0.55f));bestValue.setBackground(scoreBadge);
+        scoreBadge.setStroke(dp(1),blendColors(recordAccent,BG,0.55f));bestValue.setBackground(scoreBadge);
         bestValue.setPadding(dp(17),dp(5),dp(17),dp(5));bestValue.setMinWidth(dp(76));header.addView(bestValue,lp(-2,48,0,0,0,0));record.addView(header);
         LinearLayout meta=new LinearLayout(this);meta.setGravity(Gravity.CENTER_VERTICAL);
-        meta.addView(text("ОЧКОВ",9,PINK,true));meta.addView(text("  ·  "+total+" правильных ответов",10,MUTED,true));record.addView(meta,lp(-1,-2,0,5,0,0));
+        meta.addView(text("ОЧКОВ",9,recordAccent,true));meta.addView(text("  ·  "+total+" правильных ответов",10,MUTED,true));record.addView(meta,lp(-1,-2,0,5,0,0));
         ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(50);bar.setProgress(progress);
         GradientDrawable recordTrack=new GradientDrawable();recordTrack.setColor(blendColors(PALE,BG,0.16f));recordTrack.setCornerRadius(dp(20));
-        GradientDrawable recordFill=new GradientDrawable();recordFill.setColor(PINK);recordFill.setCornerRadius(dp(20));
+        GradientDrawable recordFill=new GradientDrawable();recordFill.setColor(recordAccent);recordFill.setCornerRadius(dp(20));
         android.graphics.drawable.ClipDrawable recordClip=new android.graphics.drawable.ClipDrawable(recordFill,Gravity.LEFT,android.graphics.drawable.ClipDrawable.HORIZONTAL);
         android.graphics.drawable.LayerDrawable recordLayers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{recordTrack,recordClip});
         recordLayers.setId(0,android.R.id.background);recordLayers.setId(1,android.R.id.progress);bar.setProgressDrawable(recordLayers);
