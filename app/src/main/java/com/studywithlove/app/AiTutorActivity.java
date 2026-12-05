@@ -345,13 +345,7 @@ public class AiTutorActivity extends Activity {
                     addBubble(offlineFallback, false);
                 } else {
                     // Не оставляем в контексте сообщение без ответа.
-                    if (!history.isEmpty()) {
-                        JSONObject last = history.get(history.size() - 1);
-                        if ("user".equals(last.optString("role")) &&
-                            question.equals(last.optString("content"))) {
-                            history.remove(history.size() - 1);
-                        }
-                    }
+                    AiTutorChatHistoryStore.removeLastUserMessage(history, question);
                     retryQuestion = question;
                     pendingQuestion = "";
                     addBubble(tr("Не получилось получить ответ: ","Could not get a reply: ","Cavab almaq mümkün olmadı: ")+finalError+"\n"+tr("Нажми ↻, чтобы повторить.","Tap ↻ to try again.","Yenidən cəhd etmək üçün ↻ düyməsinə toxun."), false);
@@ -376,9 +370,7 @@ public class AiTutorActivity extends Activity {
         cancelButton.setVisibility(View.GONE);
         if (typingBubble != null) messages.removeView(typingBubble);
         typingBubble = null;
-        if (!history.isEmpty() && "user".equals(history.get(history.size() - 1).optString("role"))) {
-            history.remove(history.size() - 1);
-        }
+        AiTutorChatHistoryStore.removeLastUserMessage(history, null);
         retryQuestion = pendingQuestion;
         pendingQuestion = "";
         addBubble(tr("Запрос отменён. Нажми ↻, чтобы повторить.", "Request cancelled. Tap ↻ to retry it.", "Sorğu ləğv edildi. Təkrar üçün ↻ düyməsinə toxun."), false);
