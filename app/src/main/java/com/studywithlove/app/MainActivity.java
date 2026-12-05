@@ -3153,11 +3153,19 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             if(!quizActive)return;
             stopQuizTimer();
             lastMathUserAnswer=answer;
-            if(answer!=quizAnswer){endMathQuiz(false);return;}
-            quizStreak++;quizRoundCorrect++;quizScore+=quizPointsForCorrectAnswer();quizBestStreak=Math.max(quizBestStreak,quizStreak);animateQuizStreak();haptic(root,true);
+            QuizMathSession.AnswerResult result = QuizMathSession.applyAnswer(
+                    answer, quizAnswer, quizScore, quizStreak, quizBestStreak,
+                    quizRoundCorrect, quizDifficulty, quizTimed
+            );
+            if (!result.isCorrect()) { endMathQuiz(false); return; }
+            quizScore = result.getScore();
+            quizStreak = result.getStreak();
+            quizBestStreak = result.getBestStreak();
+            quizRoundCorrect = result.getRoundCorrect();
+            quizLevel = result.getLevel();
+            animateQuizStreak();haptic(root,true);
             prefs.edit().putInt("quiz_total_correct",prefs.getInt("quiz_total_correct",0)+1).apply();
             if(quizScore>prefs.getInt("quiz_best_score",0)){prefs.edit().putInt("quiz_best_score",quizScore).apply();celebrate();}
-            quizLevel=quizScore/50+1;
             unlockQuizAwards();
             showMathQuizQuestion();
         });
