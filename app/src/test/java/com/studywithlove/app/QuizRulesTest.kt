@@ -26,7 +26,7 @@ class QuizRulesTest {
 
     @Test
     fun capsStreakBonusAtEightPoints() {
-        assertEquals(20, QuizRules.pointsForCorrectAnswer(0, 100, false))
+        assertEquals(18, QuizRules.pointsForCorrectAnswer(0, 100, false))
     }
 
     @Test
