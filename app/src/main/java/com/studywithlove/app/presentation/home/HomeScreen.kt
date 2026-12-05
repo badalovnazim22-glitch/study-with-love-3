@@ -53,7 +53,9 @@ fun HomeScreen(
     weeklyGoalMinutes: Int,
     darkTheme: Boolean = false,
     onProgressClick: () -> Unit = {},
-    onWeeklyGoalClick: () -> Unit = {}
+    onWeeklyGoalClick: () -> Unit = {},
+    showProgressCard: Boolean = true,
+    showWeeklyGoalCard: Boolean = true
 ) {
     val hazeState = remember { HazeState() }
     val progress = overallPercent.coerceIn(0, 100)
@@ -131,7 +133,7 @@ fun HomeScreen(
             Modifier.fillMaxWidth().padding(horizontal = 0.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            StudyGlassCard(
+            if (showProgressCard) StudyGlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(26.dp))
@@ -180,7 +182,7 @@ fun HomeScreen(
                 }
             }
 
-            StudyGlassCard(
+            if (showWeeklyGoalCard) StudyGlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(26.dp))
@@ -268,6 +270,8 @@ fun ComposeView.setHomeContent(
     weeklyDoneMinutes: Int,
     weeklyGoalMinutes: Int,
     darkTheme: Boolean,
+    showProgressCard: Boolean,
+    showWeeklyGoalCard: Boolean,
     onProgressClick: Runnable,
     onWeeklyGoalClick: Runnable
 ) {
@@ -283,7 +287,9 @@ fun ComposeView.setHomeContent(
             weeklyGoalMinutes = weeklyGoalMinutes,
             darkTheme = darkTheme,
             onProgressClick = { onProgressClick.run() },
-            onWeeklyGoalClick = { onWeeklyGoalClick.run() }
+            onWeeklyGoalClick = { onWeeklyGoalClick.run() },
+            showProgressCard = showProgressCard,
+            showWeeklyGoalCard = showWeeklyGoalCard
         )
     }
 }
