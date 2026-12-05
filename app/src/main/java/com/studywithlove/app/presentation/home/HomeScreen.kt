@@ -63,9 +63,9 @@ fun HomeScreen(
     } else {
         (weeklyDoneMinutes.coerceAtLeast(0) * 100 / weeklyGoalMinutes).coerceIn(0, 100)
     }
-    val ink = if (darkTheme) Color(0xFFF5F1FF) else Color(0xFF303047)
-    val muted = if (darkTheme) Color(0xFFBDB5D0) else Color(0xFF77758D)
-    val accent = if (darkTheme) Color(0xFFC2B4FF) else StudyLoveColors.DeepLavender
+    val ink = if (darkTheme) Color(0xFFF5F1FF) else Color(0xFF29243B)
+    val muted = if (darkTheme) Color(0xFFD0C9DF) else Color(0xFF575267)
+    val accent = if (darkTheme) Color(0xFFD0C2FF) else Color(0xFF59477F)
     val track = if (darkTheme) Color(0xFF514A66) else Color(0xFFDCD6EA)
     val weeklyRemaining = (weeklyGoalMinutes - weeklyDoneMinutes).coerceAtLeast(0)
     val weeklyMessage = if (weeklyRemaining == 0) {
@@ -97,13 +97,13 @@ fun HomeScreen(
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 16.dp, end = 12.dp)
-                    .width(170.dp)
-                    .height(170.dp)
+                    .padding(top = 18.dp, end = 16.dp)
+                    .width(112.dp)
+                    .height(112.dp)
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x885B4C83) else Color(0x99F06FA9),
+                                if (darkTheme) Color(0x885B4C83) else Color(0x26D98EB4),
                                 Color.Transparent
                             )
                         ),
@@ -113,13 +113,13 @@ fun HomeScreen(
             Box(
                 Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = 8.dp, bottom = 8.dp)
-                    .width(190.dp)
-                    .height(190.dp)
+                    .padding(start = 14.dp, bottom = 12.dp)
+                    .width(126.dp)
+                    .height(126.dp)
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x774E426E) else Color(0x99FF9D79),
+                                if (darkTheme) Color(0x774E426E) else Color(0x20E6B49E),
                                 Color.Transparent
                             )
                         ),
@@ -129,13 +129,13 @@ fun HomeScreen(
             Box(
                 Modifier
                     .align(Alignment.Center)
-                    .width(250.dp)
-                    .height(250.dp)
+                    .width(158.dp)
+                    .height(158.dp)
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x665B4C83) else Color(0x88A98BFF),
-                                if (darkTheme) Color(0x225B4C83) else Color(0x44D9B8FF),
+                                if (darkTheme) Color(0x665B4C83) else Color(0x24A99ADD),
+                                if (darkTheme) Color(0x225B4C83) else Color(0x12C6B8E8),
                                 Color.Transparent
                             )
                         ),
