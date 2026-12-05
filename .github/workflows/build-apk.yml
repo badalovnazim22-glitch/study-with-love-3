@@ -99,6 +99,9 @@ jobs:
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
+      - name: Create legacy updater-compatible APK name
+        run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/app-debug.apk
+
       - name: Read app version
         id: app_version
         shell: bash
@@ -125,6 +128,8 @@ jobs:
           tag_name: v${{ steps.app_version.outputs.version }}
           name: Study with Love v${{ steps.app_version.outputs.version }}
           body_path: release-notes.md
-          files: app/build/outputs/apk/release/app-release.apk
+          files: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/apk/release/app-debug.apk
           make_latest: true
           fail_on_unmatched_files: true
