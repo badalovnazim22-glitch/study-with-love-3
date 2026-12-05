@@ -36,12 +36,12 @@ fun StudyGlassCard(
     enableHaze: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val surface = if (darkTheme) Color(0xB3262235) else Color.White.copy(alpha = 0.14f)
-    val topReflection = if (darkTheme) Color(0x30FFFFFF) else Color.White.copy(alpha = 0.28f)
-    val midReflection = if (darkTheme) Color(0x18D8CCFF) else Color.White.copy(alpha = 0.14f)
-    val lowerTint = if (darkTheme) Color(0x303D345A) else Color(0x1CB8A8F0)
-    val strokeTop = if (darkTheme) Color(0x66FFFFFF) else Color.White.copy(alpha = 0.52f)
-    val strokeBottom = if (darkTheme) Color(0x26FFFFFF) else Color.White.copy(alpha = 0.14f)
+    val surface = if (darkTheme) Color(0xB3262235) else Color(0xFFF2F2F2)
+    val topReflection = if (darkTheme) Color(0x30FFFFFF) else Color.White.copy(alpha = 0.48f)
+    val midReflection = if (darkTheme) Color(0x18D8CCFF) else Color(0xFFFFFFFF).copy(alpha = 0.22f)
+    val lowerTint = if (darkTheme) Color(0x303D345A) else Color(0xFFECEAF4)
+    val strokeTop = if (darkTheme) Color(0x66FFFFFF) else Color(0xFFD7D1E3)
+    val strokeBottom = if (darkTheme) Color(0x26FFFFFF) else Color(0xFFC9C2D8)
 
     val hazeModifier = if (enableHaze) {
         Modifier.hazeEffect(
@@ -50,14 +50,14 @@ fun StudyGlassCard(
                 backgroundColor = if (darkTheme) {
                     Color(0xFF242034).copy(alpha = 0.14f)
                 } else {
-                    Color.White.copy(alpha = 0.12f)
+                    Color(0xFFF2F2F2).copy(alpha = 0.30f)
                 },
                 blurRadius = blurRadius.dp,
                 tint = HazeTint(
                     if (darkTheme) {
                         Color(0xFFB9A8FF).copy(alpha = 0.10f)
                     } else {
-                        Color.White.copy(alpha = 0.12f)
+                        Color(0xFFF2F2F2).copy(alpha = 0.42f)
                     }
                 )
             )
@@ -69,10 +69,10 @@ fun StudyGlassCard(
     Box(
         modifier = modifier
             .shadow(
-                elevation = 12.dp,
+                elevation = 16.dp,
                 shape = shape,
-                ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.13f),
-                spotColor = StudyLoveColors.DeepLavender.copy(alpha = 0.10f)
+                ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.24f),
+                spotColor = StudyLoveColors.DeepLavender.copy(alpha = 0.20f)
             )
             .clip(shape)
             .then(hazeModifier)
@@ -87,7 +87,7 @@ fun StudyGlassCard(
                 )
             )
             .border(
-                width = 0.9.dp,
+                width = 1.15.dp,
                 brush = Brush.verticalGradient(
                     colors = listOf(strokeTop, strokeBottom)
                 ),
