@@ -30,17 +30,17 @@ import dev.chrisbanes.haze.hazeEffect
 fun StudyGlassCard(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(26.dp),
-    blurRadius: Float = 14f,
+    blurRadius: Float = 22f,
     darkTheme: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(18.dp),
     hazeState: HazeState,
     enableHaze: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val surface = if (darkTheme) Color(0xD9262435) else Color(0xB3FFFFFF)
-    val topReflection = if (darkTheme) Color(0x24FFFFFF) else Color(0xDFFFFFFF)
-    val middleSurface = if (darkTheme) Color(0xD4262435) else Color(0xC9FFFFFF)
-    val lowerSurface = if (darkTheme) Color(0xD0262435) else Color(0xB8FFFFFF)
+    val surface = if (darkTheme) Color(0xD9262435) else Color(0xA6FFFFFF)
+    val topReflection = if (darkTheme) Color(0x30FFFFFF) else Color(0xCCFFFFFF)
+    val middleSurface = if (darkTheme) Color(0xD4262435) else Color(0xB8FFFFFF)
+    val lowerSurface = if (darkTheme) Color(0xD0262435) else Color(0xA8FFFFFF)
 
     val borderTop = if (darkTheme) Color(0x42FFFFFF) else Color(0xF2FFFFFF)
     val borderBottom = if (darkTheme) Color(0x24FFFFFF) else Color(0xFFDCD6EA)
@@ -53,7 +53,7 @@ fun StudyGlassCard(
                 blurRadius = blurRadius.dp,
                 tint = HazeTint(
                     if (darkTheme) Color(0xFFB9A8FF).copy(alpha = 0.10f)
-                    else Color.White.copy(alpha = 0.08f)
+                    else Color.White.copy(alpha = 0.13f)
                 )
             )
         )
@@ -64,7 +64,7 @@ fun StudyGlassCard(
     Box(
         modifier = modifier
             .shadow(
-                elevation = 12.dp,
+                elevation = 9.dp,
                 shape = shape,
                 ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.10f),
                 spotColor = StudyLoveColors.DeepLavender.copy(alpha = 0.08f)
