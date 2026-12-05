@@ -336,16 +336,9 @@ public class AiTutorActivity extends Activity {
                 int status = connection.getResponseCode();
                 InputStream stream = status >= 200 && status < 300 ? connection.getInputStream() : connection.getErrorStream();
                 String response = readAll(stream);
-                JSONObject result = null;
-                try { result = new JSONObject(response); } catch (Exception ignored) {}
-                if (status < 200 || status >= 300) {
-                    error = result != null ? result.optString("error", "Сервер вернул ошибку HTTP " + status) : "Сервер вернул некорректный ответ (HTTP " + status + "). Попробуй позже.";
-                } else if (result == null) {
-                    error = "Сервер вернул ответ в неизвестном формате. Попробуй позже.";
-                } else {
-                    answer = result.optString("reply", "").trim();
-                    if (answer.isEmpty()) error = "ИИ не прислал текстовый ответ. Попробуй ещё раз.";
-                }
+                AiTutorResponseParser.Result parsed = AiTutorResponseParser.parse(status, response);
+                answer = parsed.getAnswer();
+                error = parsed.getError();
             } catch (java.net.SocketTimeoutException e) {
                 error = "ИИ отвечает слишком долго. Попробуй ещё раз чуть позже.";
             } catch (Exception e) {
