@@ -69,7 +69,7 @@ public class FocusTimerService extends Service {
     private void recordStudyDay(String date){
         android.content.SharedPreferences p=getSharedPreferences(PREFS,MODE_PRIVATE);String last=p.getString("last_study_date","");java.util.Set<String> days=new java.util.TreeSet<>(p.getStringSet("study_days",new java.util.TreeSet<String>()));days.add(date);
         if(!date.equals(last)){int streak=p.getInt("current_streak",0);String yesterday=shiftDate(date,-1),twoDaysAgo=shiftDate(date,-2);
-            if(last.equals(yesterday))streak++;else if(last.equals(twoDaysAgo)&&!weekKey().equals(p.getString("streak_freeze_week",""))){streak++;p.edit().putString("streak_freeze_week",weekKey()).putString("streak_freeze_used_date",date).apply();}else streak=1;
+            if(last.equals(yesterday))streak++;else if(StreakPolicy.shouldApplyProtection(p.getBoolean("streak_protection_enabled",false),last,date,p.getString("streak_freeze_week",""),weekKey())){streak++;p.edit().putString("streak_freeze_week",weekKey()).putString("streak_freeze_used_date",date).apply();}else streak=1;
             p.edit().putInt("current_streak",streak).putInt("longest_streak",Math.max(streak,p.getInt("longest_streak",0))).putString("last_study_date",date).putStringSet("study_days",days).commit();
         }else p.edit().putStringSet("study_days",days).commit();
         StudyWidgetProvider.updateAll(this);
