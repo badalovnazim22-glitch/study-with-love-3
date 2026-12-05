@@ -2,6 +2,8 @@ package com.studywithlove.app.presentation.home
 
 import android.graphics.Bitmap
 import android.view.View
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,11 +20,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -427,47 +433,60 @@ fun HomeScreen(
                                 modifier = Modifier.padding(start = 3.dp)
                             )
                             val titles = listOf("Атмосфера", "Планер", "Награды", "Напарник", "Викторина")
-                            featureIcons.chunked(2).forEachIndexed { rowIndex, iconRow ->
-                                Row(
-                                    Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    iconRow.forEachIndexed { columnIndex, iconView ->
-                                        val index = rowIndex * 2 + columnIndex
-                                        StudyGlassCard(
-                                            modifier = Modifier.weight(1f).height(68.dp).clickable {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                featureIcons.take(5).forEachIndexed { index, iconView ->
+                                    val interactionSource = remember(index) { MutableInteractionSource() }
+                                    val pressed by interactionSource.collectIsPressedAsState()
+                                    val pressScale by animateFloatAsState(
+                                        targetValue = if (pressed) 0.93f else 1f,
+                                        animationSpec = tween(durationMillis = 115),
+                                        label = "quickAccessPress"
+                                    )
+                                    StudyGlassCard(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(82.dp)
+                                            .graphicsLayer {
+                                                scaleX = pressScale
+                                                scaleY = pressScale
+                                            }
+                                            .clickable(
+                                                interactionSource = interactionSource,
+                                                indication = null
+                                            ) {
                                                 featureActions.getOrNull(index)?.run()
                                             },
-                                            darkTheme = darkTheme,
-                                            surfaceTint = glassSurface,
-                                            accentTint = glassAccent,
-                                            borderTint = glassBorder,
-                                            hazeState = hazeState,
-                                            enableHaze = true,
-                                            shape = RoundedCornerShape(19.dp),
-                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                                        darkTheme = darkTheme,
+                                        surfaceTint = glassSurface,
+                                        accentTint = glassAccent,
+                                        borderTint = glassBorder,
+                                        hazeState = hazeState,
+                                        enableHaze = true,
+                                        shape = RoundedCornerShape(16.dp),
+                                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 6.dp)
+                                    ) {
+                                        Column(
+                                            Modifier.fillMaxWidth(),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(3.dp)
                                         ) {
-                                            Row(
-                                                Modifier.fillMaxWidth(),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Text(
-                                                    titles.getOrElse(index) { "Раздел" },
-                                                    color = ink,
-                                                    fontSize = 11.sp,
-                                                    lineHeight = 13.sp,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    modifier = Modifier.weight(1f)
-                                                )
-                                                AndroidView(
-                                                    factory = { iconView },
-                                                    modifier = Modifier.size(40.dp)
-                                                )
-                                            }
+                                            AndroidView(
+                                                factory = { iconView },
+                                                modifier = Modifier.size(34.dp)
+                                            )
+                                            Text(
+                                                titles.getOrElse(index) { "Раздел" },
+                                                color = ink,
+                                                fontSize = 8.sp,
+                                                lineHeight = 10.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                textAlign = TextAlign.Center,
+                                                maxLines = 2
+                                            )
                                         }
-                                    }
-                                    if (iconRow.size == 1) {
-                                        Spacer(Modifier.weight(1f))
                                     }
                                 }
                             }
