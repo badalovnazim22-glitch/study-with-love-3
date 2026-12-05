@@ -39,7 +39,7 @@ object HomeDashboardCalculator {
         preferredTopic: String?
     ): HomeDashboardSummary {
         val scopedTopics = topics.filter { it.includedInExamScope }
-        val completed = scopedTopics.count { it.progressPercent.coerceIn(0, 100) == 100 }
+        val completed = scopedTopics.count { it.progressPercent == 100 }
         val total = scopedTopics.size
 
         val preferred = topics.firstOrNull {
@@ -49,7 +49,7 @@ object HomeDashboardCalculator {
                 it.topic == preferredTopic
         }
         val nextUnfinished = topics.firstOrNull {
-            it.includedInExamScope && it.progressPercent.coerceIn(0, 100) < 100
+            it.includedInExamScope && it.progressPercent < 100
         }
         val fallback = topics.firstOrNull()
         val resume = preferred ?: nextUnfinished ?: fallback
