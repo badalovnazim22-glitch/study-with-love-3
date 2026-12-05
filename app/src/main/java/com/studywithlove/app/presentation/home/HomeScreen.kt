@@ -171,7 +171,7 @@ fun HomeScreen(
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                glassAccent.copy(alpha = if (darkTheme) 0.40f else 0.11f),
+                                glassAccent.copy(alpha = if (darkTheme) 0.16f else 0.11f),
                                 Color.Transparent
                             )
                         ),
@@ -188,8 +188,8 @@ fun HomeScreen(
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                glassAccent.copy(alpha = if (darkTheme) 0.40f else 0.28f),
-                                glassAccent.copy(alpha = if (darkTheme) 0.14f else 0.12f),
+                                glassAccent.copy(alpha = if (darkTheme) 0.18f else 0.28f),
+                                glassAccent.copy(alpha = if (darkTheme) 0.07f else 0.12f),
                                 Color.Transparent
                             )
                         ),
@@ -204,8 +204,8 @@ fun HomeScreen(
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                glassAccent.copy(alpha = if (darkTheme) 0.34f else 0.22f),
-                                glassAccent.copy(alpha = if (darkTheme) 0.12f else 0.10f),
+                                glassAccent.copy(alpha = if (darkTheme) 0.14f else 0.22f),
+                                glassAccent.copy(alpha = if (darkTheme) 0.06f else 0.10f),
                                 Color.Transparent
                             )
                         ),
@@ -220,8 +220,8 @@ fun HomeScreen(
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                glassAccent.copy(alpha = if (darkTheme) 0.38f else 0.24f),
-                                glassAccent.copy(alpha = if (darkTheme) 0.13f else 0.10f),
+                                glassAccent.copy(alpha = if (darkTheme) 0.16f else 0.24f),
+                                glassAccent.copy(alpha = if (darkTheme) 0.06f else 0.10f),
                                 Color.Transparent
                             )
                         ),
