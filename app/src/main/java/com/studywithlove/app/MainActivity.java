@@ -2045,6 +2045,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
 
         root.removeAllViews();
         ComposeView homeCompose = new ComposeView(this);
+        ThemePalette homeGlassPalette = ThemePalette.resolve(this, prefs);
         HomeScreenKt.setHomeContent(
                 homeCompose,
                 greetingTitle,
@@ -2063,6 +2064,11 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                 homeFeatureIcons,
                 homeFeatureActions,
                 isDarkAppearance(),
+                homeGlassPalette.surface,
+                homeGlassPalette.accent,
+                homeGlassPalette.border,
+                homeGlassPalette.background,
+                homeGlassPalette.soft,
                 true,
                 prefs.getBoolean("home_show_weekly", true),
                 !moodAlreadySelected && prefs.getBoolean("home_show_mood", true),
