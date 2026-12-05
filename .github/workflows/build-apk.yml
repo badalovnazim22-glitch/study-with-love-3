@@ -3,7 +3,7 @@ name: Build Study with Love APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, compose-migration ]
+    branches: [ main, compose-migration, feature-first-compose-screen ]
 
 permissions:
   contents: write
