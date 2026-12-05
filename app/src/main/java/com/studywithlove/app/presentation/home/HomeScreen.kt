@@ -144,6 +144,13 @@ fun HomeScreen(
                     )
                 )
             }
+            if (!darkTheme) {
+                // A very soft lavender veil gives Haze a defined, clean backdrop
+                // without turning the light surface gray or muddy.
+                Box(
+                    Modifier.fillMaxSize().background(Color(0x14EAE3FA))
+                )
+            }
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
