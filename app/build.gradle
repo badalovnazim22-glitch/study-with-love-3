@@ -27,8 +27,8 @@ android {
         applicationId 'com.studywithlove.app'
         minSdk 23
         targetSdk 35
-        versionCode 431
-        versionName '5.322'
+        versionCode 432
+        versionName '5.323'
         // Launcher icon refresh: minimalist graphite and ivory book
     }
 
@@ -73,8 +73,8 @@ dependencies {
     implementation 'com.google.firebase:firebase-analytics'
     implementation 'androidx.core:core:1.15.0'
     implementation 'com.airbnb.android:lottie:6.7.1'
-    // Lightweight blur effects for translucent glass surfaces (API 21+)
-    implementation 'com.github.Dimezis:BlurView:version-2.0.6'
+    // Compose-native backdrop blur for glass surfaces
+    implementation 'dev.chrisbanes.haze:haze:1.2.2'
     // Custom rounded and morphing surfaces for polished glass-style cards
     implementation 'androidx.graphics:graphics-shapes:1.0.1'
     // Palette extraction for adaptive translucent glass tints and accents
