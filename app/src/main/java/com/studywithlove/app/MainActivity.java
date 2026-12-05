@@ -3146,7 +3146,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                     answer, quizAnswer, quizScore, quizStreak, quizBestStreak,
                     quizRoundCorrect, quizDifficulty, quizTimed
             );
-            if (!result.isCorrect()) { endMathQuiz(false); return; }
+            if (!result.getCorrect()) { endMathQuiz(false); return; }
             quizScore = result.getScore();
             quizStreak = result.getStreak();
             quizBestStreak = result.getBestStreak();
