@@ -370,7 +370,7 @@ public class AiTutorActivity extends Activity {
                     pendingQuestion = "";
                     addHistory("model", finalAnswer);
                     addBubble(finalAnswer, false);
-                } else if (!offlineFallback.isEmpty() && !hasNetworkConnection()) {
+                } else if (!offlineFallback.isEmpty() && !AiTutorNetwork.hasValidatedConnection(this)) {
                     retryQuestion = "";
                     pendingQuestion = "";
                     addHistory("model", offlineFallback);
