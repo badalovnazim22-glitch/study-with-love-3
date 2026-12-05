@@ -390,6 +390,9 @@ fun HomeScreen(
                         StudyGlassCard(
                             modifier = Modifier.fillMaxWidth().clickable(onClick = onAiClick),
                             darkTheme = darkTheme,
+                            surfaceTint = glassSurface,
+                            accentTint = glassAccent,
+                            borderTint = glassBorder,
                             hazeState = hazeState,
                             enableHaze = true,
                             contentPadding = PaddingValues(horizontal = 13.dp, vertical = 9.dp)
@@ -427,6 +430,9 @@ fun HomeScreen(
                                             featureActions.getOrNull(index)?.run()
                                         },
                                         darkTheme = darkTheme,
+                                        surfaceTint = glassSurface,
+                                        accentTint = glassAccent,
+                                        borderTint = glassBorder,
                                         hazeState = hazeState,
                                         enableHaze = true,
                                         shape = RoundedCornerShape(17.dp),
@@ -459,6 +465,9 @@ fun HomeScreen(
                         StudyGlassCard(
                             modifier = Modifier.fillMaxWidth().clickable(onClick = onReminderClick),
                             darkTheme = darkTheme,
+                            surfaceTint = glassSurface,
+                            accentTint = glassAccent,
+                            borderTint = glassBorder,
                             hazeState = hazeState,
                             enableHaze = true,
                             contentPadding = PaddingValues(horizontal = 13.dp, vertical = 11.dp)
