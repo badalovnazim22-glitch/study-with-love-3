@@ -1948,7 +1948,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         GradientDrawable panel = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{highlight, tinted, surface});
         panel.setCornerRadius(dp(radius));
-        int edge = blendColors(surface, dark ? Color.WHITE : tint, dark ? 0.09f : 0.11f);
+        int edge = blendColors(surface, dark ? Color.WHITE : tint, dark ? 0.075f : 0.065f);
         panel.setStroke(Math.max(1, dp(1)), edge);
         return panel;
     }
@@ -2287,13 +2287,21 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         reminder.setOrientation(LinearLayout.HORIZONTAL);
         reminder.setGravity(Gravity.CENTER_VERTICAL);
         reminder.setPadding(dp(12), dp(8), dp(12), dp(8));
-        reminder.setBackground(homePanel(0xFFB9A5E8, 17, isDarkAppearance() ? 0.15f : 0.105f));
+        boolean darkReminder = isDarkAppearance();
+        GradientDrawable reminderGlass = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                darkReminder
+                        ? new int[]{0xFF302A43, 0xFF292438}
+                        : new int[]{0xFFF1ECFA, 0xFFEDE7F7});
+        reminderGlass.setCornerRadius(dp(17));
+        reminderGlass.setStroke(Math.max(1, dp(1)), darkReminder ? 0x445E5278 : 0x1AD2C7E5);
+        reminder.setBackground(reminderGlass);
         LinearLayout reminderWords = new LinearLayout(this);
         reminderWords.setOrientation(LinearLayout.VERTICAL);
-        addText(reminderWords, "НАПОМИНАНИЯ", 10, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true);
+        addText(reminderWords, "НАПОМИНАНИЯ", 10, isDarkAppearance()?0xFFD9C9FF:0xFF8068A8, true);
         addText(reminderWords, reminderSummary(), 12, DARK, false);
         reminder.addView(reminderWords, new LinearLayout.LayoutParams(0, -2, 1f));
-        reminder.addView(text("›", 22, isDarkAppearance()?blendColors(PINK,Color.WHITE,0.30f):PINK, true), lp(24, 28, 2, 0, 0, 0));
+        reminder.addView(text("›", 22, isDarkAppearance()?0xFFD9C9FF:0xFF8068A8, true), lp(24, 28, 2, 0, 0, 0));
         reminder.setOnClickListener(v -> showReminderSettings());
         root.addView(reminder, lp(-1, 56, 0, 2, 0, 1));reminder.setTag("home_reminders");
 
@@ -2480,6 +2488,16 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                 stroke(canvas,0xFFFFFFFF,2.4f); path.reset(); path.moveTo(43,47); path.lineTo(47,51); path.lineTo(54,43); canvas.drawPath(path,paint);
                 circle(canvas,49,9,3,0xFFFFE8A4,0xFFE6A53D);
             }
+                        // Тонкие блики поверх иллюстрации усиливают объём без изменения её размера.
+            paint.reset();
+            paint.setAntiAlias(true);
+            paint.setStyle(android.graphics.Paint.Style.FILL);
+            paint.setShader(new android.graphics.LinearGradient(12, 8, 36, 35,
+                    0x66FFFFFF, 0x00FFFFFF, android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawOval(12, 8, 38, 29, paint);
+            paint.setShader(null);
+            paint.setColor(0x88FFFFFF);
+            canvas.drawCircle(19, 13, 2.0f, paint);
             canvas.restore();
         }
     }
