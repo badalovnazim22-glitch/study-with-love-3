@@ -87,9 +87,9 @@ fun HomeScreen(
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                if (darkTheme) Color(0xFF191725) else Color(0xFFE8F4FF),
-                                if (darkTheme) Color(0xFF211D30) else Color(0xFFF0EBFF),
-                                if (darkTheme) Color(0xFF171521) else Color(0xFFF9F8FD)
+                                if (darkTheme) Color(0xFF191725) else Color.White,
+                                if (darkTheme) Color(0xFF211D30) else Color.White,
+                                if (darkTheme) Color(0xFF171521) else Color.White
                             )
                         )
                     )
@@ -103,7 +103,7 @@ fun HomeScreen(
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x665B4C83) else Color(0x77B8D8FF),
+                                if (darkTheme) Color(0x665B4C83) else Color(0x22B8D8FF),
                                 Color.Transparent
                             )
                         ),
@@ -119,7 +119,7 @@ fun HomeScreen(
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x554E426E) else Color(0x66D2BFFF),
+                                if (darkTheme) Color(0x554E426E) else Color(0x1CD2BFFF),
                                 Color.Transparent
                             )
                         ),
