@@ -148,7 +148,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onThemeChan
 }
 
 @Composable private fun SectionCard(title:String,subtitle:String,dark:Boolean,hazeState:HazeState,content:@Composable ColumnScope.()->Unit) {
-    StudyGlassCard(Modifier.fillMaxWidth(), darkTheme = dark, hazeState = hazeState) { Column(verticalArrangement=Arrangement.spacedBy(11.dp)) {
+    StudyGlassCard(Modifier.fillMaxWidth(), darkTheme = dark, hazeState = hazeState, enableHaze = true) { Column(verticalArrangement=Arrangement.spacedBy(11.dp)) {
         Text(title,fontSize=12.sp,fontWeight=FontWeight.Bold,color=StudyLoveColors.DeepLavender)
         Text(subtitle,fontSize=13.sp,color=StudyLoveColors.MutedInk)
         content()
