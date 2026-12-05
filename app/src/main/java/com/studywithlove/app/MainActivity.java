@@ -6574,7 +6574,18 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
 
     private void actionRegular(String title, String sub, OnAction run) {
         LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.HORIZONTAL); c.setGravity(Gravity.CENTER_VERTICAL); c.setPadding(dp(16), dp(14), dp(14), dp(14));
-        c.setBackground(shape(0xFFFFFFFF, 24, 0xFFF3E9EC));
+        ThemePalette actionPalette = ThemePalette.resolve(this,prefs);
+        GradientDrawable actionGlass = (GradientDrawable) homePanel(actionPalette.accent,24,
+                actionPalette.dark ? 0.10f : 0.045f);
+        if (Build.VERSION.SDK_INT >= 21) {
+            c.setBackground(new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x1E000000 | (actionPalette.accent & 0x00FFFFFF)),
+                    actionGlass, shape(actionPalette.surface,24,0)));
+            c.setElevation(dp(2));
+            c.setClipToOutline(true);
+        } else {
+            c.setBackground(actionGlass);
+        }
         LinearLayout words = new LinearLayout(this); words.setOrientation(LinearLayout.VERTICAL);
         TextView heading = text(title, 17, DARK, false);
         if (title.startsWith("РАЗДЕЛ ")) {
@@ -6585,7 +6596,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         words.addView(heading, lp(-1, -2, 0, 0, 0, 4));
         TextView detail = text(sub, 13, MUTED, false); words.addView(detail, lp(-1, -2, 0, 0, 0, 0));
         c.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView arrow = text("›", 28, PINK, false); arrow.setGravity(Gravity.CENTER); c.addView(arrow, lp(24, 34, 8, 0, 0, 0));
+        TextView arrow = text("›", 28, actionPalette.accent, false); arrow.setGravity(Gravity.CENTER); c.addView(arrow, lp(24, 34, 8, 0, 0, 0));
         c.setOnClickListener(v -> animateLessonTap(c,run::go));
         root.addView(c, lp(-1, -2, 0, 0, 0, 9));
     }
