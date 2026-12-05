@@ -6538,7 +6538,9 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
 
     private LinearLayout action(String title, String sub, OnAction run) {
         LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.HORIZONTAL); c.setGravity(Gravity.CENTER_VERTICAL); c.setPadding(dp(16), dp(14), dp(14), dp(14));
-        c.setBackground(shape(themeSurfaceColor(0xFFFFFFFF), 24, 0)); c.setElevation(0f);
+        c.setBackground(homePanel(ThemePalette.resolve(this,prefs).accent, 24,
+                isDarkAppearance() ? 0.085f : 0.045f));
+        c.setElevation(dp(1));
         LinearLayout words = new LinearLayout(this); words.setOrientation(LinearLayout.VERTICAL); words.setGravity(Gravity.CENTER_VERTICAL);
         TextView heading = text(title, 17, DARK, true); heading.setMaxLines(2); words.addView(heading, lp(-1, -2, 0, 0, 0, 4));
         TextView detail = text(sub, 13, MUTED, false); detail.setMaxLines(2); words.addView(detail, lp(-1, -2, 0, 0, 0, 0));
