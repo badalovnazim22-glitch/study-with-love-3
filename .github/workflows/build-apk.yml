@@ -89,6 +89,9 @@ jobs:
       - name: Run Android Lint
         run: gradle --no-daemon lint
 
+      - name: Run unit tests for new architecture classes
+        run: gradle --no-daemon testDebugUnitTest
+
       - name: Build release APK
         run: gradle --no-daemon assembleRelease
 
