@@ -40,8 +40,8 @@ fun StudyGlassCard(
     val topReflection = if (darkTheme) Color(0x30FFFFFF) else Color.White.copy(alpha = 0.48f)
     val midReflection = if (darkTheme) Color(0x18D8CCFF) else Color(0xFFFFFFFF).copy(alpha = 0.22f)
     val lowerTint = if (darkTheme) Color(0x303D345A) else Color(0xFFECEAF4)
-    val strokeTop = if (darkTheme) Color(0x44FFFFFF) else Color(0xFFE1DCEB)
-    val strokeBottom = if (darkTheme) Color(0x20FFFFFF) else Color(0xFFDAD5E5)
+    val strokeTop = if (darkTheme) Color(0x33FFFFFF) else Color(0xFFEAE6F1)
+    val strokeBottom = if (darkTheme) Color(0x18FFFFFF) else Color(0xFFE3DEEC)
 
     val hazeModifier = if (enableHaze) {
         Modifier.hazeEffect(
@@ -71,8 +71,8 @@ fun StudyGlassCard(
             .shadow(
                 elevation = 16.dp,
                 shape = shape,
-                ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.20f),
-                spotColor = StudyLoveColors.DeepLavender.copy(alpha = 0.16f)
+                ambientColor = StudyLoveColors.Lavender.copy(alpha = 0.16f),
+                spotColor = StudyLoveColors.DeepLavender.copy(alpha = 0.13f)
             )
             .clip(shape)
             .then(hazeModifier)
