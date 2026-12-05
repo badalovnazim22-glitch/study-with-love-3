@@ -22,9 +22,9 @@ object AiTutorColorUtils {
 
     @JvmStatic
     fun adjust(color: Int, factor: Float): Int = Color.rgb(
-        (Color.red(color) * factor).roundToChannel(),
-        (Color.green(color) * factor).roundToChannel(),
-        (Color.blue(color) * factor).roundToChannel()
+        (Color.red(color).toDouble() * factor.toDouble()).roundToChannel(),
+        (Color.green(color).toDouble() * factor.toDouble()).roundToChannel(),
+        (Color.blue(color).toDouble() * factor.toDouble()).roundToChannel()
     )
 
     @JvmStatic
