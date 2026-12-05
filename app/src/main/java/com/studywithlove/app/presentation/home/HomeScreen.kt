@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -153,7 +154,7 @@ fun HomeScreen(
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 210.dp, end = (-110).dp)
+                    .offset(x = 110.dp, y = 210.dp)
                     .size(350.dp)
                     .background(
                         Brush.radialGradient(
@@ -169,7 +170,7 @@ fun HomeScreen(
             Box(
                 Modifier
                     .align(Alignment.CenterStart)
-                    .padding(start = (-145).dp, top = 250.dp)
+                    .offset(x = (-145).dp, y = 250.dp)
                     .size(370.dp)
                     .background(
                         Brush.radialGradient(
@@ -185,7 +186,7 @@ fun HomeScreen(
             Box(
                 Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = (-125).dp, bottom = 75.dp)
+                    .offset(x = 125.dp, y = (-75).dp)
                     .size(340.dp)
                     .background(
                         Brush.radialGradient(
