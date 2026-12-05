@@ -28,6 +28,6 @@ object AiTutorTextFormatter {
         safe = safe.replace(Regex("\\^\\{([^{}]+)\\}"), "^($1)")
         safe = safe.replace(Regex("\\$\\$([\\s\\S]+?)\\$\\$"), "<br><tt>$1</tt><br>")
         safe = safe.replace(Regex("\\$([^$\\n]+)\\$"), "<tt>$1</tt>")
-        return safe.replace("\\n", "<br>")
+        return safe.replace("\n", "<br>")
     }
 }
