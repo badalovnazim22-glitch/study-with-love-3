@@ -2741,6 +2741,81 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         Button back=button("← К английскому",false);back.setOnClickListener(v->showEnglishQuiz());root.addView(back,lp(-1,44,0,10,0,0));
     }
 
+
+    /** Layered frosted-glass surface, drawn with lightweight Canvas primitives (API 23+). */
+    private static final class EnglishGlassDrawable extends android.graphics.drawable.Drawable {
+        private final android.graphics.Paint paint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final int topColor,bottomColor,edgeColor;
+        private final float radius;
+        EnglishGlassDrawable(int top,int bottom,float radius,int edge){this.topColor=top;this.bottomColor=bottom;this.radius=radius;this.edgeColor=edge;paint.setDither(true);}
+        @Override public void draw(android.graphics.Canvas canvas){
+            android.graphics.Rect b=getBounds();if(b.isEmpty())return;
+            android.graphics.RectF r=new android.graphics.RectF(b.left+1,b.top+1,b.right-1,b.bottom-1);
+            paint.setStyle(android.graphics.Paint.Style.FILL);paint.setShader(new android.graphics.LinearGradient(r.left,r.top,r.right,r.bottom,topColor,bottomColor,android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(r,radius,radius,paint);paint.setShader(null);
+            android.graphics.Path top=new android.graphics.Path();float cut=r.top+r.height()*0.48f;
+            top.moveTo(r.left+radius,r.top);top.lineTo(r.right-radius,r.top);top.quadTo(r.right,r.top,r.right,r.top+radius);
+            top.lineTo(r.right,cut);top.quadTo(r.centerX(),cut+radius*0.16f,r.left,cut);top.lineTo(r.left,r.top+radius);top.quadTo(r.left,r.top,r.left+radius,r.top);top.close();
+            paint.setShader(new android.graphics.LinearGradient(0,r.top,0,cut,0xBFFFFFFF,0x12FFFFFF,android.graphics.Shader.TileMode.CLAMP));canvas.drawPath(top,paint);paint.setShader(null);
+            paint.setStyle(android.graphics.Paint.Style.STROKE);paint.setStrokeWidth(1.25f);paint.setColor(edgeColor);canvas.drawRoundRect(r,radius,radius,paint);
+            android.graphics.RectF inner=new android.graphics.RectF(r.left+2,r.top+2,r.right-2,r.bottom-2);
+            paint.setStrokeWidth(0.7f);paint.setColor(0xAFFFFFFF);canvas.drawRoundRect(inner,Math.max(2,radius-2),Math.max(2,radius-2),paint);
+            paint.setStyle(android.graphics.Paint.Style.FILL);
+            paint.setShader(new android.graphics.RadialGradient(r.left+r.width()*0.22f,r.top+r.height()*0.08f,Math.max(r.width(),r.height())*0.72f,new int[]{0x55FFFFFF,0x12FFFFFF,0x00FFFFFF},null,android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(r,radius,radius,paint);paint.setShader(null);
+            paint.setColor(0x70FFFFFF);paint.setStrokeWidth(1.1f);paint.setStyle(android.graphics.Paint.Style.STROKE);
+            canvas.drawLine(r.left+radius,r.top+1,r.right-radius,r.top+1,paint);
+            paint.setStyle(android.graphics.Paint.Style.FILL);paint.setColor(Color.WHITE);
+        }
+        @Override public void setAlpha(int alpha){paint.setAlpha(alpha);invalidateSelf();}
+        @Override public void setColorFilter(android.graphics.ColorFilter filter){paint.setColorFilter(filter);invalidateSelf();}
+        @Override public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}
+    }
+
+    /** Small glossy illustrated icons; no emoji glyphs or heavyweight 3D runtime. */
+    private static final class EnglishPremiumIconView extends View {
+        private final int type;
+        private final android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path path=new android.graphics.Path();
+        EnglishPremiumIconView(Context c,int type){super(c);this.type=type;setContentDescription(new String[]{"Кубок","Росток","Молния","Пламя","Портфель","Повторить ошибки"}[Math.max(0,Math.min(5,type))]);}
+        private void fill(android.graphics.Canvas c,int a,int b){p.setStyle(android.graphics.Paint.Style.FILL);p.setShader(new android.graphics.LinearGradient(12,8,48,54,a,b,android.graphics.Shader.TileMode.CLAMP));p.setShadowLayer(3,0,2,0x440E1648);c.drawPath(path,p);p.setShader(null);p.clearShadowLayer();}
+        @Override protected void onDraw(android.graphics.Canvas c){
+            super.onDraw(c);float scale=Math.min(getWidth(),getHeight())/64f;if(scale<=0)return;c.save();c.translate((getWidth()-64*scale)/2f,(getHeight()-64*scale)/2f);c.scale(scale,scale);
+            p.setStyle(android.graphics.Paint.Style.FILL);p.setShader(new android.graphics.RadialGradient(25,17,48,new int[]{0xFFFFFFFF,0x88FFFFFF,0x08FFFFFF},null,android.graphics.Shader.TileMode.CLAMP));c.drawCircle(32,32,29,p);p.setShader(null);
+            if(type==0)drawCup(c);else if(type==1)drawSprout(c);else if(type==2)drawBolt(c);else if(type==3)drawFlame(c);else if(type==4)drawBag(c);else drawRepeat(c);
+            p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(1.2f);p.setColor(0xBFFFFFFF);c.drawArc(8,7,56,55,205,105,false,p);p.setStyle(android.graphics.Paint.Style.FILL);c.restore();
+        }
+        private void drawCup(android.graphics.Canvas c){
+            p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(4);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setColor(0xFFE5A52F);c.drawArc(7,16,27,39,285,150,false,p);c.drawArc(37,16,57,39,105,150,false,p);
+            path.reset();path.moveTo(17,10);path.lineTo(47,10);path.lineTo(44,28);path.cubicTo(42,38,37,42,32,42);path.cubicTo(25,42,20,37,19,28);path.close();fill(c,0xFFFFF2A5,0xFFC47A17);
+            p.setColor(0xFFFFF8D8);c.drawRoundRect(22,13,26,29,2,2,p);p.setColor(0xFFFFE58C);c.drawCircle(32,24,3,p);
+            p.setStyle(android.graphics.Paint.Style.FILL);p.setShader(new android.graphics.LinearGradient(0,42,0,55,0xFFFFE38A,0xFFB96D16,android.graphics.Shader.TileMode.CLAMP));c.drawRoundRect(28,40,36,49,2,2,p);c.drawRoundRect(20,49,44,55,3,3,p);p.setShader(null);
+        }
+        private void drawSprout(android.graphics.Canvas c){
+            p.setColor(0xFF8B633A);c.drawRoundRect(29,29,35,54,3,3,p);
+            path.reset();path.moveTo(31,35);path.cubicTo(9,34,9,13,28,15);path.cubicTo(38,19,36,29,31,35);path.close();fill(c,0xFFB7F3B9,0xFF278A68);
+            path.reset();path.moveTo(33,34);path.cubicTo(32,13,49,8,54,20);path.cubicTo(55,31,43,36,33,34);path.close();fill(c,0xFFD5FFC9,0xFF3B9D72);
+            p.setColor(0xAAFFFFFF);p.setStrokeWidth(1.7f);p.setStyle(android.graphics.Paint.Style.STROKE);c.drawLine(15,18,27,29,p);c.drawLine(47,16,36,29,p);p.setStyle(android.graphics.Paint.Style.FILL);
+        }
+        private void drawBolt(android.graphics.Canvas c){
+            path.reset();path.moveTo(37,7);path.lineTo(16,35);path.lineTo(29,35);path.lineTo(24,57);path.lineTo(49,26);path.lineTo(35,26);path.close();fill(c,0xFFFFFFB7,0xFF8552E8);
+            p.setColor(0xDFFFFFFF);p.setStrokeWidth(2);p.setStyle(android.graphics.Paint.Style.STROKE);c.drawLine(34,13,23,31,p);p.setStyle(android.graphics.Paint.Style.FILL);
+        }
+        private void drawFlame(android.graphics.Canvas c){
+            path.reset();path.moveTo(32,56);path.cubicTo(9,50,17,29,29,15);path.cubicTo(28,26,37,25,36,7);path.cubicTo(55,27,53,48,32,56);path.close();fill(c,0xFFFFE77A,0xFFE64C78);
+            path.reset();path.moveTo(33,50);path.cubicTo(21,44,29,32,35,27);path.cubicTo(35,36,44,38,40,47);path.cubicTo(38,51,35,52,33,50);path.close();fill(c,0xFFFFF5C2,0xFFFF9A47);
+        }
+        private void drawBag(android.graphics.Canvas c){
+            p.setShader(new android.graphics.LinearGradient(12,18,52,55,0xFFB7D8FF,0xFF6B75D8,android.graphics.Shader.TileMode.CLAMP));p.setShadowLayer(3,0,2,0x443D3C91);c.drawRoundRect(11,22,53,52,8,8,p);p.setShader(null);p.clearShadowLayer();
+            p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(4);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setColor(0xFF6460BA);c.drawArc(21,9,43,34,185,170,false,p);p.setColor(0xFFFFFFFF);p.setStrokeWidth(1.5f);c.drawRoundRect(15,26,49,48,5,5,p);p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(0xFFFFE9A6);c.drawRoundRect(27,30,37,36,2,2,p);
+        }
+        private void drawRepeat(android.graphics.Canvas c){
+            p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(5);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setColor(0xFF8057D8);c.drawArc(12,12,52,52,205,250,false,p);
+            path.reset();path.moveTo(12,13);path.lineTo(26,12);path.lineTo(19,25);path.close();p.setStyle(android.graphics.Paint.Style.FILL);p.setShader(new android.graphics.LinearGradient(12,12,25,25,0xFFD9C7FF,0xFF7550C9,android.graphics.Shader.TileMode.CLAMP));c.drawPath(path,p);p.setShader(null);
+            p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(4);p.setColor(0xFFB79BEE);c.drawArc(20,20,48,48,20,190,false,p);p.setStyle(android.graphics.Paint.Style.FILL);
+        }
+    }
+
     private void showEnglishQuiz(){
         stopQuizTimer();quizActive=false;currentScreen="english_quiz";base("Английский 🇬🇧","");
         // Screen-scoped Premium Glassmorphism: all changes stay inside English selection screen.
@@ -2756,10 +2831,8 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         int next=((best/50)+1)*50,progress=best%50;
         LinearLayout record=new LinearLayout(this);record.setOrientation(LinearLayout.VERTICAL);
         record.setPadding(dp(16),dp(14),dp(16),dp(13));
-        GradientDrawable recordBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFFD8EEFF,0xFFBFCBFF,0xFFE7C9FF});
-        recordBg.setCornerRadius(dp(25));recordBg.setStroke(dp(1),0xDFFFFFFF);
-        record.setBackground(recordBg);record.setElevation(dp(5));
+        record.setBackground(new EnglishGlassDrawable(0xFFD5F0FF,0xFFD8C8FF,dp(25),0xFFFFFFFF));
+        record.setElevation(dp(8));record.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         LinearLayout recordHead=new LinearLayout(this);recordHead.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout recordLabels=new LinearLayout(this);recordLabels.setOrientation(LinearLayout.VERTICAL);
         TextView recordEyebrow=text("ЛИЧНЫЙ РЕКОРД",10,0xFF55518C,true);
@@ -2767,14 +2840,12 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         recordLabels.addView(recordEyebrow);recordLabels.addView(recordTitle,lp(-1,-2,0,5,0,0));
         recordHead.addView(recordLabels,new LinearLayout.LayoutParams(0,-2,1f));
         LinearLayout scoreBadge=new LinearLayout(this);scoreBadge.setGravity(Gravity.CENTER);
-        GradientDrawable scoreBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xF7FFFFFF,0xDCE7FFFF});scoreBg.setCornerRadius(dp(28));
-        scoreBg.setStroke(dp(1),0xBFFFFFFF);scoreBadge.setBackground(scoreBg);scoreBadge.setElevation(dp(3));
+        scoreBadge.setBackground(new EnglishGlassDrawable(0xFFFDFEFF,0xCDE4F1FF,dp(28),0xFFFFFFFF));scoreBadge.setElevation(dp(5));scoreBadge.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         TextView scoreValue=text(String.valueOf(best),28,0xFF29215F,true);scoreValue.setGravity(Gravity.CENTER);
         scoreBadge.addView(scoreValue,lp(82,54,0,0,0,0));
-        TextView trophy=text("🏆",38,ink,true);trophy.setGravity(Gravity.CENTER);
+        EnglishPremiumIconView trophy=new EnglishPremiumIconView(this,0);
         recordHead.addView(scoreBadge,lp(-2,54,0,0,7,0));
-        recordHead.addView(trophy,lp(48,54,0,0,0,0));record.addView(recordHead);
+        recordHead.addView(trophy,lp(58,58,0,0,0,0));record.addView(recordHead);
         TextView scoreMeta=text("Очков  ·  "+total+" правильных ответов",11,ink,true);
         record.addView(scoreMeta,lp(-1,-2,0,7,0,0));
         ProgressBar recordBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
@@ -2790,13 +2861,16 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
 
         TextView wordStats=text("Выучено слов: "+masteredCount+"    ·    К повторению: "+reviewCount,12,0xFF514D83,true);
         root.addView(wordStats,lp(-1,-2,0,0,0,8));
-        TextView reviewButton=text("⟲   Повторить ошибки · "+reviewCount,14,purple,true);
-        reviewButton.setGravity(Gravity.CENTER);
-        GradientDrawable reviewBg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xDFFFFFFF,0xBFEDE7FF});
-        reviewBg.setCornerRadius(dp(28));reviewBg.setStroke(dp(1),0xAA9C83E8);
-        reviewButton.setBackground(reviewBg);reviewButton.setElevation(dp(3));
+        LinearLayout reviewButton=new LinearLayout(this);reviewButton.setGravity(Gravity.CENTER);
+        reviewButton.setOrientation(LinearLayout.HORIZONTAL);
+        reviewButton.setPadding(dp(12),0,dp(12),0);
+        reviewButton.setBackground(new EnglishGlassDrawable(0xFFFDFBFF,0xD8E6DCFF,dp(25),0xFFB69AEF));
+        reviewButton.setElevation(dp(5));reviewButton.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+        EnglishPremiumIconView repeatIcon=new EnglishPremiumIconView(this,5);
+        reviewButton.addView(repeatIcon,lp(34,34,0,0,7,0));
+        reviewButton.addView(text("Повторить ошибки · "+reviewCount,14,purple,true));
         reviewButton.setOnClickListener(v->showEnglishReview());applyPressFeedback(reviewButton);
-        root.addView(reviewButton,lp(-1,48,0,0,0,14));
+        root.addView(reviewButton,lp(-1,50,0,0,0,14));
 
         addText(root,"РЕЖИМ ИГРЫ",12,muted,true);
         LinearLayout modeRow=new LinearLayout(this);modeRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -2804,11 +2878,11 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         TextView free=text("∞   Без времени",13,quizTimed?ink:Color.WHITE,true);
         timed.setGravity(Gravity.CENTER);free.setGravity(Gravity.CENTER);
         Runnable syncMode=()->{
-            GradientDrawable selected=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xFF7541E8,0xFF5425C9});
-            selected.setCornerRadius(dp(25));selected.setStroke(dp(1),0x55FFFFFF);
-            GradientDrawable idle=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xDFFFFFFF,0xAFFFFFFF});
-            idle.setCornerRadius(dp(25));idle.setStroke(dp(1),0xBFFFFFFF);
+            Drawable selected=new EnglishGlassDrawable(0xFF986EF2,0xFF5528C8,dp(25),0xFFFFFFFF);
+            Drawable idle=new EnglishGlassDrawable(0xFFFDFEFF,0xDCEAF5FF,dp(25),0xFFFFFFFF);
             timed.setBackground(quizTimed?selected:idle);free.setBackground(quizTimed?idle:selected);
+            timed.setElevation(quizTimed?dp(4):dp(1));free.setElevation(quizTimed?dp(1):dp(4));
+            timed.setLayerType(View.LAYER_TYPE_SOFTWARE,null);free.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
             timed.setTextColor(quizTimed?Color.WHITE:ink);free.setTextColor(quizTimed?ink:Color.WHITE);
         };
         modeRow.addView(timed,new LinearLayout.LayoutParams(0,dp(46),1f));
@@ -2821,7 +2895,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         addText(root,"ВЫБЕРИ УРОВЕНЬ",12,muted,true);
         String[] names={"Начальный","Средний","Продвинутый"};
         String[] hints={"Повседневные слова и простые переводы","Базовые слова и полезные выражения","Сложная лексика и точные значения"};
-        String[] icons={"🌱","⚡","🔥"};
+        String[] icons={"","", ""};
         int[] iconBgs={0xFFDFF1FF,0xFFEAE1FF,0xFFF7E2F1};
         int[] iconInk={0xFF4D9A78,0xFF8060D8,0xFFE16A78};
         TextView[] levelMeta=new TextView[3];
@@ -2829,13 +2903,11 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             final int difficulty=i;
             LinearLayout item=new LinearLayout(this);item.setOrientation(LinearLayout.HORIZONTAL);
             item.setGravity(Gravity.CENTER_VERTICAL);item.setPadding(dp(11),dp(9),dp(12),dp(9));
-            GradientDrawable itemBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                    new int[]{0xEFFFFFFF,0xCFECEBFF});itemBg.setCornerRadius(dp(23));
-            itemBg.setStroke(dp(1),0xBFFFFFFF);item.setBackground(itemBg);item.setElevation(dp(3));
-            TextView emblem=text(icons[i],31,iconInk[i],true);emblem.setGravity(Gravity.CENTER);
-            GradientDrawable emblemBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                    new int[]{0xFFFFFFFF,iconBgs[i]});emblemBg.setCornerRadius(dp(19));
-            emblemBg.setStroke(dp(1),0xBFFFFFFF);emblem.setBackground(emblemBg);emblem.setElevation(dp(2));
+            item.setBackground(new EnglishGlassDrawable(0xFFFDFEFF,0xDDE7E7FF,dp(23),0xFFFFFFFF));
+            item.setElevation(dp(5));item.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+            EnglishPremiumIconView emblem=new EnglishPremiumIconView(this,i+1);
+            emblem.setBackground(new EnglishGlassDrawable(0xFFFFFFFF,iconBgs[i],dp(19),0xFFFFFFFF));
+            emblem.setElevation(dp(4));emblem.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
             item.addView(emblem,lp(58,58,0,0,12,0));
             LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);
             words.addView(text(names[i],15,ink,true));
@@ -2854,11 +2926,13 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         timed.setOnClickListener(v->{quizTimed=true;syncMode.run();modeHint.setText("⚡ Режим выбран: с таймером — тренируй скорость");refreshLevelMeta.run();});
         free.setOnClickListener(v->{quizTimed=false;syncMode.run();modeHint.setText("🌿 Режим выбран: без времени — учись спокойно");refreshLevelMeta.run();});
 
-        TextView back=text("▣   К предметам",14,purple,true);back.setGravity(Gravity.CENTER);
-        GradientDrawable backBg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xDFFFFFFF,0xBFEDE7FF});
-        backBg.setCornerRadius(dp(26));backBg.setStroke(dp(1),0xBFFFFFFF);back.setBackground(backBg);back.setElevation(dp(3));
+        LinearLayout back=new LinearLayout(this);back.setGravity(Gravity.CENTER);back.setOrientation(LinearLayout.HORIZONTAL);
+        back.setBackground(new EnglishGlassDrawable(0xFFFDFEFF,0xDDE9F0FF,dp(26),0xFFFFFFFF));
+        back.setElevation(dp(5));back.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+        EnglishPremiumIconView bag=new EnglishPremiumIconView(this,4);back.addView(bag,lp(34,34,0,0,8,0));
+        back.addView(text("К предметам",14,purple,true));
         back.setOnClickListener(v->showQuizHub());applyPressFeedback(back);
-        root.addView(back,lp(-1,48,0,4,0,4));
+        root.addView(back,lp(-1,50,0,4,0,4));
     }
 
     private void startEnglishQuiz(){stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;englishBestStreak=0;englishRoundCorrect=0;quizStreakLabel=null;quizLevel=1;englishQuestionIndex=0;englishQuestionCount=0;shuffleEnglishQuestionOrder();showEnglishQuizQuestion();}
