@@ -16,6 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -109,43 +112,57 @@ fun StudyGradientAction(
 @Composable
 fun StudyLoveDesignPreview() {
     StudyWithLoveTheme {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFFE8F4FF), Color(0xFFF2EDFF), Color(0xFFF9F7FF))
+        val hazeState = remember { HazeState() }
+        Box(Modifier.fillMaxWidth()) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .hazeSource(hazeState)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color(0xFFE8F4FF), Color(0xFFF2EDFF), Color(0xFFF9F7FF))
+                        )
                     )
+            )
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    text = "Study with Love",
+                    color = StudyLoveColors.Ink,
+                    fontSize = 27.sp,
+                    fontWeight = FontWeight.Bold
                 )
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = "Study with Love",
-                color = StudyLoveColors.Ink,
-                fontSize = 27.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "Учись в своём ритме",
-                color = StudyLoveColors.MutedInk,
-                fontSize = 14.sp
-            )
-            StudyGlassCard(modifier = Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Твой прогресс", color = StudyLoveColors.MutedInk, fontSize = 13.sp)
-                        Spacer(Modifier.height(6.dp))
-                        Text("7 дней подряд", color = StudyLoveColors.Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    text = "Учись в своём ритме",
+                    color = StudyLoveColors.MutedInk,
+                    fontSize = 14.sp
+                )
+                StudyGlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    hazeState = hazeState
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Твой прогресс", color = StudyLoveColors.MutedInk, fontSize = 13.sp)
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                "7 дней подряд",
+                                color = StudyLoveColors.Ink,
+                                fontSize = 21.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Text("✦", color = StudyLoveColors.DeepLavender, fontSize = 34.sp)
                     }
-                    Text("✦", color = StudyLoveColors.DeepLavender, fontSize = 34.sp)
                 }
+                StudyGradientAction(
+                    title = "Продолжить обучение",
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {}
+                )
             }
-            StudyGradientAction(
-                title = "Продолжить обучение",
-                modifier = Modifier.fillMaxWidth(),
-                onClick = {}
-            )
         }
     }
 }
