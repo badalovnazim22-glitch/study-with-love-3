@@ -87,9 +87,9 @@ fun HomeScreen(
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                if (darkTheme) Color(0xFF191725) else Color(0xFFFFF7F3),
-                                if (darkTheme) Color(0xFF211D30) else Color(0xFFFFEFF4),
-                                if (darkTheme) Color(0xFF171521) else Color(0xFFF0EBFF)
+                                if (darkTheme) Color(0xFF191725) else Color(0xFFFFEAF2),
+                                if (darkTheme) Color(0xFF211D30) else Color(0xFFFCE0EC),
+                                if (darkTheme) Color(0xFF171521) else Color(0xFFECE2FF)
                             )
                         )
                     )
@@ -103,7 +103,7 @@ fun HomeScreen(
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x665B4C83) else Color(0x66F2AFCB),
+                                if (darkTheme) Color(0x885B4C83) else Color(0x99F06FA9),
                                 Color.Transparent
                             )
                         ),
@@ -119,7 +119,23 @@ fun HomeScreen(
                     .background(
                         Brush.radialGradient(
                             listOf(
-                                if (darkTheme) Color(0x554E426E) else Color(0x66FFBE9B),
+                                if (darkTheme) Color(0x774E426E) else Color(0x99FF9D79),
+                                Color.Transparent
+                            )
+                        ),
+                        CircleShape
+                    )
+            )
+            Box(
+                Modifier
+                    .align(Alignment.Center)
+                    .width(250.dp)
+                    .height(250.dp)
+                    .background(
+                        Brush.radialGradient(
+                            listOf(
+                                if (darkTheme) Color(0x665B4C83) else Color(0x88A98BFF),
+                                if (darkTheme) Color(0x225B4C83) else Color(0x44D9B8FF),
                                 Color.Transparent
                             )
                         ),
