@@ -43,6 +43,13 @@ android {
                 signingConfig signingConfigs.getByName("stableDebug")
             }
         }
+        release {
+            // Use the same permanent certificate as debug so in-app updates remain installable.
+            if (stableSigningConfigured) {
+                signingConfig signingConfigs.getByName("stableDebug")
+            }
+            minifyEnabled false
+        }
     }
 }
 
