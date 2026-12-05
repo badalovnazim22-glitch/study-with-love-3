@@ -1,6 +1,7 @@
 package com.studywithlove.app
 
 import android.graphics.Color
+import kotlin.math.roundToInt
 
 /**
  * Color calculations used by the AI tutor UI.
@@ -43,5 +44,5 @@ object AiTutorColorUtils {
         if (channel <= 0.04045) channel / 12.92
         else Math.pow((channel + 0.055) / 1.055, 2.4)
 
-    private fun Double.roundToChannel(): Int = coerceIn(0.0, 255.0).toInt()
+    private fun Double.roundToChannel(): Int = coerceIn(0.0, 255.0).roundToInt()
 }
