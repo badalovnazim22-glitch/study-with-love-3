@@ -1,6 +1,7 @@
 package com.studywithlove.app.presentation.settings.viewmodel
 
 import android.app.Application
+import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.studywithlove.app.StudyPreferences
 import org.junit.Assert.assertEquals
@@ -17,7 +18,7 @@ class SettingsViewModelTest {
     @Before
     fun setUp() {
         application = ApplicationProvider.getApplicationContext()
-        application.getSharedPreferences(StudyPreferences.FILE_NAME, Application.MODE_PRIVATE)
+        application.getSharedPreferences(StudyPreferences.FILE_NAME, Context.MODE_PRIVATE)
             .edit()
             .clear()
             .commit()
@@ -25,7 +26,7 @@ class SettingsViewModelTest {
 
     @Test
     fun loadsExistingThemeAndLanguage() {
-        application.getSharedPreferences(StudyPreferences.FILE_NAME, Application.MODE_PRIVATE)
+        application.getSharedPreferences(StudyPreferences.FILE_NAME, Context.MODE_PRIVATE)
             .edit()
             .putString(StudyPreferences.KEY_THEME, "sky")
             .putString(StudyPreferences.KEY_LANGUAGE, "az")
@@ -46,7 +47,7 @@ class SettingsViewModelTest {
         assertEquals("mint", viewModel.uiState.value.selectedTheme)
         assertEquals(
             "mint",
-            application.getSharedPreferences(StudyPreferences.FILE_NAME, Application.MODE_PRIVATE)
+            application.getSharedPreferences(StudyPreferences.FILE_NAME, Context.MODE_PRIVATE)
                 .getString(StudyPreferences.KEY_THEME, null)
         )
     }
@@ -60,7 +61,7 @@ class SettingsViewModelTest {
         assertEquals("en", viewModel.uiState.value.selectedLanguage)
         assertEquals(
             "en",
-            application.getSharedPreferences(StudyPreferences.FILE_NAME, Application.MODE_PRIVATE)
+            application.getSharedPreferences(StudyPreferences.FILE_NAME, Context.MODE_PRIVATE)
                 .getString(StudyPreferences.KEY_LANGUAGE, null)
         )
     }
