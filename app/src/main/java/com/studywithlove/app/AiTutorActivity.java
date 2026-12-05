@@ -289,7 +289,7 @@ public class AiTutorActivity extends Activity {
             input.setError(tr("Максимум 6000 символов","Maximum 6000 characters","Maksimum 6000 simvol"));
             return;
         }
-        if (!hasNetworkConnection() && !offlineFallback.isEmpty()) {
+        if (!AiTutorNetwork.hasValidatedConnection(this) && !offlineFallback.isEmpty()) {
             input.setText("");
             addHistory("user",question);
             addBubble(question,true);
@@ -550,19 +550,6 @@ public class AiTutorActivity extends Activity {
 
     private String endpoint() {
         return getSharedPreferences(AI_PREFS, MODE_PRIVATE).getString(ENDPOINT_KEY, "https://study-with-love-ai.xnemorenight.workers.dev/chat").trim();
-    }
-
-    private boolean hasNetworkConnection(){
-        try{
-            android.net.ConnectivityManager cm=(android.net.ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
-            if(cm==null)return false;
-            if(android.os.Build.VERSION.SDK_INT>=23){
-                android.net.Network n=cm.getActiveNetwork();
-                android.net.NetworkCapabilities c=n==null?null:cm.getNetworkCapabilities(n);
-                return c!=null&&c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
-            }
-            android.net.NetworkInfo info=cm.getActiveNetworkInfo();return info!=null&&info.isConnected();
-        }catch(Exception ignored){return false;}
     }
 
     private String readAll(InputStream stream) throws Exception {
