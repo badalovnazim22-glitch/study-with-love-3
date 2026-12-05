@@ -1929,11 +1929,16 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
 
     private android.graphics.drawable.Drawable homePanel(int tint, int radius, float tintStrength) {
         int surface = themeSurfaceColor(0xFFFFFFFF);
-        int upper = blendColors(surface, tint, tintStrength);
+        boolean dark = isDarkAppearance();
+        int tinted = blendColors(surface, tint, tintStrength);
+        // A soft upper reflection gives legacy Android cards the same glass-like finish
+        // as the Compose surfaces, while keeping the selected theme accent visible.
+        int highlight = blendColors(tinted, Color.WHITE, dark ? 0.07f : 0.20f);
         GradientDrawable panel = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{upper, surface});
+                new int[]{highlight, tinted, surface});
         panel.setCornerRadius(dp(radius));
-        panel.setStroke(0, android.graphics.Color.TRANSPARENT);
+        int edge = blendColors(surface, dark ? Color.WHITE : tint, dark ? 0.12f : 0.18f);
+        panel.setStroke(dp(1), edge);
         return panel;
     }
 
