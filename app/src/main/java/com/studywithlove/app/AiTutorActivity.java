@@ -229,13 +229,13 @@ public class AiTutorActivity extends Activity {
         sendButton.setContentDescription(tr("Отправить сообщение", "Send message", "Mesajı göndər"));
         sendButton.setTextSize(18);
         sendButton.setTypeface(android.graphics.Typeface.create(fontFamily, android.graphics.Typeface.BOLD));
-        sendButton.setTextColor(onAccentTextColor());
+        sendButton.setTextColor(AiTutorColorUtils.onAccentTextColor(PINK));
         sendButton.setAllCaps(false);
         sendButton.setPadding(0, 0, 0, 0);
         GradientDrawable sendGradient=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{adjustColor(PINK,1.10f),adjustColor(PINK,0.78f)});
+                new int[]{AiTutorColorUtils.adjust(PINK,1.10f),AiTutorColorUtils.adjust(PINK,0.78f)});
         sendGradient.setCornerRadius(dp(14));
-        sendGradient.setStroke(dp(1),adjustColor(PINK,0.78f));
+        sendGradient.setStroke(dp(1),AiTutorColorUtils.adjust(PINK,0.78f));
         sendButton.setBackground(sendGradient);
         sendButton.setElevation(dp(2));
         composer.addView(sendButton, new LinearLayout.LayoutParams(dp(44), dp(44)));
@@ -533,25 +533,14 @@ public class AiTutorActivity extends Activity {
             android.view.WindowInsetsController c=getWindow().getInsetsController();
             if(c!=null) { int f=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
                 if(android.os.Build.VERSION.SDK_INT>=26)f|=android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                int appearance=colorLuminance(BG)>0.5f?f:0;c.setSystemBarsAppearance(appearance,f); }
+                int appearance=AiTutorColorUtils.luminance(BG)>0.5f?f:0;c.setSystemBarsAppearance(appearance,f); }
         } else if (android.os.Build.VERSION.SDK_INT >= 23) {
             View decor=getWindow().getDecorView();int flags=decor.getSystemUiVisibility();
             flags&=~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
             if(android.os.Build.VERSION.SDK_INT>=26)flags&=~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            if(colorLuminance(BG)>0.5f){flags|=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;if(android.os.Build.VERSION.SDK_INT>=26)flags|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;}
+            if(AiTutorColorUtils.luminance(BG)>0.5f){flags|=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;if(android.os.Build.VERSION.SDK_INT>=26)flags|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;}
             decor.setSystemUiVisibility(flags);
         }
-    }
-
-    // Совместимая с minSdk 23 яркость цвета (не использует Color.luminance, API 24).
-    private float colorLuminance(int color) {
-        double r = Color.red(color) / 255.0;
-        double g = Color.green(color) / 255.0;
-        double b = Color.blue(color) / 255.0;
-        r = r <= 0.04045 ? r / 12.92 : Math.pow((r + 0.055) / 1.055, 2.4);
-        g = g <= 0.04045 ? g / 12.92 : Math.pow((g + 0.055) / 1.055, 2.4);
-        b = b <= 0.04045 ? b / 12.92 : Math.pow((b + 0.055) / 1.055, 2.4);
-        return (float) (0.2126 * r + 0.7152 * g + 0.0722 * b);
     }
 
     private String tr(String ru, String en, String az) { return "en".equals(language)?en:("az".equals(language)?az:ru); }
@@ -600,29 +589,6 @@ public class AiTutorActivity extends Activity {
         d.setCornerRadius(dp(radius));
         if (stroke != 0) d.setStroke(dp(1), stroke);
         return d;
-    }
-
-    private int adjustColor(int color,float factor) {
-        return Color.rgb(Math.min(255,Math.round(Color.red(color)*factor)),
-                Math.min(255,Math.round(Color.green(color)*factor)),
-                Math.min(255,Math.round(Color.blue(color)*factor)));
-    }
-
-    private int onAccentTextColor() {
-        double white=contrastRatio(PINK,Color.WHITE);
-        double dark=contrastRatio(PINK,0xFF17151D);
-        return white>=dark?Color.WHITE:0xFF17151D;
-    }
-    private double contrastRatio(int a,int b) {
-        double x=relativeLuminance(a),y=relativeLuminance(b);
-        return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);
-    }
-    private double relativeLuminance(int color) {
-        double r=Color.red(color)/255.0,g=Color.green(color)/255.0,b=Color.blue(color)/255.0;
-        r=r<=0.04045?r/12.92:Math.pow((r+0.055)/1.055,2.4);
-        g=g<=0.04045?g/12.92:Math.pow((g+0.055)/1.055,2.4);
-        b=b<=0.04045?b/12.92:Math.pow((b+0.055)/1.055,2.4);
-        return 0.2126*r+0.7152*g+0.0722*b;
     }
 
     private int dp(float value) {
