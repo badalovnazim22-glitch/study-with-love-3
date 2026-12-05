@@ -26,11 +26,7 @@ import io.noties.markwon.Markwon;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -316,37 +312,16 @@ public class AiTutorActivity extends Activity {
         activeTask = executor.submit(() -> {
             String answer = null;
             String error = null;
-            HttpURLConnection connection = null;
-            try {
-                URL url = new URL(endpoint());
-                if (!"https".equalsIgnoreCase(url.getProtocol())) throw new IllegalArgumentException("Адрес сервера должен начинаться с https://");
-                connection = (HttpURLConnection) url.openConnection();
-                if (destroyed || requestId != activeRequestId || Thread.currentThread().isInterrupted()) return;
-                activeConnection = connection;
-                connection.setRequestMethod("POST");
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(60000);
-                connection.setDoOutput(true);
-                connection.setUseCaches(false);
-                connection.setRequestProperty("Accept", "application/json");
-                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-                byte[] bytes = payload.toString().getBytes(StandardCharsets.UTF_8);
-                connection.setFixedLengthStreamingMode(bytes.length);
-                try (OutputStream out = connection.getOutputStream()) { out.write(bytes); }
-                int status = connection.getResponseCode();
-                InputStream stream = status >= 200 && status < 300 ? connection.getInputStream() : connection.getErrorStream();
-                String response = readAll(stream);
-                AiTutorResponseParser.Result parsed = AiTutorResponseParser.parse(status, response);
-                answer = parsed.getAnswer();
-                error = parsed.getError();
-            } catch (java.net.SocketTimeoutException e) {
-                error = "ИИ отвечает слишком долго. Попробуй ещё раз чуть позже.";
-            } catch (Exception e) {
-                error = destroyed ? "Запрос отменён." : "Ошибка запроса: " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
-            } finally {
-                activeConnection = null;
-                if (connection != null) connection.disconnect();
-            }
+            AiTutorHttpClient.Result networkResult = AiTutorHttpClient.post(
+                    endpoint(),
+                    payload,
+                    connection -> activeConnection = connection,
+                    () -> !destroyed && requestId == activeRequestId && !Thread.currentThread().isInterrupted(),
+                    () -> destroyed
+            );
+            if (networkResult == null) return;
+            answer = networkResult.getAnswer();
+            error = networkResult.getError();
             final String finalAnswer = answer;
             final String finalError = error;
             main.post(() -> {
