@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.activity.compose.setContent
 import com.studywithlove.app.design.StudyGlassCard
 import com.studywithlove.app.design.StudyLoveColors
 import com.studywithlove.app.design.StudyWithLoveTheme
