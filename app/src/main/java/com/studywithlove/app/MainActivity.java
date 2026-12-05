@@ -2,6 +2,10 @@ package com.studywithlove.app;
 
 import android.Manifest;
 import android.app.Activity;
+import androidx.activity.ComponentActivity;
+import androidx.compose.ui.platform.ComposeView;
+import androidx.lifecycle.ViewModelProvider;
+import com.studywithlove.app.presentation.settings.viewmodel.SettingsViewModel;
 import android.app.AlertDialog;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
@@ -79,7 +83,7 @@ import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.TimeZone;
 
-public class MainActivity extends Activity {
+public class MainActivity extends ComponentActivity {
     private static final java.util.concurrent.ExecutorService QUIZ_HISTORY_EXECUTOR = java.util.concurrent.Executors.newSingleThreadExecutor();
     /** Lightweight illustrated home-stat artwork; no 3D renderer or external assets required. */
     private static final class HomeStatsIllustrationView extends View {
@@ -1591,6 +1595,15 @@ public class MainActivity extends Activity {
             sectionMenu.addView(item, lp(-1, 52, 0, 0, 0, 6));
             item.setOnClickListener(v -> { currentScreen = "settings_" + section[0]; showSettings(); });
         }
+        Button composeSettingsPreview = button("✦  Новый экран настроек · Compose", false);
+        composeSettingsPreview.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        composeSettingsPreview.setTextColor(DARK);
+        composeSettingsPreview.setTextSize(14);
+        composeSettingsPreview.setAllCaps(false);
+        composeSettingsPreview.setBackground(shape(themeSurfaceColor(PALE), 16, blendColors(PINK, BG, 0.30f)));
+        sectionMenu.addView(composeSettingsPreview, lp(-1, 50, 0, 0, 0, 8));
+        composeSettingsPreview.setOnClickListener(v -> showComposeSettings());
+
         if (!sectionPage) root.addView(sectionMenu, lp(-1, -2, 0, 0, 0, 12));
 
         LinearLayout profile=settingsGroup("ПРОФИЛЬ");
@@ -5951,6 +5964,25 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         String prefix = String.format(Locale.US, "%04d-%02d-", year, month + 1);
         for (String day : days) if (day.startsWith(prefix)) count++;
         return count;
+    }
+
+    private void showComposeSettings() {
+        currentScreen = "settings_compose";
+        SettingsViewModel viewModel = new ViewModelProvider(this).get(SettingsViewModel.class);
+        ComposeView composeView = new ComposeView(this);
+        com.studywithlove.app.presentation.settings.SettingsScreenKt.setSettingsContent(
+            composeView,
+            viewModel,
+            () -> {
+                currentScreen = "settings";
+                showSettings();
+            },
+            themeKey -> {
+                applySavedTheme();
+                updateSystemBarIcons();
+            }
+        );
+        setContentView(composeView);
     }
 
     private void handleBackNavigation() {
