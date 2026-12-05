@@ -50,7 +50,7 @@ fun StudyGlassCard(
     val surface = if (darkTheme) {
         paletteSurface.copy(alpha = 0.84f)
     } else {
-        paletteSurface.copy(alpha = 0.54f)
+        paletteSurface.copy(alpha = 0.68f)
     }
     val topReflection = if (darkTheme) {
         Color.White.copy(alpha = 0.20f)
@@ -60,12 +60,12 @@ fun StudyGlassCard(
     val middleSurface = if (darkTheme) {
         paletteSurface.copy(alpha = 0.82f)
     } else {
-        paletteSurface.copy(alpha = 0.62f)
+        paletteSurface.copy(alpha = 0.74f)
     }
     val lowerSurface = if (darkTheme) {
         paletteSurface.copy(alpha = 0.80f)
     } else {
-        paletteSurface.copy(alpha = 0.58f)
+        paletteSurface.copy(alpha = 0.70f)
     }
 
     val borderTop = Color.White.copy(alpha = if (darkTheme) 0.28f else 0.86f)
@@ -75,7 +75,7 @@ fun StudyGlassCard(
         Modifier.hazeEffect(
             state = hazeState,
             style = HazeStyle(
-                backgroundColor = paletteSurface,
+                backgroundColor = if (darkTheme) paletteSurface else Color(0xFFF3F0FA),
                 blurRadius = blurRadius.dp,
                 tint = HazeTint(
                     paletteAccent.copy(alpha = if (darkTheme) 0.10f else 0.07f)
