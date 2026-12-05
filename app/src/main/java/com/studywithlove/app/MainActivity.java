@@ -3063,22 +3063,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
     }
 
     private int[] makeQuizProblem() {
-        int scale=Math.min(40,quizLevel-1), op=quizRandom.nextInt(4),a,b,result;
-        int max=quizDifficulty==0?Math.min(30,20+scale):quizDifficulty==1?Math.min(180,100+scale*2):Math.min(700,300+scale*10);
-        if(op==0){a=1+quizRandom.nextInt(max);b=1+quizRandom.nextInt(max);result=a+b;return new int[]{a,b,op,result};}
-        if(op==1){a=1+quizRandom.nextInt(max);b=1+quizRandom.nextInt(a);result=a-b;return new int[]{a,b,op,result};}
-        if(op==2){
-            int low=quizDifficulty==0?2:quizDifficulty==1?2:12;
-            int high=quizDifficulty==0?5:quizDifficulty==1?12:30;
-            a=low+quizRandom.nextInt(high-low+1);b=low+quizRandom.nextInt(high-low+1);
-            if(quizDifficulty==2&&quizRandom.nextBoolean())a+=quizRandom.nextInt(20);
-            result=a*b;return new int[]{a,b,op,result};
-        }
-        int divisor,quotient;
-        if(quizDifficulty==0){divisor=2+quizRandom.nextInt(4);quotient=2+quizRandom.nextInt(9);}
-        else if(quizDifficulty==1){divisor=2+quizRandom.nextInt(11);quotient=5+quizRandom.nextInt(16);}
-        else {divisor=12+quizRandom.nextInt(19);quotient=12+quizRandom.nextInt(29);}
-        a=divisor*quotient;b=divisor;result=quotient;return new int[]{a,b,op,result};
+        return QuizMathGenerator.createProblem(quizDifficulty, quizLevel, quizRandom);
     }
 
     private GradientDrawable quizTimerFillDrawable;
@@ -3105,10 +3090,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
     }
 
     private String buildMathExplanation(int a,int b,int operation,int answer) {
-        if(operation==0)return "Сложи числа: "+a+" + "+b+" = "+answer+".";
-        if(operation==1)return "Вычти второе число из первого: "+a+" − "+b+" = "+answer+".";
-        if(operation==2)return "Умножение — это повторное сложение: "+a+" × "+b+" = "+answer+".";
-        return "Проверь деление умножением: "+b+" × "+answer+" = "+a+". Значит, "+a+" ÷ "+b+" = "+answer+".";
+        return QuizMathGenerator.buildExplanation(a, b, operation, answer);
     }
 
     private void showMathQuizQuestion() {
