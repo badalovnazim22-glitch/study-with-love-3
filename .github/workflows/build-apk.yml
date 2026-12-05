@@ -87,16 +87,16 @@ jobs:
           python -c "import tomllib; tomllib.load(open('cloudflare/wrangler.toml', 'rb'))"
 
       - name: Run Android Lint
-        run: gradle --no-daemon lintDebug
+        run: gradle --no-daemon lint
 
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+      - name: Build release APK
+        run: gradle --no-daemon assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: Study-with-Love-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
       - name: Read app version
@@ -125,6 +125,6 @@ jobs:
           tag_name: v${{ steps.app_version.outputs.version }}
           name: Study with Love v${{ steps.app_version.outputs.version }}
           body_path: release-notes.md
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: app/build/outputs/apk/release/app-release.apk
           make_latest: true
           fail_on_unmatched_files: true
