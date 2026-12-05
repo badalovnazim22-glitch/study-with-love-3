@@ -5986,6 +5986,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
     }
 
     private void handleBackNavigation() {
+        if ("settings_compose".equals(currentScreen)) { currentScreen = "settings"; showSettings(); return; }
         if ("exam_topics".equals(currentScreen)) { showExam(); return; }
         if ("chapters".equals(currentScreen) && lessonsSearchOpen) {
             lessonsSearchOpen=false;
