@@ -2741,6 +2741,26 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         Button back=button("← К английскому",false);back.setOnClickListener(v->showEnglishQuiz());root.addView(back,lp(-1,44,0,10,0,0));
     }
 
+    // Real frosted-glass surface used only by the English selection screen.
+    private eightbitlab.com.blurview.BlurView englishGlassSurface(View content,int radius,int tint,int stroke){
+        eightbitlab.com.blurview.BlurView glass=new eightbitlab.com.blurview.BlurView(this);
+        GradientDrawable shape=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{tint,0x70FFFFFF});
+        shape.setCornerRadius(dp(radius));
+        shape.setStroke(dp(1),stroke);
+        glass.setBackground(shape);
+        glass.setClipToOutline(true);
+        if(Build.VERSION.SDK_INT>=21)glass.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+        glass.setupWith(root)
+                .setFrameClearDrawable(root.getBackground())
+                .setBlurRadius(19f)
+                .setOverlayColor(0x38FFFFFF);
+        if(content.getParent()!=null)((android.view.ViewGroup)content.getParent()).removeView(content);
+        glass.addView(content,new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER));
+        glass.setElevation(dp(5));
+        return glass;
+    }
+
     private void showEnglishQuiz(){
         stopQuizTimer();quizActive=false;currentScreen="english_quiz";base("Английский 🇬🇧","");
         // Screen-scoped Premium Glassmorphism: all changes stay inside English selection screen.
@@ -2759,7 +2779,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         GradientDrawable recordBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{0xFFD8EEFF,0xFFBFCBFF,0xFFE7C9FF});
         recordBg.setCornerRadius(dp(25));recordBg.setStroke(dp(1),0xDFFFFFFF);
-        record.setBackground(recordBg);record.setElevation(dp(5));
+        record.setBackgroundColor(Color.TRANSPARENT);
         LinearLayout recordHead=new LinearLayout(this);recordHead.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout recordLabels=new LinearLayout(this);recordLabels.setOrientation(LinearLayout.VERTICAL);
         TextView recordEyebrow=text("ЛИЧНЫЙ РЕКОРД",10,0xFF55518C,true);
@@ -2786,7 +2806,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         recordLayers.setId(0,android.R.id.background);recordLayers.setId(1,android.R.id.progress);
         recordBar.setProgressDrawable(recordLayers);record.addView(recordBar,lp(-1,6,0,9,0,5));
         record.addView(text(best==0?"До первой отметки: 50 очков":"Для следующей отметки: "+(50-progress)+" очков    ·    цель: "+next,10,0xFF514B83,false));
-        root.addView(record,lp(-1,-2,0,0,0,13));
+        root.addView(englishGlassSurface(record,25,0x66DDEBFF,0xDFFFFFFF),lp(-1,-2,0,0,0,13));
 
         TextView wordStats=text("Выучено слов: "+masteredCount+"    ·    К повторению: "+reviewCount,12,0xFF514D83,true);
         root.addView(wordStats,lp(-1,-2,0,0,0,8));
@@ -2794,9 +2814,9 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         reviewButton.setGravity(Gravity.CENTER);
         GradientDrawable reviewBg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xDFFFFFFF,0xBFEDE7FF});
         reviewBg.setCornerRadius(dp(28));reviewBg.setStroke(dp(1),0xAA9C83E8);
-        reviewButton.setBackground(reviewBg);reviewButton.setElevation(dp(3));
+        reviewButton.setBackgroundColor(Color.TRANSPARENT);
         reviewButton.setOnClickListener(v->showEnglishReview());applyPressFeedback(reviewButton);
-        root.addView(reviewButton,lp(-1,48,0,0,0,14));
+        root.addView(englishGlassSurface(reviewButton,28,0x55FFFFFF,0xCCB9A8FF),lp(-1,48,0,0,0,14));
 
         addText(root,"РЕЖИМ ИГРЫ",12,muted,true);
         LinearLayout modeRow=new LinearLayout(this);modeRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -2831,7 +2851,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             item.setGravity(Gravity.CENTER_VERTICAL);item.setPadding(dp(11),dp(9),dp(12),dp(9));
             GradientDrawable itemBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                     new int[]{0xEFFFFFFF,0xCFECEBFF});itemBg.setCornerRadius(dp(23));
-            itemBg.setStroke(dp(1),0xBFFFFFFF);item.setBackground(itemBg);item.setElevation(dp(3));
+            itemBg.setStroke(dp(1),0xDFFFFFFF);item.setBackgroundColor(Color.TRANSPARENT);
             TextView emblem=text(icons[i],31,iconInk[i],true);emblem.setGravity(Gravity.CENTER);
             GradientDrawable emblemBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                     new int[]{0xFFFFFFFF,iconBgs[i]});emblemBg.setCornerRadius(dp(19));
@@ -2847,7 +2867,7 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             TextView arrow=text("›",27,purple,true);arrow.setGravity(Gravity.CENTER);
             item.addView(arrow,lp(24,44,0,0,0,0));
             item.setOnClickListener(v->{quizDifficulty=difficulty;startEnglishQuiz();});
-            applyPressFeedback(item);root.addView(item,lp(-1,84,0,0,0,9));
+            applyPressFeedback(item);root.addView(englishGlassSurface(item,23,0x55FFFFFF,0xDFFFFFFF),lp(-1,84,0,0,0,9));
         }
         // Keep metadata in sync with the selected mode without touching quiz rules.
         Runnable refreshLevelMeta=()->{for(int i=0;i<3;i++)if(levelMeta[i]!=null)levelMeta[i].setText(englishWords[i].length+" слов"+(quizTimed?" · "+(i==0?"15":i==1?"10":"6")+" сек на вопрос":""));};
@@ -2856,9 +2876,9 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
 
         TextView back=text("▣   К предметам",14,purple,true);back.setGravity(Gravity.CENTER);
         GradientDrawable backBg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xDFFFFFFF,0xBFEDE7FF});
-        backBg.setCornerRadius(dp(26));backBg.setStroke(dp(1),0xBFFFFFFF);back.setBackground(backBg);back.setElevation(dp(3));
+        backBg.setCornerRadius(dp(26));backBg.setStroke(dp(1),0xDFFFFFFF);back.setBackgroundColor(Color.TRANSPARENT);
         back.setOnClickListener(v->showQuizHub());applyPressFeedback(back);
-        root.addView(back,lp(-1,48,0,4,0,4));
+        root.addView(englishGlassSurface(back,26,0x55FFFFFF,0xDFFFFFFF),lp(-1,48,0,4,0,4));
     }
 
     private void startEnglishQuiz(){stopQuizTimer();quizActive=true;quizScore=0;quizStreak=0;englishBestStreak=0;englishRoundCorrect=0;quizStreakLabel=null;quizLevel=1;englishQuestionIndex=0;englishQuestionCount=0;shuffleEnglishQuestionOrder();showEnglishQuizQuestion();}
