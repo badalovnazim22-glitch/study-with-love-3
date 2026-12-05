@@ -433,60 +433,66 @@ fun HomeScreen(
                                 modifier = Modifier.padding(start = 3.dp)
                             )
                             val titles = listOf("Атмосфера", "Планер", "Награды", "Напарник", "Викторина")
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
-                                featureIcons.take(5).forEachIndexed { index, iconView ->
-                                    val interactionSource = remember(index) { MutableInteractionSource() }
-                                    val pressed by interactionSource.collectIsPressedAsState()
-                                    val pressScale by animateFloatAsState(
-                                        targetValue = if (pressed) 0.93f else 1f,
-                                        animationSpec = tween(durationMillis = 115),
-                                        label = "quickAccessPress"
-                                    )
-                                    StudyGlassCard(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(82.dp)
-                                            .graphicsLayer {
-                                                scaleX = pressScale
-                                                scaleY = pressScale
-                                            }
-                                            .clickable(
-                                                interactionSource = interactionSource,
-                                                indication = null
-                                            ) {
-                                                featureActions.getOrNull(index)?.run()
-                                            },
-                                        darkTheme = darkTheme,
-                                        surfaceTint = glassSurface,
-                                        accentTint = glassAccent,
-                                        borderTint = glassBorder,
-                                        hazeState = hazeState,
-                                        enableHaze = true,
-                                        shape = RoundedCornerShape(16.dp),
-                                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 6.dp)
-                                    ) {
-                                        Column(
-                                            Modifier.fillMaxWidth(),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                            featureIcons.take(5).chunked(2).forEachIndexed { rowIndex, rowIcons ->
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                                ) {
+                                    rowIcons.forEachIndexed { columnIndex, iconView ->
+                                        val index = rowIndex * 2 + columnIndex
+                                        val interactionSource = remember(index) { MutableInteractionSource() }
+                                        val pressed by interactionSource.collectIsPressedAsState()
+                                        val pressScale by animateFloatAsState(
+                                            targetValue = if (pressed) 0.95f else 1f,
+                                            animationSpec = tween(durationMillis = 115),
+                                            label = "quickAccessPress"
+                                        )
+                                        StudyGlassCard(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(94.dp)
+                                                .graphicsLayer {
+                                                    scaleX = pressScale
+                                                    scaleY = pressScale
+                                                }
+                                                .clickable(
+                                                    interactionSource = interactionSource,
+                                                    indication = null
+                                                ) {
+                                                    featureActions.getOrNull(index)?.run()
+                                                },
+                                            darkTheme = darkTheme,
+                                            surfaceTint = glassSurface,
+                                            accentTint = glassAccent,
+                                            borderTint = glassBorder,
+                                            hazeState = hazeState,
+                                            enableHaze = true,
+                                            shape = RoundedCornerShape(16.dp),
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 7.dp)
                                         ) {
-                                            AndroidView(
-                                                factory = { iconView },
-                                                modifier = Modifier.size(34.dp)
-                                            )
-                                            Text(
-                                                titles.getOrElse(index) { "Раздел" },
-                                                color = ink,
-                                                fontSize = 8.sp,
-                                                lineHeight = 10.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                textAlign = TextAlign.Center,
-                                                maxLines = 2
-                                            )
+                                            Row(
+                                                Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(9.dp)
+                                            ) {
+                                                AndroidView(
+                                                    factory = { iconView },
+                                                    modifier = Modifier.size(42.dp)
+                                                )
+                                                Text(
+                                                    titles.getOrElse(index) { "Раздел" },
+                                                    color = ink,
+                                                    fontSize = 11.sp,
+                                                    lineHeight = 13.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    textAlign = TextAlign.Start,
+                                                    maxLines = 2
+                                                )
+                                            }
                                         }
+                                    }
+                                    if (rowIcons.size == 1) {
+                                        Spacer(Modifier.weight(1f))
                                     }
                                 }
                             }
