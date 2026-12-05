@@ -3166,8 +3166,10 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         record.setBackground(homePanel(recordAccent,20,recordPalette.dark?0.14f:0.055f));
         if(Build.VERSION.SDK_INT>=21){
             record.setElevation(dp(3));
-            record.setOutlineAmbientShadowColor(recordPalette.dark?0x44000000:0x222E2448);
-            record.setOutlineSpotShadowColor(recordPalette.dark?0x55000000:0x332E2448);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                record.setOutlineAmbientShadowColor(recordPalette.dark?0x44000000:0x222E2448);
+                record.setOutlineSpotShadowColor(recordPalette.dark?0x55000000:0x332E2448);
+            }
         }
         LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout labels=new LinearLayout(this);labels.setOrientation(LinearLayout.VERTICAL);
