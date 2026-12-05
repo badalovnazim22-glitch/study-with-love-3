@@ -6,6 +6,9 @@ import android.app.Activity;
 import androidx.activity.ComponentActivity;
 import androidx.compose.ui.platform.ComposeView;
 import com.studywithlove.app.presentation.home.HomeScreenKt;
+import com.studywithlove.app.presentation.home.HomeDashboardCalculator;
+import com.studywithlove.app.presentation.home.HomeDashboardSummary;
+import com.studywithlove.app.presentation.home.HomeTopicProgress;
 import androidx.lifecycle.ViewModelProvider;
 import com.studywithlove.app.presentation.settings.viewmodel.SettingsViewModel;
 import android.app.AlertDialog;
@@ -1999,52 +2002,35 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                 : (currentStreak() > 0 ? "🔥 Серия: " + currentStreak() + " " + dayWord(currentStreak()) : "Начни новую серию сегодня") + " · " + goalStatus;
         base(greetingTitle, homeSubtitle);
 
-        int totalTopics = 0, completedTopics = 0;
+        List<HomeTopicProgress> homeTopics = new ArrayList<>();
         for (Map.Entry<String, List<String>> entry : chapters.entrySet()) {
             for (String topic : entry.getValue()) {
-                if (!isTopicInExamScope(entry.getKey(), topic)) continue;
-                totalTopics++;
-                if (topicProgressForChapter(entry.getKey(), topic) == 100) completedTopics++;
+                homeTopics.add(new HomeTopicProgress(
+                        entry.getKey(),
+                        topic,
+                        isTopicInExamScope(entry.getKey(), topic),
+                        topicProgressForChapter(entry.getKey(), topic)
+                ));
             }
         }
-        int overall = totalTopics == 0 ? 0 : completedTopics * 100 / totalTopics;
+        HomeDashboardSummary homeSummary = HomeDashboardCalculator.calculate(
+                homeTopics,
+                prefs.getString("recent_chapter", ""),
+                prefs.getString("recent_topic", "")
+        );
+        int totalTopics = homeSummary.getTotalTopics();
+        int completedTopics = homeSummary.getCompletedTopics();
+        int overall = homeSummary.getOverallPercent();
         int streak = currentStreak();
         int done = prefs.getBoolean("exam_topic_filter_enabled", false)
                 ? completedTopics : prefs.getInt("done_count", 0);
 
-        String resumeTopic = prefs.getString("recent_topic", "");
-        String resumeChapter = prefs.getString("recent_chapter", "");
-        boolean resumeFound = !resumeTopic.isEmpty() && !resumeChapter.isEmpty()
-                && chapters.containsKey(resumeChapter)
-                && chapters.get(resumeChapter).contains(resumeTopic);
-        if (!resumeFound) {
-            for (Map.Entry<String, List<String>> entry : chapters.entrySet()) {
-                for (String topic : entry.getValue()) {
-                    if (!isTopicInExamScope(entry.getKey(), topic)) continue;
-                    if (topicProgressForChapter(entry.getKey(), topic) < 100) {
-                        resumeTopic = topic;
-                        resumeChapter = entry.getKey();
-                        resumeFound = true;
-                        break;
-                    }
-                }
-                if (resumeFound) break;
-            }
-        }
-        if (!resumeFound) {
-            for (Map.Entry<String, List<String>> entry : chapters.entrySet()) {
-                if (!entry.getValue().isEmpty()) {
-                    resumeTopic = entry.getValue().get(0);
-                    resumeChapter = entry.getKey();
-                    resumeFound = true;
-                    break;
-                }
-            }
-        }
-
-        final String topicToResume = resumeTopic;
-        final String chapterToResume = resumeChapter;
-        final boolean hasResumeTopic = resumeFound;
+        final String topicToResume = homeSummary.getResumeTopic() == null
+                ? "" : homeSummary.getResumeTopic();
+        final String chapterToResume = homeSummary.getResumeChapter() == null
+                ? "" : homeSummary.getResumeChapter();
+        final boolean hasResumeTopic = homeSummary.getResumeTopic() != null
+                && homeSummary.getResumeChapter() != null;
 
         // The complete scrollable home surface is now rendered by one ComposeView.
         // Clear the legacy header/cards after their data and callbacks have been prepared.
