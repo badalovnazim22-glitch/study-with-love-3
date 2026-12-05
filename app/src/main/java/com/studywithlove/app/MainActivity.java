@@ -1929,6 +1929,9 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
 
     private android.graphics.drawable.Drawable homePanel(int tint, int radius, float tintStrength) {
         int surface = themeSurfaceColor(0xFFFFFFFF);
+        if (!isDarkAppearance()) {
+            surface = blendColors(surface, Color.BLACK, 0.05f);
+        }
         boolean dark = isDarkAppearance();
         int tinted = blendColors(surface, tint, tintStrength);
         // A soft upper reflection gives legacy Android cards the same glass-like finish
@@ -6626,7 +6629,11 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
                 android.content.res.ColorStateList.valueOf(0x1E000000|(palette.accent&0x00FFFFFF)),
                 bg,shape(palette.surface,24,0)));
         else l.setBackground(bg);
-        l.setElevation(0f);l.setClipToOutline(Build.VERSION.SDK_INT>=21);l.setFocusable(false);
+        l.setElevation(dp(4));l.setClipToOutline(Build.VERSION.SDK_INT>=21);
+        if (Build.VERSION.SDK_INT >= 28) {
+            l.setOutlineAmbientShadowColor(0x332E2448);
+            l.setOutlineSpotShadowColor(0x442E2448);
+        }l.setFocusable(false);
         return l;
     }
     private void addText(LinearLayout parent, String value, int size, int color, boolean bold) { TextView t = text(value, size, color, bold); parent.addView(t, lp(-1, -2, 0, 0, 0, 5)); }
