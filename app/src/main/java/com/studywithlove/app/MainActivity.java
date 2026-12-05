@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import androidx.activity.ComponentActivity;
 import androidx.compose.ui.platform.ComposeView;
+import com.studywithlove.app.presentation.home.HomeScreenKt;
 import androidx.lifecycle.ViewModelProvider;
 import com.studywithlove.app.presentation.settings.viewmodel.SettingsViewModel;
 import android.app.AlertDialog;
@@ -2069,7 +2070,32 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             });
             continueCard.addView(resumeButton,lp(-1,40,0,0,0,0));
         }
-        root.addView(continueCard, lp(-1, -2, 0, 1, 0, 6));
+        ComposeView progressCompose = new ComposeView(this);
+        HomeScreenKt.setHomeContent(
+                progressCompose,
+                overall,
+                completedTopics,
+                totalTopics,
+                0,
+                prefs.getInt("weekly_goal_minutes", 300),
+                isDarkAppearance(),
+                true,
+                false,
+                () -> {
+                    if (hasResumeTopic
+                            && chapters.containsKey(chapterToResume)
+                            && chapters.get(chapterToResume).contains(topicToResume)) {
+                        selectedChapter = chapterToResume;
+                        selectedTopic = topicToResume;
+                        showTopic(topicToResume);
+                    } else {
+                        showChapters();
+                    }
+                },
+                () -> { }
+        );
+        root.addView(progressCompose, lp(-1, -2, 0, 1, 0, 6));
+        progressCompose.setTag("home_progress");
 
         addDailyMoodCard(root);
         if(root.getChildCount()>0)root.getChildAt(root.getChildCount()-1).setTag("home_mood");
@@ -2198,7 +2224,22 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
             weekDay.add(Calendar.DAY_OF_YEAR, 1);
         }
         weeklyCard.addView(daysRow, lp(-1, 48, 0, 3, 0, 0));
-        root.addView(weeklyCard, lp(-1, -2, 0, 0, 0, 8));
+        ComposeView weeklyCompose = new ComposeView(this);
+        HomeScreenKt.setHomeContent(
+                weeklyCompose,
+                overall,
+                completedTopics,
+                totalTopics,
+                weeklyDone,
+                weeklyGoal,
+                isDarkAppearance(),
+                false,
+                true,
+                () -> { },
+                () -> showSettings()
+        );
+        root.addView(weeklyCompose, lp(-1, -2, 0, 0, 0, 8));
+        weeklyCompose.setTag("home_weekly");
         weeklyCard.setTag("home_weekly");
 
         LinearLayout aiCard = card();
