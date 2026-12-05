@@ -1091,9 +1091,14 @@ public class MainActivity extends ComponentActivity {
         android.widget.FrameLayout contentFrame = new android.widget.FrameLayout(this);
         int screenWidthDp = getResources().getConfiguration().screenWidthDp;
         int contentWidthDp = Math.min(screenWidthDp, 600);
+        // Phones use the entire available width so the home backdrop reaches
+        // both screen edges. Tablets keep a centered, readable 600dp content column.
+        int contentFrameWidth = screenWidthDp <= 600
+                ? android.view.ViewGroup.LayoutParams.MATCH_PARENT
+                : dp(600);
         android.widget.FrameLayout.LayoutParams contentParams =
                 new android.widget.FrameLayout.LayoutParams(
-                        dp(contentWidthDp), android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                        contentFrameWidth, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
                         Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         contentFrame.addView(root, contentParams);
         scroll.addView(contentFrame, new android.widget.ScrollView.LayoutParams(-1, -2));
