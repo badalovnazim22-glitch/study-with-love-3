@@ -2651,7 +2651,19 @@ root.addView(feedbackSettings,lp(-1,-2,0,0,0,4));
         tile.setOrientation(LinearLayout.VERTICAL);
         tile.setGravity(Gravity.CENTER);
         tile.setPadding(dp(9),dp(9),dp(9),dp(8));
-        tile.setBackground(shape(bgColor,21,0));
+        ThemePalette quizPalette=ThemePalette.resolve(this,prefs);
+        GradientDrawable glassTile=(GradientDrawable)homePanel(bgColor,21,
+                quizPalette.dark?0.18f:0.10f);
+        if(Build.VERSION.SDK_INT>=21){
+            tile.setBackground(new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(
+                            0x26000000|(quizPalette.accent&0x00FFFFFF)),
+                    glassTile,shape(bgColor,21,0)));
+            tile.setElevation(dp(3));
+            tile.setClipToOutline(true);
+        }else{
+            tile.setBackground(glassTile);
+        }
         TextView icon=text(symbol,35,DARK,true);
         icon.setGravity(Gravity.CENTER);
         tile.addView(icon,lp(-1,53,0,0,0,4));
