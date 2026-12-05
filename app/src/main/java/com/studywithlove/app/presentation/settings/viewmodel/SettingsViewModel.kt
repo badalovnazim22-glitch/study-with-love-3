@@ -1,6 +1,7 @@
 package com.studywithlove.app.presentation.settings.viewmodel
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import com.studywithlove.app.StudyPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +20,7 @@ data class SettingsUiState(
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val preferences = application.getSharedPreferences(
         StudyPreferences.FILE_NAME,
-        Application.MODE_PRIVATE
+        Context.MODE_PRIVATE
     )
 
     private val _uiState = MutableStateFlow(readState())
