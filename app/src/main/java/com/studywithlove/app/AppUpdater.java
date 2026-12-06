@@ -249,19 +249,6 @@ public final class AppUpdater {
 
     private static int dp(Activity activity,int value){return (int)(value*activity.getResources().getDisplayMetrics().density+0.5f);}
 
-    private static CharSequence ReleaseNotesFormatter.format(String raw){
-        String value=raw==null?"":raw.replace("\r","");
-        String[] lines=value.split("\n");
-        StringBuilder formatted=new StringBuilder();
-        for(String original:lines){
-            String line=original.trim();
-            if(line.isEmpty())continue;
-            if(line.matches("^#{1,6}\\s+.*"))line=line.replaceFirst("^#{1,6}\\s+","");
-            if(line.startsWith("- ")||line.startsWith("* ")||line.startsWith("• "))line="• "+line.substring(2).trim();
-            else if(line.matches("^\\d+[.)]\\s+.*"))line="• "+line.replaceFirst("^\\d+[.)]\\s+","");
-            if(formatted.length()>0)formatted.append("\n");
-            formatted.append(line);
-        }
         return formatted.length()==0?"Исправления и улучшения приложения.":formatted.toString();
     }
 
