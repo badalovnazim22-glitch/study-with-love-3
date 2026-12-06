@@ -77,7 +77,7 @@ public final class AppUpdater {
                 String latest=fetchLatestVersion();
                 android.content.pm.PackageInfo info=context.getPackageManager().getPackageInfo(context.getPackageName(),0);
                 String current=info.versionName==null?"0":info.versionName;
-                if(compareVersions(latest,current)<=0)return;
+                if(AppVersionComparator.compare(latest,current)<=0)return;
                 android.content.SharedPreferences p=context.getSharedPreferences(PREFS,android.content.Context.MODE_PRIVATE);
                 if(latest.equals(p.getString(LAST_NOTIFIED_VERSION,"")))return;
                 if(Build.VERSION.SDK_INT>=33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
@@ -159,13 +159,13 @@ public final class AppUpdater {
                     if(shownProgress!=null)shownProgress.dismiss();
                     if(failure!=null){if(manual)Toast.makeText(activity,failure,Toast.LENGTH_LONG).show();return;}
                     String current=installedVersion(activity);
-                    if(compareVersions(foundVersion,current)<=0){
+                    if(AppVersionComparator.compare(foundVersion,current)<=0){
                         if(manual)showNoUpdatesDialog(activity,current);
                         return;
                     }
                     android.content.SharedPreferences p=activity.getSharedPreferences(PREFS,Activity.MODE_PRIVATE);
                     String pendingVersion=p.getString(PENDING_VERSION,"");
-                    if(!pendingVersion.isEmpty() && compareVersions(foundVersion,pendingVersion)>0){
+                    if(!pendingVersion.isEmpty() && AppVersionComparator.compare(foundVersion,pendingVersion)>0){
                         String pendingPath=p.getString(PENDING_APK,"");
                         if(!pendingPath.isEmpty()){File stale=new File(pendingPath);if(stale.isFile())stale.delete();}
                         p.edit().remove(PENDING_APK).remove(PENDING_VERSION).remove(INSTALL_LAUNCHED).apply();
@@ -235,7 +235,7 @@ public final class AppUpdater {
         versionLabel.setPadding(0,dp(activity,4),0,pad/2);
         panel.addView(versionLabel,new android.widget.LinearLayout.LayoutParams(-1,-2));
         android.widget.TextView notesText=new android.widget.TextView(activity);
-        notesText.setText(formatReleaseNotes(latestReleaseNotes));notesText.setTextColor(muted);notesText.setTextSize(13);
+        notesText.setText(ReleaseNotesFormatter.format(latestReleaseNotes));notesText.setTextColor(muted);notesText.setTextSize(13);
         notesText.setLineSpacing(dp(activity,3),1f);notesText.setPadding(dp(activity,12),dp(activity,10),dp(activity,12),dp(activity,10));
         notesText.setBackground(roundRect(soft,16,0,activity));
         android.widget.ScrollView scroll=new android.widget.ScrollView(activity);
@@ -249,7 +249,7 @@ public final class AppUpdater {
 
     private static int dp(Activity activity,int value){return (int)(value*activity.getResources().getDisplayMetrics().density+0.5f);}
 
-    private static CharSequence formatReleaseNotes(String raw){
+    private static CharSequence ReleaseNotesFormatter.format(String raw){
         String value=raw==null?"":raw.replace("\r","");
         String[] lines=value.split("\n");
         StringBuilder formatted=new StringBuilder();
@@ -435,7 +435,7 @@ public final class AppUpdater {
                 if(downloadedInfo==null || downloadedInfo.applicationInfo==null)throw new Exception("Не удалось проверить APK обновления.");
                 if(!activity.getPackageName().equals(downloadedInfo.packageName))throw new Exception("APK не относится к Study with Love.");
                 String downloadedVersion=downloadedInfo.versionName==null?"":downloadedInfo.versionName;
-                if(compareVersions(downloadedVersion,version)!=0)throw new Exception("Получен APK версии "+downloadedVersion+", ожидалась версия "+version+". Повтори проверку обновлений.");
+                if(AppVersionComparator.compare(downloadedVersion,version)!=0)throw new Exception("Получен APK версии "+downloadedVersion+", ожидалась версия "+version+". Повтори проверку обновлений.");
                 if (target.exists() && !target.delete()) throw new Exception("Не удалось заменить предыдущий файл обновления.");
                 if (!temporary.renameTo(target)) throw new Exception("Не удалось сохранить APK.");
                 activity.getSharedPreferences(PREFS, Activity.MODE_PRIVATE)
@@ -481,7 +481,7 @@ public final class AppUpdater {
         }
         android.content.SharedPreferences prefs=activity.getSharedPreferences(PREFS, Activity.MODE_PRIVATE);
         String targetVersion=prefs.getString(PENDING_VERSION, "");
-        if (!targetVersion.isEmpty() && compareVersions(installedVersion(activity), targetVersion) >= 0) {
+        if (!targetVersion.isEmpty() && AppVersionComparator.compare(installedVersion(activity), targetVersion) >= 0) {
             prefs.edit().remove(PENDING_APK).remove(PENDING_VERSION).remove(INSTALL_LAUNCHED).apply();
             return;
         }
@@ -535,24 +535,6 @@ public final class AppUpdater {
         } catch (Exception ignored) {
             return "0";
         }
-    }
-
-    private static int compareVersions(String first, String second) {
-        String[] a = first.split("\\.");
-        String[] b = second.split("\\.");
-        int count = Math.max(a.length, b.length);
-        for (int i = 0; i < count; i++) {
-            int x = i < a.length ? parsePart(a[i]) : 0;
-            int y = i < b.length ? parsePart(b[i]) : 0;
-            if (x != y) return Integer.compare(x, y);
-        }
-        return 0;
-    }
-
-    private static int parsePart(String value) {
-        String digits = value.replaceAll("[^0-9]", "");
-        try { return digits.isEmpty() ? 0 : Integer.parseInt(digits); }
-        catch (Exception ignored) { return 0; }
     }
 
     private static String readText(InputStream stream, int maxBytes) throws Exception {
